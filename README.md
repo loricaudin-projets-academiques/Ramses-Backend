@@ -4,6 +4,7 @@
 
 Main : Branche principale du projet
 Develop : Branche du projet mis en communs
+SA/dev : Branch du module Stages et Alternances
 Notes/dev : Branches du Module de notes
 EDT/dev : Branche du module des Emplois Du Temps
 Mails/dev : Branche du module de Mails
