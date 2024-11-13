@@ -4,6 +4,7 @@
 
 Main : Branche principale du projet
 Develop : Branche du projet mis en communs
+Notes/dev : Branches du Module de notes
 
 ## Getting started
 
