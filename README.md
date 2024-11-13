@@ -1,6 +1,8 @@
 # Backend
 
+## Branches
 
+Main : Branche principale du projet
 
 ## Getting started
 
