@@ -4,6 +4,7 @@
 
 Main : Branche principale du projet
 Develop : Branche du projet mis en communs
+EDT/dev : Branche du module des Emplois Du Temps
 
 ## Getting started
 
