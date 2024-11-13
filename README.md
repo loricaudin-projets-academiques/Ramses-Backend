@@ -4,6 +4,7 @@
 
 Main : Branche principale du projet
 Develop : Branche du projet mis en communs
+Mails/dev : Branche du module de Mails
 
 ## Getting started
 
