@@ -4,6 +4,7 @@
 
 Main : Branche principale du projet
 Develop : Branche du projet mis en communs
+Users/dev : Nranche  du module de gestion des utilisateurs
 absences/dev : Branche du module d'Absences
 RE/Dev : Branche du module Ressources Enseignants
 
