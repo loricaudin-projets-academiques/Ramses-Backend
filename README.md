@@ -4,6 +4,7 @@
 
 Main : Branche principale du projet
 Develop : Branche du projet mis en communs
+Users/dev : Nranche  du module de gestion des utilisateurs
 
 ## Getting started
 
