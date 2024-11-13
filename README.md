@@ -4,6 +4,7 @@
 
 Main : Branche principale du projet
 Develop : Branche du projet mis en communs
+RE/Dev : Branche du module Ressources Enseignants
 
 ## Getting started
 
