@@ -4,6 +4,7 @@
 
 Main : Branche principale du projet
 Develop : Branche du projet mis en communs
+SA/dev : Branch du module Stages et Alternances
 
 ## Getting started
 
