@@ -5,6 +5,11 @@
 Main : Branche principale du projet
 Develop : Branche du projet mis en communs
 Notes/dev : Branches du Module de notes
+EDT/dev : Branche du module des Emplois Du Temps
+Mails/dev : Branche du module de Mails
+Users/dev : Nranche  du module de gestion des utilisateurs
+absences/dev : Branche du module d'Absences
+RE/Dev : Branche du module Ressources Enseignants
 
 ## Getting started
 
