@@ -1,0 +1,12 @@
+stages:
+  - lint
+
+lint_code:
+  stage: lint
+  image: node:18
+  script:
+    - npm ci
+    - npx eslint . --ext .js,.ts
+  only:
+    - push
+    - rgpd/dev
