@@ -4,8 +4,10 @@ stages:
 lint_code:
   stage: lint
   image: node:18
-  script:
+  before_script:
     - npm ci
+  script:
+    - npx prettier --write .
     - npx eslint . --ext .js,.ts
   only:
     - push
