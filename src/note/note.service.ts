@@ -6,14 +6,26 @@ import { Note, Prisma } from '@prisma/client';
 export class NoteService {
     constructor(private prisma: PrismaService) {}
 
-    async createNote(data: { value: number; description?: string; userId: number }): Promise<Note> {
+    async createNote(data: {
+        assignedTeacherId: number
+        groupId: number
+        subject: string
+        testDateTime: Date
+        depositDateTime: Date
+        linkTomuss?: string
+        description?: string
+    }): Promise<Note> {
         return this.prisma.note.create({
             data,
         });
     }
 
-    async getNotes(): Promise<Note[]> {
-        return this.prisma.note.findMany();
+    async getNotesOfTeacher(teacherId: number): Promise<Note[]> {
+        return this.prisma.note.findMany({
+            where: {
+                assignedTeacherId: teacherId,
+            },
+        });
     }
 
     async getNoteById(id: number): Promise<Note | null> {

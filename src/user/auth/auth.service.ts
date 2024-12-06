@@ -73,9 +73,9 @@ export class AuthService {
             const { user, attributes } = success;
 
             session.cas_user = { user, attributes };
-            let userBd = await this.userService.getUserByCasId(String(user));
+            const userBd = await this.userService.getUserByCasId(String(user));
             if (userBd == null) {
-                userBd = await this.userService.createUser(
+                await this.userService.createUser(
                     {
                         casId: user,
                         name: `${attributes.firstname} ${attributes.name}`,
@@ -84,7 +84,6 @@ export class AuthService {
                     }
                 )
             }
-            console.log(userBd);
             return { url: redirectUrl || '/' };
         } catch (error) {
             console.log(error);
