@@ -29,7 +29,7 @@ model User {
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
   absences       Absence[]
-  notes          Note[]
+  notes          Note[]    @relation("AssignedTeacher")
   schedules      Schedule[]
   tutorStages    Stage[]   @relation("TutorRelation")
   studentStages  Stage[]   @relation("StudentRelation")
@@ -65,14 +65,21 @@ model Group {
   name           String
   students       User[]      @relation("GroupStudents")
   schedules      Schedule[]
+  notes          Note[]      @relation("GroupNotes")
 }
 
 model Note {
-  id             Int       @id @default(autoincrement())
-  value          Float
-  description    String?
-  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId         Int
+  id                Int       @id @default(autoincrement())
+  subject           String
+  testDateTime      DateTime
+  depositDateTime   DateTime
+  linkTomuss        String?
+  isDeposited       Boolean   @default(false)
+  description       String?
+  assignedTeacher   User      @relation("AssignedTeacher", fields: [assignedTeacherId], references: [id], onDelete: Cascade)
+  assignedTeacherId Int
+  group             Group    @relation("GroupNotes", fields: [groupId], references: [id])
+  groupId           Int
 }
 
 model Stage {
