@@ -5,12 +5,15 @@ import { AxiosError } from 'axios';
 import { Request } from 'express';
 import { catchError, lastValueFrom } from 'rxjs';
 import { parseStringPromise, processors } from 'xml2js';
+import {UserService} from "../user.service";
+import {Role} from "@prisma/client";
 
 @Injectable()
 export class AuthService {
     constructor(
         private readonly config: ConfigService,
         private readonly httpService: HttpService,
+        private readonly userService: UserService
     ) {}
 
     async signIn(
@@ -70,8 +73,18 @@ export class AuthService {
             const { user, attributes } = success;
 
             session.cas_user = { user, attributes };
-            console.log(data)
-            console.log(session.cas_user)
+            let userBd = await this.userService.getUserByCasId(String(user));
+            if (userBd == null) {
+                userBd = await this.userService.createUser(
+                    {
+                        casId: user,
+                        name: `${attributes.firstname} ${attributes.name}`,
+                        email: attributes.email,
+                        role: getRoleFromAffiliation(attributes.affiliation),
+                    }
+                )
+            }
+            console.log(userBd);
             return { url: redirectUrl || '/' };
         } catch (error) {
             console.log(error);
@@ -84,5 +97,20 @@ export class AuthService {
         const casUrl = this.config.get('CAS_URL');
         const redirect = `${casUrl}/logout`;
         return { url: redirect };
+    }
+}
+
+function getRoleFromAffiliation(affiliation: string): Role | null {
+    switch (affiliation.toLowerCase()) {
+        case 'admin':
+            return Role.ADMIN;
+        case 'teacher':
+            return Role.TEACHER;
+        case 'student':
+            return Role.STUDENT;
+        case 'staff':
+            return Role.STAFF;
+        default:
+            return null;
     }
 }
