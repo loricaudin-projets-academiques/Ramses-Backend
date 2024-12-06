@@ -2,12 +2,12 @@ import {
     Body,
     Controller,
     Delete,
-    ForbiddenException,
+    UnauthorizedException,
     Get,
     Param,
     Post,
     Session,
-    UseGuards
+    UseGuards, HttpException
 } from '@nestjs/common';
 import {NoteService} from './note.service';
 import {AuthRedirectGuard} from "../user/auth/guards/auth.redirect.guard";
@@ -27,9 +27,16 @@ export class NoteController {
         @Param('teacherId') teacherId: string
     ){
         const user = await this.userService.getUserWithSession(session);
-        if (user.role === Role.STUDENT || (user.role == Role.TEACHER && Number(teacherId) !== user.id)) {
-            throw new ForbiddenException('Vous n\'avez pas accès à ces notes.');
-        }
+
+        this.userService.checkPermissions(user, [{
+            role:Role.STUDENT,
+            httpException: UnauthorizedException
+        },
+        {
+            role: Role.TEACHER,
+            idToCheck: Number(teacherId),
+            httpException: UnauthorizedException
+        }]);
         return this.noteService.getNotesOfTeacher(Number(teacherId));
     }
     @Get('teacher')
@@ -37,9 +44,10 @@ export class NoteController {
         @Session() session: Record<string, any>,
     ){
         const user = await this.userService.getUserWithSession(session);
-        if (user.role === Role.STUDENT) {
-            throw new ForbiddenException('Vous n\'avez pas accès à ces notes.');
-        }
+        this.userService.checkPermissions(user, [{
+            role:Role.STUDENT,
+            httpException: UnauthorizedException
+        }]);
         return this.noteService.getNotesOfTeacher(user.id);
     }
     @Get(':id/details')
@@ -48,13 +56,17 @@ export class NoteController {
         @Param('id') id: string
     ) {
         const user = await this.userService.getUserWithSession(session);
-        if (user.role === Role.STUDENT) {
-            throw new ForbiddenException('Les étudiants ne peuvent pas accéder aux notes.');
-        }
+        this.userService.checkPermissions(user, [{
+            role:Role.STUDENT,
+            httpException: UnauthorizedException
+        }]);
         const note = await this.noteService.getNoteById(Number(id));
-        if (user.role === Role.TEACHER && note.assignedTeacherId !== user.id) {
-            throw new ForbiddenException('Vous n\'avez pas accès à cette note.');
-        }
+        this.userService.checkPermissions(user, [
+        {
+            role: Role.TEACHER,
+            httpException: UnauthorizedException,
+            idToCheck: note.assignedTeacherId
+        }]);
         return note;
     }
 
@@ -72,11 +84,10 @@ export class NoteController {
         }>,
     ) {
         const user = await this.userService.getUserWithSession(session);
-
-        if (user.role === Role.STUDENT) {
-            throw new ForbiddenException('Les étudiants ne peuvent pas créer de rappels de notes');
-        }
-
+        this.userService.checkPermissions(user, [{
+            role:Role.STUDENT,
+            httpException: UnauthorizedException
+        }]);
         return this.noteService.createNote(body as {
             assignedTeacherId: number
             groupId: number
@@ -94,9 +105,14 @@ export class NoteController {
         @Param('id') id: string
     ) {
         const user = await this.userService.getUserWithSession(session);
-        if (user.role === Role.STUDENT || user.role === Role.TEACHER) {
-            throw new ForbiddenException('Les étudiants et les professeurs ne peuvent pas supprimer une note.');
-        }
+        this.userService.checkPermissions(user, [{
+            role:Role.STUDENT,
+            httpException: UnauthorizedException
+        },
+        {
+            role: Role.TEACHER,
+            httpException: UnauthorizedException
+        }]);
         return this.noteService.deleteNoteById(Number(id));
     }
 }

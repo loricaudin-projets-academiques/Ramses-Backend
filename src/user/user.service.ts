@@ -43,6 +43,18 @@ export class UserService {
         });
     }
 
-
+    checkPermissions(user:User, rolesToDenied: { role: Role, httpException: any, message?: string, idToCheck?: number }[]): void {
+        rolesToDenied.forEach(roleToDenied => {
+            if (user.role === roleToDenied.role) {
+                if (roleToDenied.idToCheck) {
+                    if (roleToDenied.idToCheck !== user.id) {
+                        throw new roleToDenied.httpException(roleToDenied.message ? roleToDenied.message :'Vous n\'avez pas accès à cette espace');
+                    }
+                } else {
+                    throw new roleToDenied.httpException(roleToDenied.message ? roleToDenied.message :'Vous n\'avez pas accès à cette espace');
+                }
+            }
+        })
+    }
 
 }
