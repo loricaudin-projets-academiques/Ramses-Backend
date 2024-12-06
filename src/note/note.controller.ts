@@ -2,17 +2,17 @@ import {
     Body,
     Controller,
     Delete,
-    ForbiddenException,
+    UnauthorizedException,
     Get,
     Param,
     Post,
     Session,
-    UseGuards
+    UseGuards, HttpException
 } from '@nestjs/common';
 import {NoteService} from './note.service';
 import {AuthRedirectGuard} from "../user/auth/guards/auth.redirect.guard";
 import {UserService} from "../user/user.service";
-import {Role, User} from "@prisma/client";
+import {Role} from "@prisma/client";
 
 @UseGuards(AuthRedirectGuard)
 @Controller('notes')
@@ -28,12 +28,14 @@ export class NoteController {
     ){
         const user = await this.userService.getUserWithSession(session);
 
-        checkPermissions(user, [{
+        this.userService.checkPermissions(user, [{
             role:Role.STUDENT,
+            httpException: UnauthorizedException
         },
         {
             role: Role.TEACHER,
-            idToCheck: Number(teacherId)
+            idToCheck: Number(teacherId),
+            httpException: UnauthorizedException
         }]);
         return this.noteService.getNotesOfTeacher(Number(teacherId));
     }
@@ -42,8 +44,9 @@ export class NoteController {
         @Session() session: Record<string, any>,
     ){
         const user = await this.userService.getUserWithSession(session);
-        checkPermissions(user, [{
-            role:Role.STUDENT
+        this.userService.checkPermissions(user, [{
+            role:Role.STUDENT,
+            httpException: UnauthorizedException
         }]);
         return this.noteService.getNotesOfTeacher(user.id);
     }
@@ -53,13 +56,15 @@ export class NoteController {
         @Param('id') id: string
     ) {
         const user = await this.userService.getUserWithSession(session);
-        checkPermissions(user, [{
-            role:Role.STUDENT
+        this.userService.checkPermissions(user, [{
+            role:Role.STUDENT,
+            httpException: UnauthorizedException
         }]);
         const note = await this.noteService.getNoteById(Number(id));
-        checkPermissions(user, [
+        this.userService.checkPermissions(user, [
         {
             role: Role.TEACHER,
+            httpException: UnauthorizedException,
             idToCheck: note.assignedTeacherId
         }]);
         return note;
@@ -79,8 +84,9 @@ export class NoteController {
         }>,
     ) {
         const user = await this.userService.getUserWithSession(session);
-        checkPermissions(user, [{
-            role:Role.STUDENT
+        this.userService.checkPermissions(user, [{
+            role:Role.STUDENT,
+            httpException: UnauthorizedException
         }]);
         return this.noteService.createNote(body as {
             assignedTeacherId: number
@@ -99,26 +105,14 @@ export class NoteController {
         @Param('id') id: string
     ) {
         const user = await this.userService.getUserWithSession(session);
-        checkPermissions(user, [{
-            role:Role.STUDENT
+        this.userService.checkPermissions(user, [{
+            role:Role.STUDENT,
+            httpException: UnauthorizedException
         },
         {
-            role: Role.TEACHER
+            role: Role.TEACHER,
+            httpException: UnauthorizedException
         }]);
         return this.noteService.deleteNoteById(Number(id));
     }
-}
-
-function checkPermissions(user:User, rolesToDenied: { role: Role, message?: string, idToCheck?: number}[]): void {
-    rolesToDenied.forEach(roleToDenied => {
-        if (user.role === roleToDenied.role) {
-            if (roleToDenied.idToCheck) {
-                if (roleToDenied.idToCheck !== user.id) {
-                    throw new ForbiddenException(roleToDenied.message ? roleToDenied.message :'Vous n\'avez pas accès à cette espace');
-                }
-            } else {
-                throw new ForbiddenException(roleToDenied.message ? roleToDenied.message :'Vous n\'avez pas accès à cette espace');
-            }
-        }
-    })
 }
