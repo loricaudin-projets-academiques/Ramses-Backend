@@ -7,9 +7,10 @@ import { UserModule } from './user/user.module';
 import { ConfigModule } from '@nestjs/config';
 import {AuthModule} from "./user/auth/auth.module";
 import { NoteModule } from './note/note.module';
+import { EdtModule } from './edt/edt.module';
 
 @Module({
-  imports: [PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), AuthModule, NoteModule],
+  imports: [PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), AuthModule, NoteModule, EdtModule],
   controllers: [AppController],
   providers: [AppService, PrismaService],
 })
