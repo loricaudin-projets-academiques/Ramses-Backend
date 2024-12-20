@@ -4,12 +4,11 @@ import { PrismaService } from './prisma/prisma.service';
 import { PrismaModule } from './prisma/prisma.module';
 import { UserModule } from './user/user.module';
 import { ConfigModule } from '@nestjs/config';
-import {AuthModule} from "./user/auth/auth.module";
 import { NoteModule } from './note/note.module';
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 
 @Module({
-  imports: [PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), AuthModule, NoteModule],
+  imports: [PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), NoteModule],
   controllers: [AppController],
   providers: [AppService, PrismaService],
 })
