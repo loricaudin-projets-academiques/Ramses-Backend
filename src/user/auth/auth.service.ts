@@ -3,19 +3,21 @@ import { Injectable, ForbiddenException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AxiosError } from 'axios';
 import { Request } from 'express';
-import { catchError, lastValueFrom } from 'rxjs';
+import {catchError, lastValueFrom} from 'rxjs';
 import { parseStringPromise, processors } from 'xml2js';
 import {UserService} from "../user.service";
 import {Role} from "@prisma/client";
 
 @Injectable()
 export class AuthService {
+    private readonly CAS_URL: string;
     constructor(
         private readonly config: ConfigService,
         private readonly httpService: HttpService,
         private readonly userService: UserService
-    ) {}
-
+    ) {
+        this.CAS_URL = this.config.get('CAS_URL')
+    }
     async signIn(
         req: Request,
         session: Record<string, any>,
@@ -28,13 +30,14 @@ export class AuthService {
             return { url: redirectUrl || '/' };
         }
 
-        const casUrl = this.config.get('CAS_URL');
+        const casUrl = this.CAS_URL;
 
         if (!ticket) {
             const currentUrl = encodeURIComponent(
                 `${req.protocol}://${req.get('Host')}${req.originalUrl}`,
             );
             const redirect = `${casUrl}/login?service=${currentUrl}`;
+            console.log(redirect)
             return { url: redirect };
         }
 
@@ -55,7 +58,6 @@ export class AuthService {
                         }),
                     ),
             );
-
             const xmlOptions = {
                 trim: true,
                 normalize: true,
@@ -93,9 +95,7 @@ export class AuthService {
 
     signOut(session: Record<string, any>) {
         session.destroy();
-        const casUrl = this.config.get('CAS_URL');
-        const redirect = `${casUrl}/logout`;
-        return { url: redirect };
+        return { url: `${this.CAS_URL}/logout` };
     }
 }
 

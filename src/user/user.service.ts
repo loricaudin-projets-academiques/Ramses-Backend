@@ -31,14 +31,15 @@ export class UserService {
         casId: string;
         name: string;
         email: string;
-        role: Role;
+        role: string;
     }): Promise<User> {
+
         return this.prisma.user.create({
             data: {
                 casId: data.casId,
                 name: data.name,
                 email: data.email,
-                role: data.role,
+                role: getRoleFromAffiliation(data.role),
             },
         });
     }
@@ -57,4 +58,18 @@ export class UserService {
         })
     }
 
+}
+function getRoleFromAffiliation(affiliation: string): Role | null {
+    switch (affiliation.toLowerCase()) {
+        case 'admin':
+            return Role.ADMIN;
+        case 'teacher':
+            return Role.TEACHER;
+        case 'student':
+            return Role.STUDENT;
+        case 'staff':
+            return Role.STAFF;
+        default:
+            return null;
+    }
 }

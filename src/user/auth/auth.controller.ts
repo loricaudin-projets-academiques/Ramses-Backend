@@ -1,10 +1,11 @@
-import { Controller, Get, Query, Redirect, Req, Session } from '@nestjs/common';
+import {Controller, Get, Query, Redirect, Req, Res, Session} from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { Request } from 'express';
+import { Request, Response } from 'express';
 
 @Controller('auth')
 export class AuthController {
     constructor(private readonly authService: AuthService) {}
+
 
     @Redirect()
     @Get('login')
@@ -14,6 +15,7 @@ export class AuthController {
         @Query('redirectUrl') redirectUrl: string,
         @Query('ticket') ticket: string,
     ) {
+
         return await this.authService.signIn(req, session, redirectUrl, ticket);
     }
 
