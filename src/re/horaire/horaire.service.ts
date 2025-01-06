@@ -57,6 +57,14 @@ export class HoraireService {
     });
   }
 
+  // Récupérer tous les horaires
+  async findAll() {
+    return this.prisma.horaire.findMany({
+      include: { enseignant: true, cours: true },
+    });
+  }
+
+
   // Vérifie si un enseignant est disponible
   private estDisponible(enseignant: any, cours: any, planning: any[]) {
     return enseignant.disponibilites.some((disponibilite) => {

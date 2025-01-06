@@ -27,7 +27,7 @@ export class EnseignantService {
           create: competences.map((nom) => ({ nom })),
         },
       },
-      include: { disponibilites: true, competences: true },
+      include: { disponibilites: true, competences: true, horaires : true, affectations : true },
     });
   }
 
@@ -42,7 +42,7 @@ export class EnseignantService {
   // Récupérer tous les enseignants
   async findAll() {
     return this.prisma.enseignant.findMany({
-      include: { disponibilites: true, competences: true },
+      include: { disponibilites: true, competences: true, horaires : true, affectations : true },
     });
   }
 

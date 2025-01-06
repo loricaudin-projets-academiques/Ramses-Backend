@@ -1,0 +1,29 @@
+version: '3.8'
+services:
+  mysql:
+    image: mysql:latest
+    container_name: mysql-ramses
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: ramses
+      MYSQL_USER: db
+      MYSQL_PASSWORD: db
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data_ramses:/var/lib/mysql
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest
+    container_name: phpmyadmin_ramses
+    environment:
+      PMA_HOST: mysql-ramses
+      PMA_PORT: 3306
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "8080:80"
+    depends_on:
+      - mysql
+
+volumes:
+  mysql_data_ramses:
