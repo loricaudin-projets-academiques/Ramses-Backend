@@ -98,3 +98,72 @@ model Mail {
   recipientId    Int
   sentAt         DateTime  @default(now())
 }
+
+model Enseignant {
+  id             Int           @id @default(autoincrement())
+  nom            String
+  prenom         String
+  type           String        // permanent ou vacataire
+  affectations   Affectation[]
+  competences    Competence[]  // Relation vers le modèle Competence
+  disponibilites Disponibilite[] // Relation vers le modèle Disponibilite
+  horaires       Horaire[]     // Relation vers les horaires
+}
+
+model Affectation {
+  id          Int       @id @default(autoincrement())
+  enseignant  Enseignant @relation(fields: [enseignantId], references: [id])
+  enseignantId Int
+  cours       Cours      @relation(fields: [coursId], references: [id])
+  coursId     Int
+  heures      Int
+}
+
+model Horaire {
+  id          Int       @id @default(autoincrement())
+  enseignant  Enseignant @relation(fields: [enseignantId], references: [id])
+  enseignantId Int
+  cours       Cours      @relation(fields: [coursId], references: [id])
+  coursId     Int
+  jour        String     // e.g., "Lundi", "Mardi"
+  debut       String     // Heure de début, e.g., "09:00"
+  fin         String     // Heure de fin, e.g., "10:30"
+  semaine     Int        // Numéro de la semaine
+}
+
+model Maquette {
+  id        Int      @id @default(autoincrement())
+  annee     Int
+  formation String
+  cours     Cours[]
+}
+
+model Cours {
+  id       Int       @id @default(autoincrement())
+  nom      String
+  type     String    // CM, TD, TP
+  maquette Maquette  @relation(fields: [maquetteId], references: [id])
+  maquetteId Int
+
+  Horaire Horaire[]
+
+  Affectation Affectation[]
+}
+
+model Competence {
+  id           Int        @id @default(autoincrement())
+  nom          String     @unique // Ajout de la contrainte unique
+  enseignant   Enseignant @relation(fields: [enseignantId], references: [id])
+  enseignantId Int
+}
+
+
+model Disponibilite {
+  id            Int          @id @default(autoincrement())
+  jour          String       // Exemple : "lundi"
+  debut         String       // Heure de début, e.g., "08:00"
+  fin           String       // Heure de fin, e.g., "12:00"
+  enseignant    Enseignant   @relation(fields: [enseignantId], references: [id])
+  enseignantId  Int          // Clé étrangère vers Enseignant
+}
+
