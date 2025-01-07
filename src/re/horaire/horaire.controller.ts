@@ -16,5 +16,12 @@ export class HoraireController {
   async getByWeek(@Param('semaine') semaine: number) {
     return this.horaireService.findHorairesBySemaine(semaine);
   }
+
+  // Récupérer tous les horaires
+  @Get()
+  async findAll() {
+    return this.horaireService.findAll();
+  }
+
 }
 
