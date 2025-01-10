@@ -15,7 +15,10 @@ async function bootstrap() {
       saveUninitialized: false,
     }),
   );
-
+  app.enableCors({
+    origin: 'http://localhost:4200/', // Autoriser uniquement Angular
+    methods: 'GET,POST,PUT,DELETE',
+  });
   await app.listen(3000);
 
   // Active la validation globale avec class-validator

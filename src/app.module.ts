@@ -10,9 +10,10 @@ import { EnseignantModule } from './re/enseignant/enseignant.module';
 import { MaquetteModule } from './re/maquette/maquette.module';
 import { AffectationModule } from './re/affectation/affectation.module';
 import { HoraireModule } from './re/horaire/horaire.module';
+import { CoursModule } from './re/cours/cours.module';
 
 @Module({
-  imports: [PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), AuthModule, EnseignantModule, MaquetteModule, AffectationModule, HoraireModule],
+  imports: [PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), AuthModule,CoursModule, EnseignantModule, MaquetteModule, AffectationModule, HoraireModule],
   controllers: [AppController],
   providers: [AppService, PrismaService],
 })
