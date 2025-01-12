@@ -1,12 +1,12 @@
-import {Injectable, UnauthorizedException} from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import {Note, Role, User} from '@prisma/client';
+import { Role, User } from '@prisma/client';
 
 @Injectable()
 export class UserService {
-    constructor(private prisma: PrismaService) {}
+    constructor(private prisma: PrismaService) { }
 
-    async getUserWithSession(session:Record<string, any>): Promise<User | null> {
+    async getUserWithSession(session: Record<string, any>): Promise<User | null> {
         const cas_user = session.cas_user;
 
         if (!cas_user || !cas_user.user) {
@@ -29,29 +29,33 @@ export class UserService {
     }
     async createUser(data: {
         casId: string;
-        name: string;
+        firstName: string;
+        lastName: string;
         email: string;
         role: Role;
+        dateBorn: Date
     }): Promise<User> {
         return this.prisma.user.create({
             data: {
                 casId: data.casId,
-                name: data.name,
+                firstName: data.firstName,
+                lastName: data.lastName,
                 email: data.email,
                 role: data.role,
+                dateBorn: data.dateBorn
             },
         });
     }
 
-    checkPermissions(user:User, rolesToDenied: { role: Role, httpException: any, message?: string, idToCheck?: number }[]): void {
+    checkPermissions(user: User, rolesToDenied: { role: Role, httpException: any, message?: string, idToCheck?: number }[]): void {
         rolesToDenied.forEach(roleToDenied => {
             if (user.role === roleToDenied.role) {
                 if (roleToDenied.idToCheck) {
                     if (roleToDenied.idToCheck !== user.id) {
-                        throw new roleToDenied.httpException(roleToDenied.message ? roleToDenied.message :'Vous n\'avez pas accès à cette espace');
+                        throw new roleToDenied.httpException(roleToDenied.message ? roleToDenied.message : 'Vous n\'avez pas accès à cette espace');
                     }
                 } else {
-                    throw new roleToDenied.httpException(roleToDenied.message ? roleToDenied.message :'Vous n\'avez pas accès à cette espace');
+                    throw new roleToDenied.httpException(roleToDenied.message ? roleToDenied.message : 'Vous n\'avez pas accès à cette espace');
                 }
             }
         })

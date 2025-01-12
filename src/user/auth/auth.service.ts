@@ -5,8 +5,8 @@ import { AxiosError } from 'axios';
 import { Request } from 'express';
 import { catchError, lastValueFrom } from 'rxjs';
 import { parseStringPromise, processors } from 'xml2js';
-import {UserService} from "../user.service";
-import {Role} from "@prisma/client";
+import { UserService } from "../user.service";
+import { Role } from "@prisma/client";
 
 @Injectable()
 export class AuthService {
@@ -14,7 +14,7 @@ export class AuthService {
         private readonly config: ConfigService,
         private readonly httpService: HttpService,
         private readonly userService: UserService
-    ) {}
+    ) { }
 
     async signIn(
         req: Request,
@@ -78,9 +78,11 @@ export class AuthService {
                 await this.userService.createUser(
                     {
                         casId: user,
-                        name: `${attributes.firstname} ${attributes.name}`,
+                        firstName: `${attributes.firstname}`,
+                        lastName: `${attributes.name}`,
                         email: attributes.email,
                         role: getRoleFromAffiliation(attributes.affiliation),
+                        dateBorn: attributes.dateBorn
                     }
                 )
             }

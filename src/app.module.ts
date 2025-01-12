@@ -5,7 +5,7 @@ import { PrismaService } from './prisma/prisma.service';
 import { PrismaModule } from './prisma/prisma.module';
 import { UserModule } from './user/user.module';
 import { ConfigModule } from '@nestjs/config';
-import {AuthModule} from "./user/auth/auth.module";
+import { AuthModule } from "./user/auth/auth.module";
 import { NoteModule } from './note/note.module';
 import { RgpdModule } from './rgpd/rgpd.module';
 
@@ -15,4 +15,4 @@ import { RgpdModule } from './rgpd/rgpd.module';
   providers: [AppService, PrismaService],
 })
 
-export class AppModule {}
+export class AppModule { }

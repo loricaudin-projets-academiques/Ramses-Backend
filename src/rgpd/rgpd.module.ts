@@ -1,11 +1,10 @@
 import { Module } from '@nestjs/common';
-import { ConsentLogModule } from './consent-log/consent-log.module';
-import { RgpdLogService } from './rgpd-log/rgpd-log.service';
-import { RgpdLogModule } from './rgpd-log/rgpd-log.module';
 import { PrismaModule } from 'src/prisma/prisma.module';
+import { ConsentModule } from './consent/consent.module';
+import { RgpdLogModule } from './rgpd-log/rgpd-log.module';
 
 @Module({
-  imports: [PrismaModule, ConsentLogModule, RgpdLogModule],
-  providers: [RgpdLogService]
+  imports: [PrismaModule, ConsentModule, RgpdLogModule],
+  providers: []
 })
-export class RgpdModule {}
+export class RgpdModule { }

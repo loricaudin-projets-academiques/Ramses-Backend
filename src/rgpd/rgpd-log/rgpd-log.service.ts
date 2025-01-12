@@ -1,23 +1,38 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../prisma/prisma.service';
-import { CreateRgpdLogDto } from './dto/create-rgpd-log.dto';
+import { CreateRgpdLogModel } from './dto/createRgpdLog.model';
+import { PrismaService } from 'src/prisma/prisma.service';
 
 @Injectable()
 export class RgpdLogService {
-  constructor(private prisma: PrismaService) {}
 
-  // Créer un log d'action RGPD
-  async createRgpdLog(data: CreateRgpdLogDto) {
-    return this.prisma.rgpdLog.create({ data });
-  }
+    constructor(private readonly prisma: PrismaService) { }
 
-  // Récupérer tous les logs RGPD
-  async getAllRgpdLogs() {
-    return this.prisma.rgpdLog.findMany();
-  }
+    async createRgpdLog(createRgpdLogModel: CreateRgpdLogModel) {
+        const { userId, action, typeAction, details } = createRgpdLogModel;
+        try {
+            const rgpdLog = await this.prisma.rgpdLog.create({
+                data: {
+                    userId,
+                    action,
+                    typeAction,
+                    details,
+                },
+            });
+            return rgpdLog;
+        } catch (error) {
+            throw new Error('Erreur lors de la création du RGPD log: ' + error.message);
+        }
+    }
 
-  // Récupérer les logs RGPD d'un utilisateur
-  async getRgpdLogsByUser(userId: number) {
-    return this.prisma.rgpdLog.findMany({ where: { userId } });
-  }
-}
+    async findByUserId(userId: number) {
+        return this.prisma.rgpdLog.findMany({
+            where: {
+                userId: userId,
+            },
+            orderBy: {
+                createdAt: 'desc',
+            },
+        });
+    }
+
+}   

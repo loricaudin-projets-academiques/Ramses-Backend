@@ -37,7 +37,9 @@ enum AvailabilityLevel {
 model User {
   id          Int       @id @default(autoincrement())
   casId       String    @unique
-  name        String
+  firstName   String
+  lastName    String
+  dateBorn    DateTime  @default(now())
   email       String    @unique
   role        Role
   isVacataire Boolean   @default(false)
@@ -63,7 +65,7 @@ model User {
   groupId        Int?
   profile        Profile?
 
-  consentLogs ConsentLog[]
+  consent ConsentLog[]
 }
 
 model Profile {
@@ -246,6 +248,7 @@ model RgpdLog {
   userId     Int
   user       User     @relation(fields: [userId], references: [id])
   action     String   // Par exemple : "CONSULTED_DATA", "DELETED_DATA"
+  typeAction Int @default(4)      
   details    String?  // Détails sur l'action
   createdAt  DateTime @default(now())
 }
@@ -256,5 +259,6 @@ model ConsentLog {
   user       User     @relation(fields: [userId], references: [id])
   consented  Boolean  // Consentement accepté/refusé
   purpose    String   // Finalité du traitement : "email_marketing", "data_analysis"
+  purposeId  Int
   createdAt  DateTime @default(now()) // Date de consentement
 }

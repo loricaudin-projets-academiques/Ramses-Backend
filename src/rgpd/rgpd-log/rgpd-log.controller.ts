@@ -1,23 +1,14 @@
-import { Controller, Get, Post, Body, Param } from '@nestjs/common';
+import { Controller, Get, Param, ParseIntPipe } from '@nestjs/common';
 import { RgpdLogService } from './rgpd-log.service';
-import { CreateRgpdLogDto } from './dto/create-rgpd-log.dto';
 
-@Controller('rgpd-logs')
+@Controller('rgpd-log')
 export class RgpdLogController {
-  constructor(private readonly rgpdService: RgpdLogService) {}
 
-  @Post()
-  create(@Body() createRgpdDto: CreateRgpdLogDto) {
-    return this.rgpdService.createRgpdLog(createRgpdDto);
-  }
+    constructor(private rgpdLogService: RgpdLogService) { }
 
-  @Get()
-  getAll() {
-    return this.rgpdService.getAllRgpdLogs();
-  }
+    @Get(':userId')
+    async getRgpdlogByUserId(@Param('userId', ParseIntPipe) userId: number) {
+        return await this.rgpdLogService.findByUserId(userId);
+    }
 
-  @Get(':userId')
-  getByUser(@Param('userId') userId: number) {
-    return this.rgpdService.getRgpdLogsByUser(+userId);
-  }
 }
