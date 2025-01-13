@@ -14,11 +14,6 @@ export class UserController {
         return this.userService.getUserWithSession(session)
     }
 
-    @Get('/casId/:casId')
-    async getUserByCasId(@Param('casId') id: string) {
-        return this.userService.getUserByCasId(id);
-    }
-
     @Post('/getorcreate')
     async getOrCreateUser(
         @Session() session: Record<string, any>,
