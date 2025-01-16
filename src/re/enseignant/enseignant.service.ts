@@ -32,9 +32,9 @@ export class EnseignantService {
   }
 
   // Récupérer un enseignant avec compétences et disponibilités
-  async findOne(id: number) {
+  async findOne(id: number | string) {
     return this.prisma.enseignant.findUnique({
-      where: { id },
+      where: { id: typeof id === 'string' ? parseInt(id, 10) : id, },
       include: { disponibilites: true, competences: true },
     });
   }
