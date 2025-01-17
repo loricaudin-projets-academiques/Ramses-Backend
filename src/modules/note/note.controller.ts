@@ -10,7 +10,7 @@ import {
     UseGuards, HttpException
 } from '@nestjs/common';
 import {NoteService} from './note.service';
-import {AuthRedirectGuard} from "../user/auth/guards/auth.redirect.guard";
+import {AuthRedirectGuard} from "../common/guards/auth.redirect.guard";
 import {UserService} from "../user/user.service";
 import {Role} from "@prisma/client";
 
