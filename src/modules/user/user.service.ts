@@ -1,0 +1,149 @@
+import {Injectable, NotFoundException, UnauthorizedException} from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service';
+import {Note, Role, User} from '@prisma/client';
+
+@Injectable()
+export class UserService {
+    constructor(private prisma: PrismaService) {}
+
+    async getAllStudentsWithRole(role: Role): Promise<User[] | null> {
+        return this.prisma.user.findMany({
+            where: { role },
+        });
+    }
+    
+
+    /**
+     * Permet d'obtenir un utilisateur selon son identifiant interne
+     * @param id L'idéntifiant interne en ***number***
+     * @returns Un ***User*** ou null si non trouvé sous forme de Promise
+     */
+    async getUserById(id: number): Promise<User | null> {
+        return this.prisma.user.findUnique({
+            where: { id },
+        });
+    }
+
+    /**
+     * Permet d'obtenir un utilisateur selon son identifiant universitaire
+     * @param casId l'identifiant universitaire (ex: p123456789, nom.prenom, etc...)
+     * @returns Un ***User*** ou null si non trouvé sous forme de Promise
+     */
+    async getUserByCasId(casId: string): Promise<User | null> {
+        return this.prisma.user.findUnique({
+            where: { casId },
+        });
+    }
+
+    /**
+     * Permet de créer et ajouter un utilisateur dans la base de données.
+     * @param data Les données de l'utilisateur (identifiant CAS, nom, email et rôle)
+     * @returns L'utilisateur récemment créé.
+     */
+    async createUser(data: {
+        casId: string;
+        name: string;
+        email: string;
+        role: Role;
+    }): Promise<User> {
+        return this.prisma.user.create({
+            data: {
+                casId: data.casId,
+                name: data.name,
+                email: data.email,
+                role: data.role,
+            },
+        });
+    }
+
+    /**
+     * Récupère les utilisateurs faisant partie d'un groupe
+     * @param groupId Identifiant interne du groupe en ***number***
+     * @returns Une liste d'utilisateur ***User*** ou null sous forme de *Promise*
+     */
+    async getUsersInGroupById(groupId: number): Promise<User[] | null> {
+        return this.prisma.user.findMany({
+            where: { groupId }
+        })
+    }
+
+    async getUsersFilter(role?: Role, groupId?: number, take?: number): Promise<User[]> {
+        const filters: Record<string, any> = {};
+    
+        if (role) filters.role = role;
+        if (groupId) filters.groupId = groupId;
+    
+        return this.prisma.user.findMany({
+            where: filters,
+            take,
+        });
+    }
+
+    async editUserRole(userId: number, role: Role) {
+        await this.prisma.user.update({
+            where: {
+                id: userId
+            },
+            data: {
+                role: role
+            }
+        });
+    }
+
+    async editUserGroup(userId: number, groupId: number | null) {
+            await this.prisma.user.update({
+                where: {
+                    id: userId,
+                },
+                data: {
+                    groupId: groupId,
+                }
+            });
+    }
+
+
+    async getUserWithSession(session:Record<string, any>): Promise<User | null> {
+        const casId = session.casId;
+        if (!casId) {
+            return null;
+        }
+        return await this.getUserByCasId(casId);
+    }
+
+    async removeUserSession(session:Record<string, any>): Promise<void> {
+        session.casId = undefined;
+    }
+
+    getRoleFromAffiliation(affiliation: string): Role | null {
+        switch (affiliation.toLowerCase()) {
+            case 'admin':
+                return Role.ADMIN;
+            case 'professeur':
+            case 'teacher':
+                return Role.PROFESSEUR;
+            case 'etudiant':
+            case 'student':
+                return Role.ETUDIANT;
+            case 'staff':
+                return Role.STAFF;
+            default:
+                return null;
+        }
+    }
+    
+    checkPermissions(user:User, rolesToDenied: { role: Role, httpException: any, message?: string, idToCheck?: number }[]): void {
+        rolesToDenied.forEach(roleToDenied => {
+            if (user.role === roleToDenied.role) {
+                if (roleToDenied.idToCheck) {
+                    if (roleToDenied.idToCheck !== user.id) {
+                        throw new roleToDenied.httpException(roleToDenied.message ? roleToDenied.message :'Vous n\'avez pas accès à cette espace');
+                    }
+                } else {
+                    throw new roleToDenied.httpException(roleToDenied.message ? roleToDenied.message :'Vous n\'avez pas accès à cette espace');
+                }
+            }
+        })
+    }
+
+
+}

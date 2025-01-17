@@ -16,9 +16,11 @@ async function bootstrap() {
     }),
   );
   app.enableCors({
-    origin: 'http://localhost:4200/', // Autoriser uniquement Angular
-    methods: 'GET,POST,PUT,DELETE',
-  });
+    origin: ['http://localhost:4200'], // Supprimez app.get<ConfigService>(ConfigService).get('CAS_URL')
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Cookie'], // Ajoutez 'Cookie'
+});
   await app.listen(3000);
 
   // Active la validation globale avec class-validator
