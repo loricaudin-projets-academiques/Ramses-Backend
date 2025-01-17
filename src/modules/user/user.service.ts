@@ -118,8 +118,10 @@ export class UserService {
         switch (affiliation.toLowerCase()) {
             case 'admin':
                 return Role.ADMIN;
+            case 'professeur':
             case 'teacher':
                 return Role.PROFESSEUR;
+            case 'etudiant':
             case 'student':
                 return Role.ETUDIANT;
             case 'staff':

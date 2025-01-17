@@ -25,7 +25,7 @@ export class UserController {
         let groupId: number;
         // Check role
         if(query.role !== undefined) {
-            role = Role[query.role.toUpperCase() as keyof typeof Role];
+            role = this.userService.getRoleFromAffiliation(query.role);
             if (!role) {
                 throw new BadRequestException(`Invalid role: ${query.role}`);
             }
@@ -66,28 +66,16 @@ export class UserController {
     @Post('user/:id/edit')
     async editUserInfo(@Param('id') id: string, @Body() updateUserDTO: EditUserDTO) {
         if (updateUserDTO.groupId !== undefined) {
-            this.userService.editUserGroup(Number(id), updateUserDTO.groupId)
+            await this.userService.editUserGroup(Number(id), updateUserDTO.groupId)
         }
 
         if (updateUserDTO.role !== undefined) {
             // Hack de merde, censé être un rôle dans le DTO sauf que le body le passe en string car c'est du JSON
-            const remapped = Role[updateUserDTO.role.toUpperCase() as keyof typeof Role];
+            const remapped = this.userService.getRoleFromAffiliation(updateUserDTO.role);
             if (remapped !== undefined) {
-                this.userService.editUserRole(Number(id), remapped);   
+                await this.userService.editUserRole(Number(id), remapped);
             }
         }
-    }
-
-
-    @Post('user/add')
-    async createUser(@Body() createUserDto: CreateUserDTO) {
-        const validRole = Role[createUserDto.role.toUpperCase() as keyof typeof Role];
-
-        if (!validRole) {
-            throw new BadRequestException(`Invalid role: ${createUserDto.role}`);
-        }
-
-        return this.userService.createUser(createUserDto)
     }
 
     @Get('/session')
@@ -100,14 +88,10 @@ export class UserController {
     @Post('/getorcreate')
     async getOrCreateUser(
         @Session() session: Record<string, any>,
-        @Body() body: Partial<{
-            casId: string;
-            name: string;
-            email: string;
-            role: string;
-        }>,
+        @Body() body: CreateUserDTO,
     ){
         let user = await this.userService.getUserByCasId(body.casId);
+        console.log(body.role)
         if (user == null) {
             user = await this.userService.createUser({
                 casId: body.casId,
