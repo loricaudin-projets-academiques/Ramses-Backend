@@ -47,6 +47,14 @@ export class MaquetteService {
     });
   }
 
+  // Mettre à jour l'année d'une maquette
+  async updateYear(id: number, nouvelleAnnee: number) {
+    return this.prisma.maquette.update({
+      where: { id },
+      data: { annee: nouvelleAnnee },
+    });
+  } 
+
   // Supprimer une maquette
   async remove(id: number) {
     const maquette = await this.prisma.maquette.findUnique({ where: { id } });

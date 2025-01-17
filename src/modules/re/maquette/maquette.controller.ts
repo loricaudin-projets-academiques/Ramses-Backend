@@ -1,15 +1,23 @@
 import { Body, Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
 import { MaquetteService } from './maquette.service';
+import { CreateMaquetteDto } from './create-maquette.dto';
 
 @Controller('maquette')
 export class MaquetteController {
-  constructor(private readonly maquetteService: MaquetteService) {}
+  constructor(private readonly maquetteService: MaquetteService) { }
 
   // Créer une nouvelle maquette
   @Post()
-  async create(@Body() body: { annee: number; formation: string }) {
+  async create(@Body() body: CreateMaquetteDto) {
     return this.maquetteService.create(body);
   }
+
+  // Mettre à jour l'année d'une maquette
+  @Put(':id/annee')
+  async updateYear(@Param('id') id: number, @Body() body: { nouvelleAnnee: number }) {
+    return this.maquetteService.updateYear(id, body.nouvelleAnnee);
+  }
+
 
   // Récupérer toutes les maquettes
   @Get()

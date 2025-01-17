@@ -1,5 +1,6 @@
 import { Body, Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
 import { CoursService } from './cours.service';
+import { CreateCoursDto } from './create-cours.dto';
 
 @Controller('cours')
 export class CoursController {
@@ -7,7 +8,7 @@ export class CoursController {
 
   // Créer un nouveau cours
   @Post()
-  async create(@Body() body: { nom: string; type: string; maquetteId: number }) {
+  async create(@Body() body: CreateCoursDto) {
     return this.coursService.create(body);
   }
 

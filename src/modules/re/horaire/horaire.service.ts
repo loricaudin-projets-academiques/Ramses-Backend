@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Role } from '@prisma/client';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 @Injectable()
@@ -8,7 +9,11 @@ export class HoraireService {
   // Génération du planning
   async generatePlanning(semaine: number) {
     const cours = await this.prisma.cours.findMany({ include: { maquette: true } });
-    const enseignants = await this.prisma.enseignant.findMany({ include: { disponibilites: true } });
+    
+    const enseignants = await this.prisma.user.findMany({
+      where: { role: Role.PROFESSEUR },
+      include: { disponibilites: true }
+    });
 
     this.validerCours(cours);
     this.validerEnseignants(enseignants);

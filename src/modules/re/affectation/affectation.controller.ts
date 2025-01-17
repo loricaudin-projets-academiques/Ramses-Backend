@@ -1,13 +1,23 @@
-import { Body, Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, HttpException, Param, Post, Put } from '@nestjs/common';
 import { AffectationService } from './affectation.service';
+import { UserService } from 'src/modules/user/user.service';
+import { CreateAffectationDto } from './create-affectation.dto';
+import { Role } from '@prisma/client';
 
 @Controller('affectation')
 export class AffectationController {
-  constructor(private readonly affectationService: AffectationService) {}
+  constructor(
+    private readonly affectationService: AffectationService,
+    private readonly userService: UserService,
+  ) {}
 
   // Créer une nouvelle affectation
   @Post()
-  async create(@Body() body: { enseignantId: number; coursId: number; heures: number }) {
+  async create(@Body() body: CreateAffectationDto) {
+    const enseignant = await this.userService.getUserById(body.enseignantId);
+    if (enseignant.role != Role.PROFESSEUR) {
+        throw new BadRequestException(`Le user est un ${enseignant.role} et non un professeur`);
+    }
     return this.affectationService.create(body);
   }
 
