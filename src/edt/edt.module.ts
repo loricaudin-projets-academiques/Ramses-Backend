@@ -3,6 +3,7 @@ import { ScheduleModule } from './schedule/schedule.module';
 import { CourseModule } from './course/course.module';
 import { GroupModule } from './group/group.module';
 import { AvailabilityModule } from './availability/availability.module';
+import { CalendarModule } from './calendar/calendar.module';
 
 @Module({
   imports: [
@@ -10,6 +11,7 @@ import { AvailabilityModule } from './availability/availability.module';
     CourseModule,
     GroupModule,
     AvailabilityModule,
+    CalendarModule,
   ],
 })
 export class EdtModule {}
