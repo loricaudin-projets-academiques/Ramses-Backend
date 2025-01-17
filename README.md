@@ -12,6 +12,24 @@
 - Absences/dev : Branche du module d'Absences.
 - RE/dev : Branche du module Ressources Enseignants.
 
+## Installation
+
+Créer le fichier .env à la racine du backend
+```
+DATABASE_URL=mysql://root:root@localhost:3306/ramses
+SESSION_SECRET="un truc secret"
+CAS_URL="https://cas.univ-lyon1.fr/cas"
+```
+Lancer votre serveur mysql. <br>
+Puis faites les commandes suivantes.
+```
+npm install
+npx prisma migrate deploy
+npx prisma generate
+npm run start:dev
+```
+
+
 ## Getting started
 
 To make it easy for you to get started with GitLab, here's a list of recommended next steps.
