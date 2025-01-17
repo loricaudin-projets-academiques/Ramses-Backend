@@ -29,11 +29,11 @@ export class NoteController {
         const user = await this.userService.getUserWithSession(session);
 
         this.userService.checkPermissions(user, [{
-            role:Role.STUDENT,
+            role:Role.ETUDIANT,
             httpException: UnauthorizedException
         },
         {
-            role: Role.TEACHER,
+            role: Role.PROFESSEUR,
             idToCheck: Number(teacherId),
             httpException: UnauthorizedException
         }]);
@@ -45,7 +45,7 @@ export class NoteController {
     ){
         const user = await this.userService.getUserWithSession(session);
         this.userService.checkPermissions(user, [{
-            role:Role.STUDENT,
+            role:Role.ETUDIANT,
             httpException: UnauthorizedException
         }]);
         return this.noteService.getNotesOfTeacher(user.id);
@@ -57,13 +57,13 @@ export class NoteController {
     ) {
         const user = await this.userService.getUserWithSession(session);
         this.userService.checkPermissions(user, [{
-            role:Role.STUDENT,
+            role:Role.ETUDIANT,
             httpException: UnauthorizedException
         }]);
         const note = await this.noteService.getNoteById(Number(id));
         this.userService.checkPermissions(user, [
         {
-            role: Role.TEACHER,
+            role: Role.PROFESSEUR,
             httpException: UnauthorizedException,
             idToCheck: note.assignedTeacherId
         }]);
@@ -85,7 +85,7 @@ export class NoteController {
     ) {
         const user = await this.userService.getUserWithSession(session);
         this.userService.checkPermissions(user, [{
-            role:Role.STUDENT,
+            role:Role.ETUDIANT,
             httpException: UnauthorizedException
         }]);
         return this.noteService.createNote(body as {
@@ -106,11 +106,11 @@ export class NoteController {
     ) {
         const user = await this.userService.getUserWithSession(session);
         this.userService.checkPermissions(user, [{
-            role:Role.STUDENT,
+            role:Role.ETUDIANT,
             httpException: UnauthorizedException
         },
         {
-            role: Role.TEACHER,
+            role: Role.PROFESSEUR,
             httpException: UnauthorizedException
         }]);
         return this.noteService.deleteNoteById(Number(id));

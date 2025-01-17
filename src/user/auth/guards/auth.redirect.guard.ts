@@ -8,11 +8,12 @@ export class AuthRedirectGuard implements CanActivate {
     ): boolean | Promise<boolean> | Observable<boolean> {
         const request = context.switchToHttp().getRequest();
         const response = context.switchToHttp().getResponse();
-        if (request.session.cas_user) {
+        if (request.session.casId) {
             return true;
         } else {
             const redirectUrl = encodeURIComponent(request.originalUrl);
-            response.redirect(`/auth/login?redirectUrl=${redirectUrl}`);
+            console.log(redirectUrl)
+            response.redirect(`http://localhost:4200`);
             return false;
         }
     }
