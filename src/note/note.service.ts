@@ -25,12 +25,20 @@ export class NoteService {
             where: {
                 assignedTeacherId: teacherId,
             },
+            include: {
+                assignedTeacher: true,
+                group: true,
+            },
         });
     }
 
     async getNoteById(id: number): Promise<Note | null> {
         return this.prisma.note.findUnique({
             where: { id },
+            include: {
+                assignedTeacher: true,
+                group: true,
+            },
         });
     }
 
