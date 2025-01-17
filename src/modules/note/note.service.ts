@@ -1,22 +1,37 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Note, Prisma } from '@prisma/client';
+import {UpdateNoteDTO} from "./dto/update-note-dto";
+import {CreateNoteDto} from "./dto/create-note-dto";
 
 @Injectable()
 export class NoteService {
     constructor(private prisma: PrismaService) {}
 
-    async createNote(data: {
-        assignedTeacherId: number
-        groupId: number
-        subject: string
-        testDateTime: Date
-        depositDateTime: Date
-        linkTomuss?: string
-        description?: string
-    }): Promise<Note> {
+    async createNote(data: CreateNoteDto): Promise<Note> {
         return this.prisma.note.create({
             data,
+        });
+    }
+
+    async updateNote(
+        id: number,
+        data: UpdateNoteDTO
+    ): Promise<Note> {
+        return this.prisma.note.update({
+            where: {
+                id: id,
+                assignedTeacherId: data.assignedTeacherId
+            },
+            data: {
+                subject: data.subject,
+                testDateTime: data.testDateTime,
+                depositDateTime: data.depositDateTime,
+                linkTomuss: data.linkTomuss,
+                isDeposited: data.isDeposited,
+                description: data.description,
+                groupId: data.groupId,
+            },
         });
     }
 

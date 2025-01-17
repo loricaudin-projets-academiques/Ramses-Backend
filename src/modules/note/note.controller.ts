@@ -7,12 +7,14 @@ import {
     Param,
     Post,
     Session,
-    UseGuards, HttpException
+    UseGuards, HttpException, Put, BadRequestException
 } from '@nestjs/common';
 import {NoteService} from './note.service';
 import {AuthRedirectGuard} from "../common/guards/auth.redirect.guard";
 import {UserService} from "../user/user.service";
 import {Role} from "@prisma/client";
+import {UpdateNoteDTO} from "./dto/update-note-dto";
+import {CreateNoteDto} from "./dto/create-note-dto";
 
 @UseGuards(AuthRedirectGuard)
 @Controller('notes')
@@ -27,16 +29,21 @@ export class NoteController {
         @Param('teacherId') teacherId: string
     ){
         const user = await this.userService.getUserWithSession(session);
-
+        if (!Number(teacherId)) {
+            throw new BadRequestException(`Invalid User ID: ${Number(teacherId)}`)
+        }
         this.userService.checkPermissions(user, [{
             role:Role.ETUDIANT,
-            httpException: UnauthorizedException
+            httpException: UnauthorizedException,
+            message: "Un étudiant n'a pas accès aux notes."
         },
         {
             role: Role.PROFESSEUR,
             idToCheck: Number(teacherId),
-            httpException: UnauthorizedException
+            httpException: UnauthorizedException,
+            message: "Vous n'avez pas accès à cette ressource."
         }]);
+
         return this.noteService.getNotesOfTeacher(Number(teacherId));
     }
     @Get('teacher')
@@ -46,7 +53,8 @@ export class NoteController {
         const user = await this.userService.getUserWithSession(session);
         this.userService.checkPermissions(user, [{
             role:Role.ETUDIANT,
-            httpException: UnauthorizedException
+            httpException: UnauthorizedException,
+            message: "Un étudiant n'a pas accès aux notes."
         }]);
         return this.noteService.getNotesOfTeacher(user.id);
     }
@@ -56,47 +64,55 @@ export class NoteController {
         @Param('id') id: string
     ) {
         const user = await this.userService.getUserWithSession(session);
+
         this.userService.checkPermissions(user, [{
             role:Role.ETUDIANT,
-            httpException: UnauthorizedException
+            httpException: UnauthorizedException,
+            message: "Un étudiant n'a pas accès aux notes."
         }]);
+        if (!Number(id)) {
+            throw new BadRequestException(`Invalid Note ID: ${Number(id)}`)
+        }
         const note = await this.noteService.getNoteById(Number(id));
         this.userService.checkPermissions(user, [
         {
             role: Role.PROFESSEUR,
             httpException: UnauthorizedException,
-            idToCheck: note.assignedTeacherId
+            idToCheck: note.assignedTeacherId,
+            message: "Vous n'avez pas accès à cette ressource."
         }]);
         return note;
     }
-
     @Post()
     async createNote(
         @Session() session: Record<string, any>,
-        @Body() body: Partial<{
-            assignedTeacherId: number
-            groupId: number
-            subject: string
-            testDateTime: Date
-            depositDateTime: Date
-            linkTomuss?: string
-            description?: string
-        }>,
+        @Body() body: CreateNoteDto,
     ) {
         const user = await this.userService.getUserWithSession(session);
         this.userService.checkPermissions(user, [{
             role:Role.ETUDIANT,
-            httpException: UnauthorizedException
+            httpException: UnauthorizedException,
+            message: "Un étudiant n'a pas accès aux notes."
         }]);
-        return this.noteService.createNote(body as {
-            assignedTeacherId: number
-            groupId: number
-            subject: string
-            testDateTime: Date
-            depositDateTime: Date
-            linkTomuss?: string
-            description?: string
-        });
+        return this.noteService.createNote(body);
+    }
+
+    @Put(':id')
+    async updateNoteById(
+        @Session() session: Record<string, any>,
+        @Param('id') id: string,
+        @Body() body: UpdateNoteDTO
+    ){
+        const user = await this.userService.getUserWithSession(session);
+        this.userService.checkPermissions(user, [{
+            role:Role.ETUDIANT,
+            httpException: UnauthorizedException,
+            message: "Un étudiant n'a pas accès aux notes."
+        }])
+        if (!Number(id)) {
+            throw new BadRequestException(`Invalid Note ID: ${Number(id)}`)
+        }
+        return this.noteService.updateNote(Number(id), body);
     }
 
     @Delete(':id')
@@ -107,12 +123,17 @@ export class NoteController {
         const user = await this.userService.getUserWithSession(session);
         this.userService.checkPermissions(user, [{
             role:Role.ETUDIANT,
-            httpException: UnauthorizedException
+            httpException: UnauthorizedException,
+            message: "Un étudiant n'a pas accès aux notes."
         },
         {
             role: Role.PROFESSEUR,
-            httpException: UnauthorizedException
+            httpException: UnauthorizedException,
+            message: "Vous n'avez pas accès à cette ressource."
         }]);
+        if (!Number(id)) {
+            throw new BadRequestException(`Invalid Note ID: ${Number(id)}`)
+        }
         return this.noteService.deleteNoteById(Number(id));
     }
 }
