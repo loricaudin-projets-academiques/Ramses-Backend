@@ -64,7 +64,23 @@ export class UserController {
     }
 
     @Post('user/:id/edit')
-    async editUserInfo(@Param('id') id: string, @Body() updateUserDTO: EditUserDTO) {
+    async editUserInfo(
+        @Session() session: Record<string, any>,
+        @Param('id') id: string,
+        @Body() updateUserDTO: EditUserDTO
+    ) {
+
+        const currentUser = await this.userService.getUserWithSession(session);
+        this.userService.checkPermissions(currentUser, [{
+            role:Role.ETUDIANT,
+            httpException: UnauthorizedException,
+            message: "Un étudiant ne peut pas modifier un user."
+        },
+        {
+            role: Role.PROFESSEUR,
+            httpException: UnauthorizedException,
+            message: "Un professeur ne peut pas modifier un user."
+        }]);
         if (updateUserDTO.groupId !== undefined) {
             this.userService.editUserGroup(Number(id), updateUserDTO.groupId)
         }
@@ -94,7 +110,7 @@ export class UserController {
     async getCurrentUser(
         @Session() session: Record<string, any>,
     ) {
-        return this.userService.getUserWithSession(session)
+        return this.userService.getUserWithSession(session);
     }
 
     @Post('/getorcreate')
