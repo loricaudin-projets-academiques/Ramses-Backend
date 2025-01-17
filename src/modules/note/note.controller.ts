@@ -30,7 +30,7 @@ export class NoteController {
     ){
         const user = await this.userService.getUserWithSession(session);
         if (!Number(teacherId)) {
-            throw new BadRequestException(`Invalid User ID: ${Number(teacherId)}`)
+            throw new BadRequestException(`Invalid User ID: ${teacherId}`)
         }
         this.userService.checkPermissions(user, [{
             role:Role.ETUDIANT,
@@ -71,7 +71,7 @@ export class NoteController {
             message: "Un étudiant n'a pas accès aux notes."
         }]);
         if (!Number(id)) {
-            throw new BadRequestException(`Invalid Note ID: ${Number(id)}`)
+            throw new BadRequestException(`Invalid Note ID: ${id}`)
         }
         const note = await this.noteService.getNoteById(Number(id));
         this.userService.checkPermissions(user, [
@@ -110,7 +110,7 @@ export class NoteController {
             message: "Un étudiant n'a pas accès aux notes."
         }])
         if (!Number(id)) {
-            throw new BadRequestException(`Invalid Note ID: ${Number(id)}`)
+            throw new BadRequestException(`Invalid Note ID: ${id}`)
         }
         return this.noteService.updateNote(Number(id), body);
     }
@@ -132,7 +132,7 @@ export class NoteController {
             message: "Vous n'avez pas accès à cette ressource."
         }]);
         if (!Number(id)) {
-            throw new BadRequestException(`Invalid Note ID: ${Number(id)}`)
+            throw new BadRequestException(`Invalid Note ID: ${id}`)
         }
         return this.noteService.deleteNoteById(Number(id));
     }
