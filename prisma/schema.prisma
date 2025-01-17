@@ -9,8 +9,8 @@ generator client {
 
 enum Role {
   ADMIN
-  TEACHER
-  STUDENT
+  PROFESSEUR
+  ETUDIANT
   STAFF
 }
 
