@@ -1,4 +1,4 @@
-import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
+import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
 import { Observable } from 'rxjs';
 
 @Injectable()
@@ -7,6 +7,18 @@ export class AuthBlockGuard implements CanActivate {
         context: ExecutionContext,
     ): boolean | Promise<boolean> | Observable<boolean> {
         const request = context.switchToHttp().getRequest();
-        return !!request.session.cas_user;
+        if (request.session.casId) {
+            return true;
+        } else {
+            throw new UnauthorizedException(
+              {
+                  "statusCode": 401,
+                  "message": "Vous n'êtes plus connecté",
+                  "error": "Unauthorized",
+                  "code": "USER_NOT_LOGGED_IN",
+                  "reason": "Session expirée ou invalide"
+              }
+            );
+        }
     }
 }

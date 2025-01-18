@@ -15,9 +15,10 @@ import {UserService} from "../user/user.service";
 import {Role} from "@prisma/client";
 import {UpdateNoteDTO} from "./dto/update-note-dto";
 import {CreateNoteDto} from "./dto/create-note-dto";
+import { AuthBlockGuard } from '../common/guards/auth.block.guard';
 
-@UseGuards(AuthRedirectGuard)
 @Controller('notes')
+@UseGuards(AuthBlockGuard)
 export class NoteController {
     constructor(
         private readonly noteService: NoteService,

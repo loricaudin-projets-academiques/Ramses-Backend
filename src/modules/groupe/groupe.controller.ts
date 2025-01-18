@@ -1,19 +1,19 @@
 import {
   BadRequestException,
   Body,
-  Controller, Delete, Param,
+  Controller, Delete, Get, Param,
   Post,
   Put,
-  Session,
-  UnauthorizedException,
+  Session, UnauthorizedException, UseGuards,
 } from '@nestjs/common';
 import { GroupeService } from './groupe.service';
-import { Role } from '@prisma/client';
 import { CreateGroupeDto } from './dto/create-groupe-dto';
-import { UserService } from '../user/user.service';
 import { UpdateGroupeDto } from './dto/update-groupe-dto';
+import { UserService } from '../user/user.service';
+import { AuthBlockGuard } from '../common/guards/auth.block.guard';
 
 @Controller('groupe')
+@UseGuards(AuthBlockGuard)
 export class GroupeController {
 
   constructor(
@@ -21,45 +21,54 @@ export class GroupeController {
     private readonly userService: UserService,
   ) {}
 
+  @Get(':id/details')
+  async getGroupe(
+    @Session() session: Record<string, any>,
+    @Param('id') id: string
+  ) {
+    const user = await this.userService.getUserWithSession(session);
+    if (!user) {
+      return null;
+    }
+    await this.groupeService.checkPermission(user);
+    if (!Number(id)) {
+      throw new BadRequestException(`Invalid Group ID: ${id}`)
+    }
+    return this.groupeService.getGroupeById(Number(id));
+  }
+  @Get('all')
+  async getAllGroupes(@Session() session: Record<string, any>) {
+    const user = await this.userService.getUserWithSession(session);
+    if (!user) {
+      return null;
+    }
+    await this.groupeService.checkPermission(user);
+    return this.groupeService.getAllGroupes();
+  }
+
   @Post()
   async createGroupe(
     @Session() session: Record<string, any>,
     @Body() body: CreateGroupeDto,
   ) {
     const user = await this.userService.getUserWithSession(session);
-    this.userService.checkPermissions(user, [
-      {
-        role: Role.ETUDIANT,
-        httpException: UnauthorizedException,
-        message: "Un étudiant n'a pas accès aux groupes."
-      },
-      {
-        role: Role.PROFESSEUR,
-        httpException: UnauthorizedException,
-        message: "Un professeur n'a pas accès aux groupes."
-      }
-    ]);
+    if (!user) {
+      return null;
+    }
+    await this.groupeService.checkPermission(user);
     return this.groupeService.createGroupe(body);
   }
   @Put(':id')
   async updateGroupeById(
     @Session() session: Record<string, any>,
-    @Param() id: string,
+    @Param('id') id: string,
     @Body() body: UpdateGroupeDto
   ) {
     const user = await this.userService.getUserWithSession(session);
-    this.userService.checkPermissions(user, [
-      {
-        role: Role.ETUDIANT,
-        httpException: UnauthorizedException,
-        message: "Un étudiant n'a pas accès aux groupes."
-      },
-      {
-        role: Role.PROFESSEUR,
-        httpException: UnauthorizedException,
-        message: "Un professeur n'a pas accès aux groupes."
-      }
-    ]);
+    if (!user) {
+      return null;
+    }
+    await this.groupeService.checkPermission(user);
     if (!Number(id)) {
       throw new BadRequestException(`Invalid Group ID: ${id}`)
     }
@@ -72,18 +81,10 @@ export class GroupeController {
     @Param('id') id: string
   ) {
     const user = await this.userService.getUserWithSession(session);
-    this.userService.checkPermissions(user, [
-      {
-        role: Role.ETUDIANT,
-        httpException: UnauthorizedException,
-        message: "Un étudiant n'a pas accès aux groupes."
-      },
-      {
-        role: Role.PROFESSEUR,
-        httpException: UnauthorizedException,
-        message: "Un professeur n'a pas accès aux groupes."
-      }
-    ]);
+    if (!user) {
+      throw new UnauthorizedException(`Vous n'êtes plus connecté`);
+    }
+    await this.groupeService.checkPermission(user);
     if (!Number(id)) {
       throw new BadRequestException(`Invalid Group ID: ${id}`)
     }
