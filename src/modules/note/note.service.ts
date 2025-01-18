@@ -62,4 +62,8 @@ export class NoteService {
             where: { id },
         });
     }
+
+    async getAllNotes(): Promise<Note[]> {
+        return this.prisma.note.findMany();
+    }
 }

@@ -83,6 +83,7 @@ export class NoteController {
         }]);
         return note;
     }
+
     @Post()
     async createNote(
         @Session() session: Record<string, any>,
@@ -109,9 +110,17 @@ export class NoteController {
             httpException: UnauthorizedException,
             message: "Un étudiant n'a pas accès aux notes."
         }])
+
         if (!Number(id)) {
             throw new BadRequestException(`Invalid Note ID: ${Number(id)}`)
         }
+        this.userService.checkPermissions(user, [
+            {
+                role: Role.PROFESSEUR,
+                httpException: UnauthorizedException,
+                idToCheck: body.assignedTeacherId,
+                message: "Vous n'avez pas accès à cette ressource."
+            }]);
         return this.noteService.updateNote(Number(id), body);
     }
 
@@ -125,15 +134,42 @@ export class NoteController {
             role:Role.ETUDIANT,
             httpException: UnauthorizedException,
             message: "Un étudiant n'a pas accès aux notes."
-        },
-        {
-            role: Role.PROFESSEUR,
-            httpException: UnauthorizedException,
-            message: "Vous n'avez pas accès à cette ressource."
         }]);
         if (!Number(id)) {
             throw new BadRequestException(`Invalid Note ID: ${Number(id)}`)
         }
+        const note = await this.noteService.getNoteById(Number(id));
+        this.userService.checkPermissions(user, [
+            {
+                role: Role.PROFESSEUR,
+                httpException: UnauthorizedException,
+                idToCheck: note.assignedTeacherId,
+                message: "Vous n'avez pas accès à cette ressource."
+            }]);
         return this.noteService.deleteNoteById(Number(id));
+    }
+
+
+    @Get('admin')
+    async getAllNotes(@Session() session: Record<string, any>,) {
+        const user = await this.userService.getUserWithSession(session);
+        this.userService.checkPermissions(user, [
+          {
+            role:Role.ETUDIANT,
+            httpException: UnauthorizedException,
+            message: "Un étudiant n'a pas accès aux notes."
+          },
+          {
+            role: Role.PROFESSEUR,
+            httpException: UnauthorizedException,
+            message: "Un professeur n'a pas accès à l'espace admin."
+          },
+          {
+            role: Role.STAFF,
+            httpException: UnauthorizedException,
+            message: "Un membre du staff n'a pas accès à l'espace admin."
+          }
+        ]);
+        return this.noteService.getAllNotes();
     }
 }
