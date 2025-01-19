@@ -34,6 +34,13 @@ enum AvailabilityLevel {
   HIGH
 }
 
+enum TypeData {
+  FIRSTNAME
+  LASTNAME 
+  EMAIL
+  DATEBORN
+}
+
 model User {
   id          Int       @id @default(autoincrement())
   casId       String    @unique
@@ -66,6 +73,7 @@ model User {
   profile        Profile?
 
   consent ConsentLog[]
+  OldPersonalData OldPersonalData[]
 }
 
 model Profile {
@@ -250,6 +258,7 @@ model RgpdLog {
   action     String   // Par exemple : "CONSULTED_DATA", "DELETED_DATA"
   typeAction Int @default(4)      
   details    String?  // Détails sur l'action
+  state      Boolean  @default(true)
   createdAt  DateTime @default(now())
 }
 
@@ -261,4 +270,12 @@ model ConsentLog {
   purpose    String   // Finalité du traitement : "email_marketing", "data_analysis"
   purposeId  Int
   createdAt  DateTime @default(now()) // Date de consentement
+}
+
+model OldPersonalData {
+  id         Int      @id @default(autoincrement())
+  userId     Int      
+  user       User     @relation(fields: [userId], references: [id])
+  typeData   TypeData
+  value      String
 }

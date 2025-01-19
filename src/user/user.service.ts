@@ -61,4 +61,39 @@ export class UserService {
         })
     }
 
+    public async updateFirstName(userId : number, firstName : string) : Promise<any> {
+        return this.prisma.user.update({
+            where : {id : userId}, 
+            data : {
+                firstName : firstName
+            }
+        })
+    }
+
+    public async updateLastName(userId : number, lastName : string) : Promise<any> {
+        return this.prisma.user.update({
+            where : {id : userId}, 
+            data : {
+                lastName : lastName
+            }
+        })
+    }
+
+    public async updateEmail(userId : number, email : string) : Promise<any> {
+        return this.prisma.user.update({
+            where : {id : userId}, 
+            data : {
+                email : email
+            }
+        })
+    }
+
+    public async updateDateBorn(userId : number, dateBorn : Date) : Promise<any> {
+        return this.prisma.user.update({
+            where : {id : userId}, 
+            data : {
+                dateBorn : new Date(dateBorn) ,
+            }
+        })
+    }
 }

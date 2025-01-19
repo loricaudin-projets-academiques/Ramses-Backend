@@ -223,6 +223,7 @@ CREATE TABLE `RgpdLog` (
     `action` VARCHAR(191) NOT NULL,
     `typeAction` INTEGER NOT NULL DEFAULT 4,
     `details` VARCHAR(191) NULL,
+    `state` BOOLEAN NOT NULL DEFAULT true,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
 
     PRIMARY KEY (`id`)
@@ -236,6 +237,16 @@ CREATE TABLE `ConsentLog` (
     `purpose` VARCHAR(191) NOT NULL,
     `purposeId` INTEGER NOT NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `OldPersonalData` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `userId` INTEGER NOT NULL,
+    `typeData` ENUM('FIRSTNAME', 'LASTNAME', 'EMAIL', 'DATEBORN') NOT NULL,
+    `value` VARCHAR(191) NOT NULL,
 
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -312,26 +323,5 @@ ALTER TABLE `RgpdLog` ADD CONSTRAINT `RgpdLog_userId_fkey` FOREIGN KEY (`userId`
 -- AddForeignKey
 ALTER TABLE `ConsentLog` ADD CONSTRAINT `ConsentLog_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
-INSERT INTO User (
-    casId,
-    firstName,
-    lastName,
-    dateBorn,
-    email,
-    role,
-    isVacataire,
-    status,
-    createdAt,
-    updatedAt
-) VALUES (
-    'testCas123',      -- casId
-    'John',            -- firstName
-    'Doe',             -- lastName
-    '1990-01-01',      -- dateBorn
-    'john.doe@test.com', -- email
-    'STUDENT',            -- role (remplacez par une valeur valide pour votre enum Role)
-    false,             -- isVacataire
-    'active',          -- status
-    NOW(),             -- createdAt
-    NOW()              -- updatedAt
-);
+-- AddForeignKey
+ALTER TABLE `OldPersonalData` ADD CONSTRAINT `OldPersonalData_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
