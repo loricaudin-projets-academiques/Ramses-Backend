@@ -3,4 +3,5 @@ export interface CreateRgpdLogModel {
     action: string;
     typeAction: number;
     details: string;
+    state: boolean;
 }

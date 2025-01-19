@@ -24,5 +24,4 @@ export class ConsentController {
             return { message: 'Erreur lors de la mise à jour des consentements' };
         }
     }
-
 }

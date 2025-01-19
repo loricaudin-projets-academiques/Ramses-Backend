@@ -145,7 +145,8 @@ export class ConsentService {
             userId: userId,
             action: this.actionNameRgpdLog,
             typeAction: this.typeRgpdLog,
-            details: detail
+            details: detail,
+            state: false
         }
         await this.rgpdLogService.createRgpdLog(newRgpLog);
     }

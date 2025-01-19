@@ -36,7 +36,7 @@ enum AvailabilityLevel {
 
 enum TypeData {
   FIRSTNAME
-  LASTNAME 
+  LASTNAME
   EMAIL
   DATEBORN
 }
@@ -72,7 +72,7 @@ model User {
   groupId        Int?
   profile        Profile?
 
-  consent ConsentLog[]
+  consent         ConsentLog[]
   OldPersonalData OldPersonalData[]
 }
 
@@ -252,30 +252,33 @@ model Document {
 }
 
 model RgpdLog {
-  id         Int      @id @default(autoincrement())
-  userId     Int
-  user       User     @relation(fields: [userId], references: [id])
-  action     String   // Par exemple : "CONSULTED_DATA", "DELETED_DATA"
-  typeAction Int @default(4)      
-  details    String?  // Détails sur l'action
-  state      Boolean  @default(true)
-  createdAt  DateTime @default(now())
+  id              Int              @id @default(autoincrement())
+  userId          Int
+  user            User             @relation(fields: [userId], references: [id])
+  action          String // Par exemple : "CONSULTED_DATA", "DELETED_DATA"
+  typeAction      Int              @default(4)
+  details         String? // Détails sur l'action
+  state           Boolean          @default(true)
+  createdAt       DateTime         @default(now())
+  oldPersonalData OldPersonalData?
 }
 
 model ConsentLog {
-  id         Int      @id @default(autoincrement())
-  userId     Int
-  user       User     @relation(fields: [userId], references: [id])
-  consented  Boolean  // Consentement accepté/refusé
-  purpose    String   // Finalité du traitement : "email_marketing", "data_analysis"
-  purposeId  Int
-  createdAt  DateTime @default(now()) // Date de consentement
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  consented Boolean // Consentement accepté/refusé
+  purpose   String // Finalité du traitement : "email_marketing", "data_analysis"
+  purposeId Int
+  createdAt DateTime @default(now()) // Date de consentement
 }
 
 model OldPersonalData {
-  id         Int      @id @default(autoincrement())
-  userId     Int      
-  user       User     @relation(fields: [userId], references: [id])
-  typeData   TypeData
-  value      String
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  typeData  TypeData
+  value     String
+  rgpdLog   RgpdLog? @relation(fields: [rgpdLogId], references: [id])
+  rgpdLogId Int?     @unique
 }

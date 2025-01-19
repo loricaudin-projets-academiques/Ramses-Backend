@@ -1,14 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { CreateRgpdLogModel } from './dto/createRgpdLog.model';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { RgpdLog } from '@prisma/client';
 
 @Injectable()
 export class RgpdLogService {
 
     constructor(private readonly prisma: PrismaService) { }
 
-    async createRgpdLog(createRgpdLogModel: CreateRgpdLogModel) {
-        const { userId, action, typeAction, details } = createRgpdLogModel;
+    public async createRgpdLog(createRgpdLogModel: CreateRgpdLogModel): Promise<RgpdLog> {
+        const { userId, action, typeAction, details, state } = createRgpdLogModel;
         try {
             const rgpdLog = await this.prisma.rgpdLog.create({
                 data: {
@@ -16,6 +17,7 @@ export class RgpdLogService {
                     action,
                     typeAction,
                     details,
+                    state
                 },
             });
             return rgpdLog;
@@ -24,7 +26,7 @@ export class RgpdLogService {
         }
     }
 
-    async findByUserId(userId: number) {
+    public async findAllLogByUserId(userId: number): Promise<RgpdLog[]> {
         return this.prisma.rgpdLog.findMany({
             where: {
                 userId: userId,
@@ -35,4 +37,35 @@ export class RgpdLogService {
         });
     }
 
+    public async modifyStateRgpdLog(idRgpdLog: number, value: boolean): Promise<RgpdLog> {
+        return this.prisma.rgpdLog.update({
+            where: {
+                id: idRgpdLog
+            },
+            data: {
+                state: value
+            }
+        })
+
+    }
+
+    public async findRgpdLogWhereStateIsTrue(userId: number): Promise<RgpdLog[]> {
+        return this.prisma.rgpdLog.findMany({
+            where: {
+                userId: userId,
+                state: true
+            },
+            orderBy: {
+                createdAt: 'desc',
+            }
+        })
+    }
+
+    public async getRgpdLogById(idRgpdLog): Promise<RgpdLog> {
+        return this.prisma.rgpdLog.findUnique({
+            where: {
+                id: idRgpdLog
+            }
+        })
+    }
 }   
