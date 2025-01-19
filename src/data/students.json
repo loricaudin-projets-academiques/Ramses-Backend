@@ -1,0 +1,196 @@
+[
+  {
+    "id": 1,
+    "student": {
+      "name": "NDIAYE",
+      "firstName": "Samba",
+      "promotion": "2023-2024",
+      "apprenticeship": {
+        "BUT1": "non",
+        "BUT2": "non",
+        "BUT3": "oui"
+      },
+      "pathways": ["BUT2 RA", "BUT3 RA"],
+      "mobility": {
+        "abroad": false,
+        "details": null
+      }
+    },
+    "programs": {
+      "BUT1": [
+        {
+          "name": "Programmation",
+          "subjects": ["C", "Web Interfaces", "Java"],
+          "average": 10,
+          "rank": 50
+        },
+        { "name": "Données", "subjects": ["SQL"], "average": 10, "rank": 50 },
+        {
+          "name": "Mathématiques",
+          "subjects": ["Graphes", "Statistiques"],
+          "average": 10,
+          "rank": 50
+        }
+      ],
+      "BUT2": [
+        {
+          "name": "Programmation",
+          "subjects": ["PHP", "JavaScript", "Symfony"],
+          "average": 10,
+          "rank": 50
+        },
+        {
+          "name": "Données",
+          "subjects": ["SQL", "MongoDB"],
+          "average": 10,
+          "rank": 50
+        }
+      ],
+      "BUT3": [
+        {
+          "name": "Programmation avancée",
+          "subjects": ["Angular", "SpringBoot"],
+          "average": 10,
+          "rank": 50
+        }
+      ]
+    },
+    "otherInfo": {
+      "absences": 5,
+      "headOfDepartment": {
+        "name": "Noura Faci",
+        "signatureDate": "12 mars 2024"
+      }
+    }
+  },
+  {
+    "id": 2,
+    "student": {
+      "name": "SOW",
+      "firstName": "Fatou",
+      "promotion": "2022-2023",
+      "apprenticeship": {
+        "BUT1": "non",
+        "BUT2": "oui",
+        "BUT3": "oui"
+      },
+      "pathways": ["BUT2 MI", "BUT3 MI"],
+      "mobility": {
+        "abroad": true,
+        "details": "6 mois en Allemagne"
+      }
+    },
+    "programs": {
+      "BUT1": [
+        {
+          "name": "Programmation",
+          "subjects": ["Python", "C++"],
+          "average": 12,
+          "rank": 40
+        },
+        {
+          "name": "Données",
+          "subjects": ["SQL", "NoSQL"],
+          "average": 11,
+          "rank": 45
+        },
+        {
+          "name": "Mathématiques",
+          "subjects": ["Calcul matriciel", "Probabilités"],
+          "average": 13,
+          "rank": 30
+        }
+      ],
+      "BUT2": [
+        {
+          "name": "Programmation",
+          "subjects": ["Node.js", "React"],
+          "average": 15,
+          "rank": 5
+        },
+        {
+          "name": "Données",
+          "subjects": ["PostgreSQL", "MongoDB"],
+          "average": 14,
+          "rank": 8
+        }
+      ],
+      "BUT3": [
+        {
+          "name": "Programmation avancée",
+          "subjects": ["Java", "SpringBoot"],
+          "average": 16,
+          "rank": 3
+        }
+      ]
+    },
+    "otherInfo": {
+      "absences": 2,
+      "headOfDepartment": {
+        "name": "Ibrahima Diop",
+        "signatureDate": "10 mars 2023"
+      }
+    }
+  },
+  {
+    "id": 3,
+    "student": {
+      "name": "DIALLO",
+      "firstName": "Mamadou",
+      "promotion": "2021-2022",
+      "apprenticeship": {
+        "BUT1": "oui",
+        "BUT2": "oui",
+        "BUT3": "non"
+      },
+      "pathways": ["BUT1 GI", "BUT2 GI"],
+      "mobility": {
+        "abroad": false,
+        "details": null
+      }
+    },
+    "programs": {
+      "BUT1": [
+        {
+          "name": "Programmation",
+          "subjects": ["C", "Python"],
+          "average": 14,
+          "rank": 10
+        },
+        {
+          "name": "Données",
+          "subjects": ["SQL"],
+          "average": 13,
+          "rank": 15
+        },
+        {
+          "name": "Mathématiques",
+          "subjects": ["Logique", "Graphes"],
+          "average": 12,
+          "rank": 20
+        }
+      ],
+      "BUT2": [
+        {
+          "name": "Programmation",
+          "subjects": ["Java", "Spring"],
+          "average": 14,
+          "rank": 8
+        },
+        {
+          "name": "Données",
+          "subjects": ["Oracle", "PostgreSQL"],
+          "average": 13,
+          "rank": 12
+        }
+      ]
+    },
+    "otherInfo": {
+      "absences": 0,
+      "headOfDepartment": {
+        "name": "Noura Faci",
+        "signatureDate": "15 février 2022"
+      }
+    }
+  }
+]

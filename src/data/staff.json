@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "name": "Noura Faci",
+    "email": "noura.faci@iut.edu",
+    "role": "Chef de département",
+    "smtpPassword": "securepassword1"
+  },
+  {
+    "id": 2,
+    "name": "Ibrahima Diop",
+    "email": "ibrahima.diop@iut.edu",
+    "role": "Responsable pédagogique",
+    "smtpPassword": "securepassword2"
+  },
+  {
+    "id": 3,
+    "name": "Mariam Ba",
+    "email": "mariam.ba@iut.edu",
+    "role": "Professeur",
+    "smtpPassword": "securepassword3"
+  },
+  {
+    "id": 4,
+    "name": "Alioune Sy",
+    "email": "alioune.sy@iut.edu",
+    "role": "Administrateur réseau",
+    "smtpPassword": "securepassword4"
+  }
+]
