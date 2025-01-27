@@ -89,14 +89,16 @@ export class NoteController {
     async createNote(
         @Session() session: Record<string, any>,
         @Body() body: CreateNoteDto,
+        @Param() semestre : "Automne" | "Printemps",
     ) {
+        /*
         const user = await this.userService.getUserWithSession(session);
         this.userService.checkPermissions(user, [{
             role:Role.ETUDIANT,
             httpException: UnauthorizedException,
             message: "Un étudiant n'a pas accès aux notes."
-        }]);
-        return this.noteService.createNote(body);
+        }]);*/
+        return this.noteService.createNote(body, semestre);
     }
 
     @Put(':id')
