@@ -18,7 +18,7 @@ async function bootstrap() {
   app.enableCors({
     origin: ['http://localhost:4200'], // Supprimez app.get<ConfigService>(ConfigService).get('CAS_URL')
     credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
     allowedHeaders: ['Content-Type', 'Authorization', 'Cookie'], // Ajoutez 'Cookie'
 });
   await app.listen(3000);

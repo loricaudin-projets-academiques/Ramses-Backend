@@ -25,9 +25,9 @@ model User {
   casId          String    @unique
   name           String
   email          String    @unique
-  role           Role
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  rolatedAt      DateTime  @default(now())
+  upde           Role
+  createdAt      DateTime  @updatedAt
   absences       Absence[]
   notes          Note[]    @relation("AssignedTeacher")
   schedules      Schedule[]
@@ -121,6 +121,7 @@ model Affectation {
   cours       Cours      @relation(fields: [coursId], references: [id])
   coursId     Int
   heures      Int
+  valide      Boolean    @default(false)
 }
 
 model Horaire {

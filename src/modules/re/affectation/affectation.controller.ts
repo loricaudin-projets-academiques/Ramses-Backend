@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Delete, Get, HttpException, Param, Post, Put } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, HttpException, Param, Post, Put, Patch } from '@nestjs/common';
 import { AffectationService } from './affectation.service';
 import { UserService } from 'src/modules/user/user.service';
 import { CreateAffectationDto } from './dot/create-affectation.dto';
@@ -23,8 +23,9 @@ export class AffectationController {
 
   // Récupérer une affectation par ID
   @Get(':id')
-  async findOne(@Param('id') id: number) {
-    return this.affectationService.findOne(id);
+  async findOne(@Param('id') id: string) {
+    const convertedId = Number(id);
+    return this.affectationService.findOne(convertedId);
   }
 
   // Récupérer toutes les affectations
@@ -44,4 +45,22 @@ export class AffectationController {
   async remove(@Param('id') id: number) {
     return this.affectationService.remove(id);
   }
+
+  @Get('valide/enseignant/:enseignantId')
+  
+  getValidAffectationsByEnseignant(@Param('enseignantId') enseignantId: number) {
+    const convertedId = Number(enseignantId);
+    return this.affectationService.getValidAffectationsByEnseignant(convertedId);
+  }
+
+  // Mettre à jour le champ "valide" d'une affectation (Patch ou Put)
+  @Patch(':id/valide')
+  updateValide(
+    @Param('id') id: number,
+    @Body() body: { valide: boolean },
+  ) {
+    const convertedId = Number(id);
+    return this.affectationService.updateAffectationValide(convertedId, body.valide);
+  }
+
 }

@@ -55,4 +55,27 @@ export class AffectationService {
       where: { id },
     });
   }
+
+  async getValidAffectationsByEnseignant(enseignantId: number) {
+    return this.prisma.affectation.findMany({
+      where: {
+        enseignantId,
+        valide: true,
+      },
+      include: {
+        cours: true, // pour récupérer les infos du cours
+      },
+    });
+  }
+
+  // Mettre à jour le champ "valide" d'une affectation
+  async updateAffectationValide(id: number, valide: boolean) {
+    return this.prisma.affectation.update({
+      where: { id },
+      data: { valide },
+      include: {
+        cours: true,
+      },
+    });
+  }
 }
