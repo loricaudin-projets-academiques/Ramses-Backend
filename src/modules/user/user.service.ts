@@ -114,6 +114,9 @@ export class UserService {
     async removeUserSession(session:Record<string, any>): Promise<void> {
         session.casId = undefined;
     }
+    async getAllUsers(): Promise<User[]> {
+        return this.prisma.user.findMany({})
+    }
 
     getRoleFromAffiliation(affiliation: string): Role | null {
         switch (affiliation.toLowerCase()) {

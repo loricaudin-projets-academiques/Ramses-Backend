@@ -150,27 +150,4 @@ export class NoteController {
         return this.noteService.deleteNoteById(Number(id));
     }
 
-
-    @Get('admin')
-    async getAllNotes(@Session() session: Record<string, any>,) {
-        const user = await this.userService.getUserWithSession(session);
-        this.userService.checkPermissions(user, [
-          {
-            role:Role.ETUDIANT,
-            httpException: UnauthorizedException,
-            message: "Un étudiant n'a pas accès aux notes."
-          },
-          {
-            role: Role.PROFESSEUR,
-            httpException: UnauthorizedException,
-            message: "Un professeur n'a pas accès à l'espace admin."
-          },
-          {
-            role: Role.STAFF,
-            httpException: UnauthorizedException,
-            message: "Un membre du staff n'a pas accès à l'espace admin."
-          }
-        ]);
-        return this.noteService.getAllNotes();
-    }
 }
