@@ -9,6 +9,16 @@ export class UserService {
     async getAllStudentsWithRole(role: Role): Promise<User[] | null> {
         return this.prisma.user.findMany({
             where: { role },
+            include: {
+                absences: true,
+                schedules: true,
+                tutorStages: true,
+                studentStages: true,
+                sentMails: true,
+                receivedMails: true,
+                notes: true,
+                group: true,
+            }
         });
     }
     
@@ -21,6 +31,16 @@ export class UserService {
     async getUserById(id: number): Promise<User | null> {
         return this.prisma.user.findUnique({
             where: { id },
+            include: {
+                absences: true,
+                schedules: true,
+                tutorStages: true,
+                studentStages: true,
+                sentMails: true,
+                receivedMails: true,
+                notes: true,
+                group: true,
+            }
         });
     }
 
@@ -32,6 +52,16 @@ export class UserService {
     async getUserByCasId(casId: string): Promise<User | null> {
         return this.prisma.user.findUnique({
             where: { casId },
+            include: {
+                absences: true,
+                schedules: true,
+                tutorStages: true,
+                studentStages: true,
+                sentMails: true,
+                receivedMails: true,
+                notes: true,
+                group: true,
+            }
         });
     }
 
@@ -42,17 +72,29 @@ export class UserService {
      */
     async createUser(data: {
         casId: string;
-        name: string;
+        lastName: string;
+        firstName: string;
         email: string;
         role: Role;
     }): Promise<User> {
         return this.prisma.user.create({
             data: {
                 casId: data.casId,
-                name: data.name,
+                firstName: data.firstName,
+                lastName: data.lastName,
                 email: data.email,
                 role: data.role,
             },
+            include: {
+                absences: true,
+                schedules: true,
+                tutorStages: true,
+                studentStages: true,
+                sentMails: true,
+                receivedMails: true,
+                notes: true,
+                group: true,
+            }
         });
     }
 
@@ -63,7 +105,17 @@ export class UserService {
      */
     async getUsersInGroupById(groupId: number): Promise<User[] | null> {
         return this.prisma.user.findMany({
-            where: { groupId }
+            where: { groupId },
+            include: {
+                absences: true,
+                schedules: true,
+                tutorStages: true,
+                studentStages: true,
+                sentMails: true,
+                receivedMails: true,
+                notes: true,
+                group: true,
+            }
         })
     }
 
@@ -76,6 +128,16 @@ export class UserService {
         return this.prisma.user.findMany({
             where: filters,
             take,
+            include: {
+                absences: true,
+                schedules: true,
+                tutorStages: true,
+                studentStages: true,
+                sentMails: true,
+                receivedMails: true,
+                notes: true,
+                group: true,
+            }
         });
     }
 
@@ -86,6 +148,16 @@ export class UserService {
             },
             data: {
                 role: role
+            },
+            include: {
+                absences: true,
+                schedules: true,
+                tutorStages: true,
+                studentStages: true,
+                sentMails: true,
+                receivedMails: true,
+                notes: true,
+                group: true,
             }
         });
     }
@@ -97,10 +169,19 @@ export class UserService {
                 },
                 data: {
                     groupId: groupId,
+                },
+                include: {
+                    absences: true,
+                    schedules: true,
+                    tutorStages: true,
+                    studentStages: true,
+                    sentMails: true,
+                    receivedMails: true,
+                    notes: true,
+                    group: true,
                 }
             });
     }
-
 
     async getUserWithSession(session:Record<string, any>): Promise<User | null> {
         const casId = session.casId;
@@ -114,8 +195,20 @@ export class UserService {
     async removeUserSession(session:Record<string, any>): Promise<void> {
         session.casId = undefined;
     }
+
     async getAllUsers(): Promise<User[]> {
-        return this.prisma.user.findMany({})
+        return this.prisma.user.findMany({
+            include: {
+                absences: true,
+                schedules: true,
+                tutorStages: true,
+                studentStages: true,
+                sentMails: true,
+                receivedMails: true,
+                notes: true,
+                group: true,
+            }
+        })
     }
 
     getRoleFromAffiliation(affiliation: string): Role | null {

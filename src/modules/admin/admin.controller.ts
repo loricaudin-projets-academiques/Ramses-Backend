@@ -1,43 +1,102 @@
-import {Controller, Get, Session, UnauthorizedException} from '@nestjs/common';
-import {Role} from "@prisma/client";
+import {
+    BadRequestException,
+    Body,
+    Controller, Delete,
+    Get,
+    Param,
+    Post,
+    Put,
+    Session,
+    UnauthorizedException,
+} from '@nestjs/common';
+import { Role, User } from '@prisma/client';
 import {UserService} from "../user/user.service";
 import {NoteService} from "../note/note.service";
+import { GroupeService } from '../groupe/groupe.service';
+import { CreateGroupeDto } from '../groupe/dto/create-groupe-dto';
+import { UpdateGroupeDto } from '../groupe/dto/update-groupe-dto';
 
 @Controller('admin')
 export class AdminController {
 
     constructor(
         private readonly userService: UserService,
-        private readonly noteService: NoteService
-    ) {
-    }
+        private readonly noteService: NoteService,
+        private readonly groupeService: GroupeService,
+    ) {}
 
     @Get('notes')
     async getNotesAdmin(@Session() session: Record<string, any>,) {
         const user = await this.userService.getUserWithSession(session);
-        this.userService.checkPermissions(user, [
-            {
-                role:Role.ETUDIANT,
-                httpException: UnauthorizedException,
-                message: "Un étudiant n'a pas accès aux notes."
-            },
-            {
-                role: Role.PROFESSEUR,
-                httpException: UnauthorizedException,
-                message: "Un professeur n'a pas accès à l'espace admin."
-            },
-            {
-                role: Role.STAFF,
-                httpException: UnauthorizedException,
-                message: "Un membre du staff n'a pas accès à l'espace admin."
-            }
-        ]);
+        await this.checkPermission(user);
         return this.noteService.getAllNotes();
     }
 
     @Get('users')
     async getUsersAdmin(@Session() session: Record<string, any>,) {
         const user = await this.userService.getUserWithSession(session);
+        await this.checkPermission(user);
+        return this.userService.getAllUsers();
+    }
+
+    @Get('group/:id')
+    async getGroupeByIdAdmin(
+      @Session() session: Record<string, any>,
+      @Param('id') id: string
+    ) {
+        const user = await this.userService.getUserWithSession(session);
+        await this.checkPermission(user);
+        if (!Number(id)) {
+            throw new BadRequestException(`Invalid Group ID: ${id}`)
+        }
+        return this.groupeService.getGroupeById(Number(id));
+    }
+
+    @Get('groups')
+    async getGroupsAdmin(@Session() session: Record<string, any>,) {
+        const user = await this.userService.getUserWithSession(session);
+        await this.checkPermission(user);
+        return this.groupeService.getAllGroupes()
+    }
+
+    @Post('group')
+    async createGroupAdmin(
+      @Session() session: Record<string, any>,
+      @Body() body: CreateGroupeDto,
+    ) {
+        const user = await this.userService.getUserWithSession(session);
+        await this.checkPermission(user);
+        return this.groupeService.createGroupe(body);
+    }
+
+    @Put('group/:id')
+    async updateGroupeByIdAdmin(
+      @Session() session: Record<string, any>,
+      @Param('id') id: string,
+      @Body() body: UpdateGroupeDto
+    ) {
+        const user = await this.userService.getUserWithSession(session);
+        await this.checkPermission(user);
+        if (!Number(id)) {
+            throw new BadRequestException(`Invalid Group ID: ${id}`)
+        }
+        return this.groupeService.updateGroupeById(Number(id), body);
+    }
+
+    @Delete('group/:id')
+    async deleteGroupeByIdAdmin(
+      @Session() session: Record<string, any>,
+      @Param('id') id: string,
+    ) {
+        const user = await this.userService.getUserWithSession(session);
+        await this.checkPermission(user);
+        if (!Number(id)) {
+            throw new BadRequestException(`Invalid Group ID: ${id}`)
+        }
+        return this.groupeService.deleteGroupById(Number(id));
+    }
+
+    async checkPermission(user: User): Promise<void> {
         this.userService.checkPermissions(user, [
             {
                 role:Role.ETUDIANT,
@@ -55,8 +114,5 @@ export class AdminController {
                 message: "Un membre du staff n'a pas accès à l'espace admin."
             }
         ]);
-        return this.userService.getAllUsers();
     }
-
-
 }
