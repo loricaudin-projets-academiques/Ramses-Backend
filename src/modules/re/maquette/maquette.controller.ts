@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
 import { MaquetteService } from './maquette.service';
-import { CreateMaquetteDto } from './create-maquette.dto';
+import { CreateMaquetteDto } from './dto/create-maquette.dto';
 
 @Controller('maquette')
 export class MaquetteController {

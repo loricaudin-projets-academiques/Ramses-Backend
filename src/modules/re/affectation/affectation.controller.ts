@@ -1,7 +1,7 @@
 import { BadRequestException, Body, Controller, Delete, Get, HttpException, Param, Post, Put } from '@nestjs/common';
 import { AffectationService } from './affectation.service';
 import { UserService } from 'src/modules/user/user.service';
-import { CreateAffectationDto } from './create-affectation.dto';
+import { CreateAffectationDto } from './dot/create-affectation.dto';
 import { Role } from '@prisma/client';
 
 @Controller('affectation')

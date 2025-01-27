@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
 import { CoursService } from './cours.service';
-import { CreateCoursDto } from './create-cours.dto';
+import{ CreateCoursDto } from './dto/create-cours.dto';
 
 @Controller('cours')
 export class CoursController {
