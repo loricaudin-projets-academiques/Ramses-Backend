@@ -211,6 +211,12 @@ export class UserService {
         })
     }
 
+    async deleteUserById(id: number): Promise<void> {
+        await this.prisma.user.delete({
+            where: {id}
+        })
+    }
+
     getRoleFromAffiliation(affiliation: string): Role | null {
         switch (affiliation.toLowerCase()) {
             case 'admin':

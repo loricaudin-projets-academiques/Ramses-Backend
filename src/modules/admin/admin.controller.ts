@@ -15,6 +15,7 @@ import {NoteService} from "../note/note.service";
 import { GroupeService } from '../groupe/groupe.service';
 import { CreateGroupeDto } from '../groupe/dto/create-groupe-dto';
 import { UpdateGroupeDto } from '../groupe/dto/update-groupe-dto';
+import {CreateUserDTO} from "../user/dto/create-user-dto";
 
 @Controller('admin')
 export class AdminController {
@@ -50,6 +51,29 @@ export class AdminController {
             throw new BadRequestException(`Invalid User ID: ${id}`)
         }
         return this.userService.getUserById(Number(id));
+    }
+
+    @Post('user')
+    async createUser(
+        @Session() session: Record<string, any>,
+        @Body() createUserDTO: CreateUserDTO,
+    ) {
+        const user = await this.userService.getUserWithSession(session);
+        await this.checkPermission(user);
+        return this.userService.createUser(createUserDTO)
+    }
+
+    @Delete('user/:id')
+    async deleteUser(
+        @Session() session: Record<string, any>,
+        @Param('id') id: string
+    ) {
+        const user = await this.userService.getUserWithSession(session);
+        await this.checkPermission(user);
+        if (!Number(id)) {
+            throw new BadRequestException(`Invalid User ID: ${id}`)
+        }
+        return this.userService.deleteUserById(Number(id))
     }
 
     @Get('group/:id')
