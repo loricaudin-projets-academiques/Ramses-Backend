@@ -29,6 +29,7 @@
     "axios": "^1.7.9",
     "backend": "file:",
     "express-session": "^1.18.1",
+    "puppeteer": "^24.1.0",
     "reflect-metadata": "^0.2.0",
     "rxjs": "^7.8.1",
     "xml2js": "^0.6.2"
