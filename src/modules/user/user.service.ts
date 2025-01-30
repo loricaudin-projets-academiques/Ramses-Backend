@@ -1,6 +1,7 @@
 import {Injectable, NotFoundException, UnauthorizedException} from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import {Note, Role, User} from '@prisma/client';
+import {CreateUserDTO} from "./dto/create-user-dto";
 
 @Injectable()
 export class UserService {
@@ -70,13 +71,7 @@ export class UserService {
      * @param data Les données de l'utilisateur (identifiant CAS, nom, email et rôle)
      * @returns L'utilisateur récemment créé.
      */
-    async createUser(data: {
-        casId: string;
-        lastName: string;
-        firstName: string;
-        email: string;
-        role: Role;
-    }): Promise<User> {
+    async createUser(data: CreateUserDTO): Promise<User> {
         return this.prisma.user.create({
             data: {
                 casId: data.casId,
@@ -84,6 +79,7 @@ export class UserService {
                 lastName: data.lastName,
                 email: data.email,
                 role: data.role,
+                groupId: Number(data.groupId)
             },
             include: {
                 absences: true,
@@ -211,8 +207,8 @@ export class UserService {
         })
     }
 
-    async deleteUserById(id: number): Promise<void> {
-        await this.prisma.user.delete({
+    async deleteUserById(id: number): Promise<User> {
+        return this.prisma.user.delete({
             where: {id}
         })
     }
