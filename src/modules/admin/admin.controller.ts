@@ -39,6 +39,19 @@ export class AdminController {
         return this.userService.getAllUsers();
     }
 
+    @Get('user/:id')
+    async getUserByIdAdmin(
+        @Session() session: Record<string, any>,
+        @Param('id') id: string
+    ) {
+        const user = await this.userService.getUserWithSession(session);
+        await this.checkPermission(user);
+        if (!Number(id)) {
+            throw new BadRequestException(`Invalid User ID: ${id}`)
+        }
+        return this.userService.getUserById(Number(id));
+    }
+
     @Get('group/:id')
     async getGroupeByIdAdmin(
       @Session() session: Record<string, any>,
