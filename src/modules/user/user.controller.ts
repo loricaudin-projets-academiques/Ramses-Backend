@@ -18,6 +18,7 @@ import {Role, User} from "@prisma/client";
 import { CreateUserDTO } from './dto/create-user-dto';
 import { EditUserDTO } from './dto/update-user-dto';
 import { AuthBlockGuard } from '../common/guards/auth.block.guard';
+import {UpdateGroupeDto} from "../groupe/dto/update-groupe-dto";
 
 @Controller('user')
 export class UserController {

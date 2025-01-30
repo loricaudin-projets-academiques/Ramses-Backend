@@ -63,6 +63,20 @@ export class AdminController {
         return this.userService.createUser(createUserDTO)
     }
 
+    @Put('user/:id')
+    async updateUser(
+        @Session() session: Record<string, any>,
+        @Param('id') id: string,
+        @Body() updateUserDTO: CreateUserDTO,
+    ) {
+        const user = await this.userService.getUserWithSession(session);
+        await this.checkPermission(user);
+        if (!Number(id)) {
+            throw new BadRequestException(`Invalid User ID: ${id}`)
+        }
+        return this.userService.updateUserAdmin(Number(id), updateUserDTO);
+    }
+
     @Delete('user/:id')
     async deleteUser(
         @Session() session: Record<string, any>,

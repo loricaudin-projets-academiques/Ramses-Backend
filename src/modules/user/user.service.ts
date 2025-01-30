@@ -179,6 +179,20 @@ export class UserService {
             });
     }
 
+    async updateUserAdmin(id: number, data: CreateUserDTO): Promise<User> {
+        return this.prisma.user.update({
+            where: {id},
+            data: {
+                role: data.role,
+                casId: data.casId,
+                firstName: data.firstName,
+                lastName: data.lastName,
+                email: data.email,
+                groupId: Number(data.groupId)
+            }
+        })
+    }
+
     async getUserWithSession(session:Record<string, any>): Promise<User | null> {
         const casId = session.casId;
 
