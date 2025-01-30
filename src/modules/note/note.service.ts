@@ -8,17 +8,26 @@ import * as puppeteer from 'puppeteer';
 export class NoteService {
     constructor(private prisma: PrismaService) {}
 
-    async createNote(data: CreateNoteDto, semestre: "Automne"| "Printemps"): Promise<Note> {
+    async createNote(data: CreateNoteDto, semestre: string): Promise<Note> {
 
       const group = this.prisma.group.findUnique({
           where: {
               id: data.groupId
           }
       })
-      const anneeSemestre = this.getSchoolYearPart(data.testDateTime, semestre);
-      data.linkTomuss = await this.generateLink(`${anneeSemestre}/${semestre}`, (await group).name, data.subject)
+      var datetest = new Date(data.testDateTime)
+      const anneeSemestre = this.getSchoolYearPart(datetest, semestre);
+      data.linkTomuss = await this.generateLink(`${anneeSemestre}/${semestre}`, (await group).name, data.subject);
       return this.prisma.note.create({
-          data,
+          data: {
+            assignedTeacherId: data.assignedTeacherId,
+            groupId: data.groupId,
+            subject: data.subject,
+            testDateTime: data.testDateTime,
+            depositDateTime: data.depositDateTime,
+            linkTomuss: data.linkTomuss,
+            description: data.description,
+          }
       });
     }
 
@@ -81,7 +90,7 @@ export class NoteService {
         if (!semestre || !groupe || !module) {
           throw new Error('Paramètres manquants : semestre, groupe, module');
         }
-
+        
         const browser = await puppeteer.launch({
           headless: true, // Pas de fenêtre de navigateur
         });
@@ -139,23 +148,22 @@ export class NoteService {
                 }
               }
             }
+            console.log("cest nul");
             return null; // Si aucune option ne correspond
           },
           selectId,
           searchValue
         );
-
         if (!optionValue) {
           throw new Error(`Option "${searchValue}" non trouvée dans le menu ${selectId}`);
         }
         return optionValue;
     }
 
-    private getSchoolYearPart(date: Date, semestre: "Automne" | "Printemps"): number {
+    private getSchoolYearPart(date: Date, semestre: string): number {
         const year = date.getFullYear();
         const month = date.getMonth(); // Les mois sont indexés de 0 (janvier) à 11 (décembre)
-
-        if (semestre === "Automne") {
+        if (semestre == "Automne") {
             // Automne : toujours l'année actuelle si après août
             return month >= 8 ? year : year - 1;
         } else {
