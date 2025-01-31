@@ -188,7 +188,7 @@ export class UserService {
                 firstName: data.firstName,
                 lastName: data.lastName,
                 email: data.email,
-                groupId: Number(data.groupId)
+                groupId: data.groupId ? Number(data.groupId) : null
             }
         })
     }
