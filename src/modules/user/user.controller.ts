@@ -61,7 +61,7 @@ export class UserController {
         return this.userService.getUsersFilter(role, groupId, take)
     }
 
-    @Get('user/:id/show')
+    @Get(':id/show')
     async getUserById(@Param('id') id: string) {
         const convertedId = Number(id);
         
@@ -88,12 +88,12 @@ export class UserController {
 
         const currentUser = await this.userService.getUserWithSession(session);
         this.userService.checkPermissions(currentUser, [{
-            role:Role.ETUDIANT,
+            role:Role.STUDENT,
             httpException: UnauthorizedException,
             message: "Un étudiant ne peut pas modifier un user."
         },
         {
-            role: Role.PROFESSEUR,
+            role: Role.TEACHER,
             httpException: UnauthorizedException,
             message: "Un professeur ne peut pas modifier un user."
         }]);

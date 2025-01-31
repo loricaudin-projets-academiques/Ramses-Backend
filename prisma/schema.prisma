@@ -69,8 +69,7 @@ model User {
   rgpdLogs       RgpdLog[]
   availabilities Availability[]
   OldPersonalData OldPersonalData[]
-  rgpdLogs       RgpdLog[]
-consent         ConsentLog[]
+  consent         ConsentLog[]
 }
 
 model Absence {

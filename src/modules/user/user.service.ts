@@ -226,17 +226,51 @@ export class UserService {
             where: {id}
         })
     }
+    public async updateFirstName(userId : number, firstName : string) : Promise<any> {
+        return this.prisma.user.update({
+            where : {id : userId},
+            data : {
+                firstName : firstName
+            }
+        })
+    }
 
+    public async updateLastName(userId : number, lastName : string) : Promise<any> {
+        return this.prisma.user.update({
+            where : {id : userId},
+            data : {
+                lastName : lastName
+            }
+        })
+    }
+
+    public async updateEmail(userId : number, email : string) : Promise<any> {
+        return this.prisma.user.update({
+            where : {id : userId},
+            data : {
+                email : email
+            }
+        })
+    }
+
+    public async updateDateBorn(userId : number, dateBorn : Date) : Promise<any> {
+        return this.prisma.user.update({
+            where : {id : userId},
+            data : {
+                dateBorn : new Date(dateBorn) ,
+            }
+        })
+    }
     getRoleFromAffiliation(affiliation: string): Role | null {
         switch (affiliation.toLowerCase()) {
             case 'admin':
                 return Role.ADMIN;
             case 'professeur':
             case 'teacher':
-                return Role.PROFESSEUR;
+                return Role.TEACHER;
             case 'etudiant':
             case 'student':
-                return Role.ETUDIANT;
+                return Role.STUDENT;
             case 'staff':
                 return Role.STAFF;
             default:

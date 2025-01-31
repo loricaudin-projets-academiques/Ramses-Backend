@@ -46,12 +46,12 @@ export class GroupeService {
   async checkPermission(user: User): Promise<void> {
     this.userService.checkPermissions(user, [
       {
-        role: Role.ETUDIANT,
+        role: Role.STUDENT,
         httpException: UnauthorizedException,
         message: "Un étudiant n'a pas accès aux groupes."
       },
       {
-        role: Role.PROFESSEUR,
+        role: Role.TEACHER,
         httpException: UnauthorizedException,
         message: "Un professeur n'a pas accès aux groupes."
       }

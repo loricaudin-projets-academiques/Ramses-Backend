@@ -1,11 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { OldPersonalData } from './dto/old-personal-data.model';
-import { UserService } from 'src/user/user.service';
 import { RgpdLog, TypeData } from '@prisma/client';
 import { CreateRgpdLogModel } from '../rgpd-log/dto/createRgpdLog.model';
 import { RgpdLogService } from '../rgpd-log/rgpd-log.service';
-
+import {UserService} from "../../modules/user/user.service";
 @Injectable()
 export class OldPersonalDataService {
 

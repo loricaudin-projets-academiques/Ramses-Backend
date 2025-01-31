@@ -11,24 +11,10 @@ CREATE TABLE `User` (
     `status` VARCHAR(191) NOT NULL DEFAULT 'active',
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
-    `deletedAt` DATETIME(3) NULL,
     `groupId` INTEGER NULL,
 
     UNIQUE INDEX `User_casId_key`(`casId`),
     UNIQUE INDEX `User_email_key`(`email`),
-    PRIMARY KEY (`id`)
-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
--- CreateTable
-CREATE TABLE `Profile` (
-    `id` INTEGER NOT NULL AUTO_INCREMENT,
-    `firstName` VARCHAR(191) NOT NULL,
-    `lastName` VARCHAR(191) NOT NULL,
-    `phone` VARCHAR(191) NULL,
-    `address` VARCHAR(191) NULL,
-    `userId` INTEGER NOT NULL,
-
-    UNIQUE INDEX `Profile_userId_key`(`userId`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -116,7 +102,6 @@ CREATE TABLE `GradeType` (
 CREATE TABLE `Group` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `name` VARCHAR(191) NOT NULL,
-    `status` VARCHAR(191) NOT NULL DEFAULT 'active',
 
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -127,6 +112,8 @@ CREATE TABLE `Note` (
     `subject` VARCHAR(191) NOT NULL,
     `testDateTime` DATETIME(3) NOT NULL,
     `depositDateTime` DATETIME(3) NOT NULL,
+    `linkTomuss` VARCHAR(191) NULL,
+    `isDeposited` BOOLEAN NOT NULL DEFAULT false,
     `description` VARCHAR(191) NULL,
     `assignedTeacherId` INTEGER NOT NULL,
     `groupId` INTEGER NOT NULL,
@@ -247,15 +234,14 @@ CREATE TABLE `OldPersonalData` (
     `userId` INTEGER NOT NULL,
     `typeData` ENUM('FIRSTNAME', 'LASTNAME', 'EMAIL', 'DATEBORN') NOT NULL,
     `value` VARCHAR(191) NOT NULL,
+    `rgpdLogId` INTEGER NULL,
 
+    UNIQUE INDEX `OldPersonalData_rgpdLogId_key`(`rgpdLogId`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- AddForeignKey
 ALTER TABLE `User` ADD CONSTRAINT `User_groupId_fkey` FOREIGN KEY (`groupId`) REFERENCES `Group`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE `Profile` ADD CONSTRAINT `Profile_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Absence` ADD CONSTRAINT `Absence_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
@@ -325,3 +311,6 @@ ALTER TABLE `ConsentLog` ADD CONSTRAINT `ConsentLog_userId_fkey` FOREIGN KEY (`u
 
 -- AddForeignKey
 ALTER TABLE `OldPersonalData` ADD CONSTRAINT `OldPersonalData_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `OldPersonalData` ADD CONSTRAINT `OldPersonalData_rgpdLogId_fkey` FOREIGN KEY (`rgpdLogId`) REFERENCES `RgpdLog`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
