@@ -2,10 +2,9 @@
 CREATE TABLE `User` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `casId` VARCHAR(191) NOT NULL,
-    `firstName` VARCHAR(191) NOT NULL,
-    `lastName` VARCHAR(191) NOT NULL,
+    `name` VARCHAR(191) NOT NULL,
     `email` VARCHAR(191) NOT NULL,
-    `role` ENUM('ADMIN', 'PROFESSEUR', 'ETUDIANT', 'STAFF') NOT NULL,
+    `role` ENUM('ADMIN', 'TEACHER', 'STUDENT', 'STAFF') NOT NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
     `groupId` INTEGER NULL,
@@ -50,14 +49,9 @@ CREATE TABLE `Group` (
 -- CreateTable
 CREATE TABLE `Note` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
-    `subject` VARCHAR(191) NOT NULL,
-    `testDateTime` DATETIME(3) NOT NULL,
-    `depositDateTime` DATETIME(3) NOT NULL,
-    `linkTomuss` VARCHAR(191) NULL,
-    `isDeposited` BOOLEAN NOT NULL DEFAULT false,
+    `value` DOUBLE NOT NULL,
     `description` VARCHAR(191) NULL,
-    `assignedTeacherId` INTEGER NOT NULL,
-    `groupId` INTEGER NOT NULL,
+    `userId` INTEGER NOT NULL,
 
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -101,10 +95,7 @@ ALTER TABLE `Schedule` ADD CONSTRAINT `Schedule_teacherId_fkey` FOREIGN KEY (`te
 ALTER TABLE `Schedule` ADD CONSTRAINT `Schedule_groupId_fkey` FOREIGN KEY (`groupId`) REFERENCES `Group`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `Note` ADD CONSTRAINT `Note_assignedTeacherId_fkey` FOREIGN KEY (`assignedTeacherId`) REFERENCES `User`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE `Note` ADD CONSTRAINT `Note_groupId_fkey` FOREIGN KEY (`groupId`) REFERENCES `Group`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `Note` ADD CONSTRAINT `Note_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Stage` ADD CONSTRAINT `Stage_tutorId_fkey` FOREIGN KEY (`tutorId`) REFERENCES `User`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
