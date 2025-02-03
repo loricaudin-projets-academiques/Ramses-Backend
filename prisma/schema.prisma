@@ -41,6 +41,14 @@ enum TypeData {
   DATEBORN
 }
 
+model SecondRole {
+  id Int @id @default(autoincrement())
+  mainRole Role
+  name String
+
+  User User[] @relation("SecondRoleUser")
+}
+
 model User {
   id            Int        @id @default(autoincrement())
   casId         String     @unique
@@ -49,6 +57,8 @@ model User {
   dateBorn    DateTime  @default(now())
   email         String     @unique
   role          Role
+  secondRole SecondRole? @relation("SecondRoleUser", fields: [secondRoleId], references: [id])
+  secondRoleId Int?
   isVacataire Boolean   @default(false)
   status      String    @default("active")
   createdAt     DateTime   @default(now())

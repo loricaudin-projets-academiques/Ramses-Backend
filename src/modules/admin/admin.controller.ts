@@ -147,6 +147,16 @@ export class AdminController {
         return this.groupeService.deleteGroupById(Number(id));
     }
 
+    @Post('users/csv')
+    async addManyUsers(
+        // @Session() session: Record<string, any>,
+        @Body() users: CreateUserDTO[],
+    ) {
+        // const user = await this.userService.getUserWithSession(session);
+        // await this.checkPermission(user);
+        return this.userService.addManyUsers(users);
+    }
+
     async checkPermission(user: User): Promise<void> {
         this.userService.checkPermissions(user, [
             {

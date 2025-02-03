@@ -1,6 +1,6 @@
-import {Injectable, NotFoundException, UnauthorizedException} from '@nestjs/common';
-import { PrismaService } from '../../prisma/prisma.service';
-import {Note, Role, User} from '@prisma/client';
+import {Injectable} from '@nestjs/common';
+import {PrismaService} from '../../prisma/prisma.service';
+import {Role, User} from '@prisma/client';
 import {CreateUserDTO} from "./dto/create-user-dto";
 
 @Injectable()
@@ -261,6 +261,17 @@ export class UserService {
             }
         })
     }
+
+    async addManyUsers(users: CreateUserDTO[]) {
+        try {
+            return await this.prisma.user.createMany({
+                data: users
+            });
+        } catch (error) {
+            throw new Error(`Erreur lors de l'ajout des utilisateurs: ${error.message}`);
+        }
+    }
+
     getRoleFromAffiliation(affiliation: string): Role | null {
         switch (affiliation.toLowerCase()) {
             case 'admin':
