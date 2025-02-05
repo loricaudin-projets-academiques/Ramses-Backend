@@ -25,8 +25,8 @@ model User {
   casId          String    @unique
   name           String
   email          String    @unique
-  rolatedAt      DateTime  @default(now())
-  upde           Role
+  updatedAt      DateTime  @default(now())
+  role           Role
   createdAt      DateTime  @updatedAt
   absences       Absence[]
   notes          Note[]    @relation("AssignedTeacher")

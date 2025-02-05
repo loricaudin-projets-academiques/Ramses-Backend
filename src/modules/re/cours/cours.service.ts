@@ -18,7 +18,8 @@ export class CoursService {
       include: {
         maquette: true, // Inclut les informations de la maquette
         Horaire: true,  // Inclut les horaires liés au cours
-        Affectation: true, // Inclut les affectations liées au cours
+        Affectation: true,
+         // Inclut les affectations liées au cours
       },
     });
   }
