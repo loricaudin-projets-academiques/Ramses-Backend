@@ -1,66 +1,44 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { CreateMaquetteDto } from './dto/create-maquette.dto';
+import { UpdateMaquetteDto } from './dto/update-maquette.dto';
+
 
 @Injectable()
 export class MaquetteService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) {}
 
-  // Créer une maquette
-  async create(data: { annee: number; formation: string }) {
+  create(createMaquetteDto: CreateMaquetteDto) {
     return this.prisma.maquette.create({
-      data,
+      data: createMaquetteDto,
     });
   }
 
-  // Récupérer toutes les maquettes
-  async findAll() {
+  findAll() {
     return this.prisma.maquette.findMany({
       include: {
-        cours: true, // Inclut les cours associés à la maquette
+        ressources: true,
       },
     });
   }
 
-  // Récupérer une maquette par ID
-  async findOne(id: number) {
-    const maquette = await this.prisma.maquette.findUnique({
+  findOne(id: number) {
+    return this.prisma.maquette.findUnique({
       where: { id },
       include: {
-        cours: true,
+        ressources: true,
       },
     });
-    if (!maquette) {
-      throw new NotFoundException(`Maquette avec l'ID ${id} non trouvée`);
-    }
-    return maquette;
   }
 
-  // Mettre à jour une maquette
-  async update(id: number, data: { annee?: number; formation?: string }) {
-    const maquette = await this.prisma.maquette.findUnique({ where: { id } });
-    if (!maquette) {
-      throw new NotFoundException(`Maquette avec l'ID ${id} non trouvée`);
-    }
+  update(id: number, updateMaquetteDto: UpdateMaquetteDto) {
     return this.prisma.maquette.update({
       where: { id },
-      data,
+      data: updateMaquetteDto,
     });
   }
 
-  // Mettre à jour l'année d'une maquette
-  async updateYear(id: number, nouvelleAnnee: number) {
-    return this.prisma.maquette.update({
-      where: { id },
-      data: { annee: nouvelleAnnee },
-    });
-  } 
-
-  // Supprimer une maquette
-  async remove(id: number) {
-    const maquette = await this.prisma.maquette.findUnique({ where: { id } });
-    if (!maquette) {
-      throw new NotFoundException(`Maquette avec l'ID ${id} non trouvée`);
-    }
+  remove(id: number) {
     return this.prisma.maquette.delete({
       where: { id },
     });

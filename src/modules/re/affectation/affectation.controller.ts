@@ -1,47 +1,40 @@
-import { BadRequestException, Body, Controller, Delete, Get, HttpException, Param, Post, Put } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Put, Delete, Query } from '@nestjs/common';
 import { AffectationService } from './affectation.service';
-import { UserService } from 'src/modules/user/user.service';
 import { CreateAffectationDto } from './dot/create-affectation.dto';
-import { Role } from '@prisma/client';
+import { UpdateAffectationDto } from './dot/update-affection.dto';
 
-@Controller('affectation')
+@Controller('affectations')
 export class AffectationController {
-  constructor(
-    private readonly affectationService: AffectationService,
-    private readonly userService: UserService,
-  ) {}
+  constructor(private readonly affectationService: AffectationService) {}
 
-  // Créer une nouvelle affectation
   @Post()
-  async create(@Body() body: CreateAffectationDto) {
-    const enseignant = await this.userService.getUserById(body.enseignantId);
-    if (enseignant.role != Role.PROFESSEUR) {
-        throw new BadRequestException(`Le user est un ${enseignant.role} et non un professeur`);
-    }
-    return this.affectationService.create(body);
+  create(@Body() createAffectationDto: CreateAffectationDto) {
+    return this.affectationService.create(createAffectationDto);
   }
 
-  // Récupérer une affectation par ID
-  @Get(':id')
-  async findOne(@Param('id') id: number) {
-    return this.affectationService.findOne(id);
-  }
-
-  // Récupérer toutes les affectations
   @Get()
-  async findAll() {
-    return this.affectationService.findAll();
+  findAll(
+    @Query('enseignantId') enseignantId?: string,
+    @Query('ressourceId') ressourceId?: string
+  ) {
+    return this.affectationService.findAll(
+      enseignantId ? +enseignantId : undefined,
+      ressourceId ? +ressourceId : undefined
+    );
   }
 
-  // Mettre à jour une affectation
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.affectationService.findOne(+id);
+  }
+
   @Put(':id')
-  async update(@Param('id') id: number, @Body() body: { heures: number }) {
-    return this.affectationService.update(id, body);
+  update(@Param('id') id: string, @Body() updateAffectationDto: UpdateAffectationDto) {
+    return this.affectationService.update(+id, updateAffectationDto);
   }
 
-  // Supprimer une affectation
   @Delete(':id')
-  async remove(@Param('id') id: number) {
-    return this.affectationService.remove(id);
+  remove(@Param('id') id: string) {
+    return this.affectationService.remove(+id);
   }
 }

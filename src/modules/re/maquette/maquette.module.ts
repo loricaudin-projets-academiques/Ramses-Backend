@@ -1,10 +1,12 @@
 import { Module } from '@nestjs/common';
-import { MaquetteController } from './maquette.controller';
 import { MaquetteService } from './maquette.service';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { MaquetteController } from './maquette.controller';
+import { PrismaModule } from 'src/prisma/prisma.module';
 
 @Module({
+  imports: [PrismaModule],
   controllers: [MaquetteController],
-  providers: [MaquetteService, PrismaService],
+  providers: [MaquetteService],
+  exports: [MaquetteService],
 })
 export class MaquetteModule {}

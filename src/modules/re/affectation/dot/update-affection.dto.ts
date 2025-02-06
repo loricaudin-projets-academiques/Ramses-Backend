@@ -1,10 +1,18 @@
-import { PartialType } from '@nestjs/mapped-types';
-import { CreateAffectationDto } from './create-affectation.dto';
-import { IsOptional, IsInt, IsPositive } from 'class-validator';
+import { IsInt, IsOptional, Min } from 'class-validator';
 
-export class UpdateAffectationDto extends PartialType(CreateAffectationDto) {
+export class UpdateAffectationDto {
   @IsOptional()
   @IsInt()
-  @IsPositive({ message: 'Le nombre d\'heures doit être un entier positif' })
-  heures?: number;
+  @Min(0)
+  heuresCM?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  heuresTD?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  heuresTP?: number;
 }

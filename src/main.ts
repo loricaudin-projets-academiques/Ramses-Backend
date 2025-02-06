@@ -3,8 +3,13 @@ import { AppModule } from './app.module';
 import * as session from 'express-session';
 import { ConfigService } from "@nestjs/config";
 import { ValidationPipe } from '@nestjs/common';
+
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  
+  // Ajouter cette ligne
+  app.setGlobalPrefix('api');
+  
   app.use(
     session({
       cookie: {
@@ -15,21 +20,24 @@ async function bootstrap() {
       saveUninitialized: false,
     }),
   );
+
   app.enableCors({
-    origin: ['http://localhost:4200'], // Supprimez app.get<ConfigService>(ConfigService).get('CAS_URL')
+    origin: ['http://localhost:4200'],
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'Cookie'], // Ajoutez 'Cookie'
-});
-  await app.listen(3000);
+    allowedHeaders: ['Content-Type', 'Authorization', 'Cookie'],
+  });
 
-  // Active la validation globale avec class-validator
+  // Déplacer la validation pipe avant le listen
   app.useGlobalPipes(
     new ValidationPipe({
-      whitelist: true, // Supprime les champs non définis dans les DTO
-      forbidNonWhitelisted: true, // Rejette les champs non définis
-      transform: true, // Transforme les types des champs
-    }));
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    })
+  );
 
+  await app.listen(3000);
 };
+
 bootstrap();

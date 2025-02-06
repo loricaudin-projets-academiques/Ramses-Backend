@@ -38,12 +38,8 @@ model User {
   group          Group?    @relation("GroupStudents", fields: [groupId], references: [id])
   groupId        Int?
 
-  affectations Affectation[]
-
-  horaires Horaire[]
-
-  competences Competence[]
-
+  affectations   Affectation[]
+  competences    Competence[]
   disponibilites Disponibilite[]
 }
 
@@ -86,7 +82,7 @@ model Note {
   description       String?
   assignedTeacher   User      @relation("AssignedTeacher", fields: [assignedTeacherId], references: [id], onDelete: Cascade)
   assignedTeacherId Int
-  group             Group    @relation("GroupNotes", fields: [groupId], references: [id])
+  group             Group     @relation("GroupNotes", fields: [groupId], references: [id])
   groupId           Int
 }
 
@@ -114,60 +110,82 @@ model Mail {
   sentAt         DateTime  @default(now())
 }
 
-model Affectation {
-  id          Int       @id @default(autoincrement())
-  enseignant  User @relation(fields: [enseignantId], references: [id])
-  enseignantId Int
-  cours       Cours      @relation(fields: [coursId], references: [id])
-  coursId     Int
-  heures      Int
-}
-
-model Horaire {
-  id          Int       @id @default(autoincrement())
-  enseignant  User @relation(fields: [enseignantId], references: [id])
-  enseignantId Int
-  cours       Cours      @relation(fields: [coursId], references: [id])
-  coursId     Int
-  jour        String     // e.g., "Lundi", "Mardi"
-  debut       String     // Heure de début, e.g., "09:00"
-  fin         String     // Heure de fin, e.g., "10:30"
-  semaine     Int        // Numéro de la semaine
-}
-
+// Nos nouveaux modèles
 model Maquette {
-  id        Int      @id @default(autoincrement())
-  annee     Int
-  formation String
-  cours     Cours[]
+  id          Int         @id @default(autoincrement())
+  annee       String      // Ex: "2024-2025"
+  formation   String      // Ex: "BUT Info"
+  semestre    Int         // Ex: 1, 2, 3, 4, 5, 6
+  ressources  Ressource[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([annee, formation, semestre])
 }
 
-model Cours {
-  id       Int       @id @default(autoincrement())
-  nom      String
-  type     String    // CM, TD, TP
-  maquette Maquette  @relation(fields: [maquetteId], references: [id])
-  maquetteId Int
+model Ressource {
+  id              Int            @id @default(autoincrement())
+  code            String         // Ex: R3.01
+  nom             String
+  description     String?        @db.Text
+  heuresCM        Int           // Volume horaire total CM
+  heuresTD        Int           // Volume horaire total TD
+  heuresTP        Int           // Volume horaire total TP
+  maquette        Maquette      @relation(fields: [maquetteId], references: [id])
+  maquetteId      Int
+  affectations    Affectation[]
+  planifications  Planification[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
 
-  Horaire Horaire[]
+  @@unique([code, maquetteId])
+}
 
-  Affectation Affectation[]
+model Affectation {
+  id           Int       @id @default(autoincrement())
+  ressource    Ressource @relation(fields: [ressourceId], references: [id])
+  ressourceId  Int
+  enseignant   User     @relation(fields: [enseignantId], references: [id])
+  enseignantId Int
+  heuresCM     Int      @default(0)
+  heuresTD     Int      @default(0)
+  heuresTP     Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([ressourceId, enseignantId])
+}
+
+model Planification {
+  id           Int       @id @default(autoincrement())
+  ressource    Ressource @relation(fields: [ressourceId], references: [id])
+  ressourceId  Int
+  semaine      Int      // Numéro de la semaine
+  nbHeuresCM   Int      @default(0)
+  nbHeuresTD   Int      @default(0)
+  nbHeuresTP   Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([ressourceId, semaine])
 }
 
 model Competence {
-  id           Int        @id @default(autoincrement())
-  nom          String     @unique // Ajout de la contrainte unique
-  enseignant   User @relation(fields: [enseignantId], references: [id])
+  id           Int      @id @default(autoincrement())
+  nom          String   @unique
+  enseignant   User     @relation(fields: [enseignantId], references: [id])
   enseignantId Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
-
 
 model Disponibilite {
-  id            Int          @id @default(autoincrement())
-  jour          String       // Exemple : "lundi"
-  debut         String       // Heure de début, e.g., "08:00"
-  fin           String       // Heure de fin, e.g., "12:00"
-  enseignant    User   @relation(fields: [enseignantId], references: [id])
-  enseignantId  Int          // Clé étrangère vers Enseignant
+  id            Int      @id @default(autoincrement())
+  jour          String   // Exemple : "lundi"
+  debut         String   // Heure de début, e.g., "08:00"
+  fin           String   // Heure de fin, e.g., "12:00"
+  enseignant    User     @relation(fields: [enseignantId], references: [id])
+  enseignantId  Int
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 }
-
