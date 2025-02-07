@@ -21,87 +21,103 @@ enum AbsenceStatus {
 }
 
 model User {
-  id             Int       @id @default(autoincrement())
-  casId          String    @unique
-  name           String
-  email          String    @unique
-  role           Role
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
-  absences       Absence[]
-  notes          Note[]    @relation("AssignedTeacher")
-  schedules      Schedule[]
-  tutorStages    Stage[]   @relation("TutorRelation")
-  studentStages  Stage[]   @relation("StudentRelation")
-  sentMails      Mail[]    @relation("SentMails")
-  receivedMails  Mail[]    @relation("ReceivedMails")
-  group          Group?    @relation("GroupStudents", fields: [groupId], references: [id])
-  groupId        Int?
+  id            Int        @id @default(autoincrement())
+  casId         String     @unique
+  name          String
+  email         String     @unique
+  role          Role
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  absences      Absence[]
+  notes         Note[]     @relation("AssignedTeacher")
+  schedules     Schedule[]
+  tutorStages   Offer[]    @relation("TutorRelation")
+  studentStages Offer[]    @relation("StudentRelation")
+  sentMails     Mail[]     @relation("SentMails")
+  receivedMails Mail[]     @relation("ReceivedMails")
+  group         Group?     @relation("GroupStudents", fields: [groupId], references: [id])
+  groupId       Int?
 }
 
 model Absence {
-  id             Int           @id @default(autoincrement())
-  date           DateTime
-  justification  String?
-  status         AbsenceStatus
-  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId         Int
+  id            Int           @id @default(autoincrement())
+  date          DateTime
+  justification String?
+  status        AbsenceStatus
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId        Int
 }
 
 model Schedule {
-  id             Int       @id @default(autoincrement())
-  courseName     String
-  startTime      DateTime
-  endTime        DateTime
-  room           String
-  teacher        User      @relation(fields: [teacherId], references: [id])
-  teacherId      Int
-  group          Group     @relation(fields: [groupId], references: [id])
-  groupId        Int
+  id         Int      @id @default(autoincrement())
+  courseName String
+  startTime  DateTime
+  endTime    DateTime
+  room       String
+  teacher    User     @relation(fields: [teacherId], references: [id])
+  teacherId  Int
+  group      Group    @relation(fields: [groupId], references: [id])
+  groupId    Int
 }
 
 model Group {
-  id             Int         @id @default(autoincrement())
-  name           String
-  students       User[]      @relation("GroupStudents")
-  schedules      Schedule[]
-  notes          Note[]      @relation("GroupNotes")
+  id        Int        @id @default(autoincrement())
+  name      String
+  students  User[]     @relation("GroupStudents")
+  schedules Schedule[]
+  notes     Note[]     @relation("GroupNotes")
 }
 
 model Note {
-  id                Int       @id @default(autoincrement())
+  id                Int      @id @default(autoincrement())
   subject           String
   testDateTime      DateTime
   depositDateTime   DateTime
   linkTomuss        String?
-  isDeposited       Boolean   @default(false)
+  isDeposited       Boolean  @default(false)
   description       String?
-  assignedTeacher   User      @relation("AssignedTeacher", fields: [assignedTeacherId], references: [id], onDelete: Cascade)
+  assignedTeacher   User     @relation("AssignedTeacher", fields: [assignedTeacherId], references: [id], onDelete: Cascade)
   assignedTeacherId Int
   group             Group    @relation("GroupNotes", fields: [groupId], references: [id])
   groupId           Int
 }
 
-model Stage {
-  id             Int       @id @default(autoincrement())
-  title          String
-  description    String
-  companyName    String
-  startDate      DateTime
-  endDate        DateTime
-  tutor          User?     @relation("TutorRelation", fields: [tutorId], references: [id])
-  tutorId        Int?
-  student        User      @relation("StudentRelation", fields: [studentId], references: [id])
-  studentId      Int
+model Offer {
+  id           Int               @id @default(autoincrement())
+  title        String
+  description  String
+  company      String
+  location     String
+  contractType OfferContractType
+  startDate    DateTime
+  duration     Int // en nombre de semaines
+  status       OfferStatus       @default(OPEN)
+  tutor        User?             @relation("TutorRelation", fields: [tutorId], references: [id])
+  tutorId      Int?
+  student      User?             @relation("StudentRelation", fields: [studentId], references: [id])
+  studentId    Int?
+  createdAt    DateTime          @default(now())
+}
+
+enum OfferStatus {
+  OPEN
+  FILLED
+  CLOSED
+  CANCELLED
+}
+
+enum OfferContractType {
+  INTERNSHIP
+  APPRENTICESHIP
 }
 
 model Mail {
-  id             Int       @id @default(autoincrement())
-  subject        String
-  body           String
-  sender         User      @relation("SentMails", fields: [senderId], references: [id])
-  senderId       Int
-  recipient      User      @relation("ReceivedMails", fields: [recipientId], references: [id])
-  recipientId    Int
-  sentAt         DateTime  @default(now())
+  id          Int      @id @default(autoincrement())
+  subject     String
+  body        String
+  sender      User     @relation("SentMails", fields: [senderId], references: [id])
+  senderId    Int
+  recipient   User     @relation("ReceivedMails", fields: [recipientId], references: [id])
+  recipientId Int
+  sentAt      DateTime @default(now())
 }

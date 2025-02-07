@@ -1,17 +1,17 @@
-import {Injectable, NotFoundException, UnauthorizedException} from '@nestjs/common';
+import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import {Note, Role, User} from '@prisma/client';
+import { Note, Role, User } from '@prisma/client';
 
 @Injectable()
 export class UserService {
-    constructor(private prisma: PrismaService) {}
+    constructor(private prisma: PrismaService) { }
 
     async getAllStudentsWithRole(role: Role): Promise<User[] | null> {
         return this.prisma.user.findMany({
             where: { role },
         });
     }
-    
+
 
     /**
      * Permet d'obtenir un utilisateur selon son identifiant interne
@@ -69,10 +69,10 @@ export class UserService {
 
     async getUsersFilter(role?: Role, groupId?: number, take?: number): Promise<User[]> {
         const filters: Record<string, any> = {};
-    
+
         if (role) filters.role = role;
         if (groupId) filters.groupId = groupId;
-    
+
         return this.prisma.user.findMany({
             where: filters,
             take,
@@ -91,18 +91,18 @@ export class UserService {
     }
 
     async editUserGroup(userId: number, groupId: number | null) {
-            await this.prisma.user.update({
-                where: {
-                    id: userId,
-                },
-                data: {
-                    groupId: groupId,
-                }
-            });
+        await this.prisma.user.update({
+            where: {
+                id: userId,
+            },
+            data: {
+                groupId: groupId,
+            }
+        });
     }
 
 
-    async getUserWithSession(session:Record<string, any>): Promise<User | null> {
+    async getUserWithSession(session: Record<string, any>): Promise<User | null> {
         const casId = session.casId;
 
         if (!casId) {
@@ -111,7 +111,7 @@ export class UserService {
         return await this.getUserByCasId(casId);
     }
 
-    async removeUserSession(session:Record<string, any>): Promise<void> {
+    async removeUserSession(session: Record<string, any>): Promise<void> {
         session.casId = undefined;
     }
 
@@ -131,16 +131,16 @@ export class UserService {
                 return null;
         }
     }
-    
-    checkPermissions(user:User, rolesToDenied: { role: Role, httpException: any, message?: string, idToCheck?: number }[]): void {
+
+    checkPermissions(user: User, rolesToDenied: { role: Role, httpException: any, message?: string, idToCheck?: number }[]): void {
         rolesToDenied.forEach(roleToDenied => {
             if (user.role === roleToDenied.role) {
                 if (roleToDenied.idToCheck) {
                     if (roleToDenied.idToCheck !== user.id) {
-                        throw new roleToDenied.httpException(roleToDenied.message ? roleToDenied.message :'Vous n\'avez pas accès à cette espace');
+                        throw new roleToDenied.httpException(roleToDenied.message ? roleToDenied.message : 'Vous n\'avez pas accès à cette espace');
                     }
                 } else {
-                    throw new roleToDenied.httpException(roleToDenied.message ? roleToDenied.message :'Vous n\'avez pas accès à cette espace');
+                    throw new roleToDenied.httpException(roleToDenied.message ? roleToDenied.message : 'Vous n\'avez pas accès à cette espace');
                 }
             }
         })

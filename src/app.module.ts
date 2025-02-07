@@ -7,9 +7,10 @@ import { ConfigModule } from '@nestjs/config';
 import { NoteModule } from './modules/note/note.module';
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { GroupeModule } from './modules/groupe/groupe.module';
+import { OfferModule } from './modules/offer/offer.module';
 
 @Module({
-  imports: [PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), NoteModule, GroupeModule],
+  imports: [PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), NoteModule, GroupeModule, OfferModule],
   controllers: [AppController],
   providers: [AppService, PrismaService],
 })
