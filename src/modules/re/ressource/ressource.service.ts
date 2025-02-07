@@ -1,8 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateRessourceDto } from './dto/create-ressource.dto';
 import { UpdateRessourceDto } from './dto/update-ressource.dto';
-import { Prisma } from '@prisma/client';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { Prisma } from '@prisma/client';
 
 
 @Injectable()
@@ -28,7 +28,7 @@ export class RessourceService {
         }
       });
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      if (error.code === 'P2002') {
         throw new Error('Une ressource avec ce code existe déjà pour cette maquette');
       }
       throw error;
@@ -84,7 +84,7 @@ export class RessourceService {
         }
       });
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+      if (error.code === 'P2025') {
         throw new NotFoundException(`Ressource #${id} non trouvée`);
       }
       throw error;
@@ -97,7 +97,7 @@ export class RessourceService {
         where: { id }
       });
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+      if (error.code === 'P2025') {
         throw new NotFoundException(`Ressource #${id} non trouvée`);
       }
       throw error;

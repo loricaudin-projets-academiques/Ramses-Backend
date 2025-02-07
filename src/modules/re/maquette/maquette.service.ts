@@ -17,7 +17,15 @@ export class MaquetteService {
   findAll() {
     return this.prisma.maquette.findMany({
       include: {
-        ressources: true,
+        ressources: {
+          include: {
+            affectations: {  // inclure les affectations
+              include: {
+                enseignant: true,  // inclure l'objet enseignant dans chaque affectation
+              },
+            },
+          },
+        },
       },
     });
   }

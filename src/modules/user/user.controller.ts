@@ -1,9 +1,24 @@
-import {BadRequestException, Body, Controller, Delete, Get, NotFoundException, Param, Post, Query, Req, Session, UnauthorizedException} from '@nestjs/common';
+import {
+    BadRequestException,
+    Body,
+    Controller,
+    Delete,
+    Get,
+    NotFoundException,
+    Param,
+    Post,
+    Query,
+    Req,
+    Session,
+    UnauthorizedException,
+    UseGuards,
+} from '@nestjs/common';
 import {UserService} from "./user.service";
 import {Role, User} from "@prisma/client";
 import {Request} from "express";
 import { CreateUserDTO } from './dto/create-user-dto';
 import { EditUserDTO } from './dto/update-user-dto';
+import { AuthBlockGuard } from '../common/guards/auth.block.guard';
 
 @Controller('user')
 export class UserController {
@@ -64,6 +79,7 @@ export class UserController {
     }
 
     @Post('user/:id/edit')
+    @UseGuards(AuthBlockGuard)
     async editUserInfo(
         @Session() session: Record<string, any>,
         @Param('id') id: string,
@@ -106,8 +122,8 @@ export class UserController {
         @Session() session: Record<string, any>,
         @Body() body: CreateUserDTO,
     ){
+        session.casId = body.casId
         let user = await this.userService.getUserByCasId(body.casId);
-        console.log(body.role)
         if (user == null) {
             user = await this.userService.createUser({
                 casId: body.casId,
@@ -116,7 +132,6 @@ export class UserController {
                 role: this.userService.getRoleFromAffiliation(body.role)
             })
         }
-        session.casId = body.casId
         return user
     }
 
