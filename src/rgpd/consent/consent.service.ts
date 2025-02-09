@@ -138,7 +138,7 @@ export class ConsentService {
         if (consented) {
             detail = `${detail} accepté`;
         } else {
-            detail = `${detail} accepté`;
+            detail = `${detail} refusé`;
         }
 
         const newRgpLog: CreateRgpdLogModel = {

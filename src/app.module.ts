@@ -11,7 +11,7 @@ import { AdminModule } from './modules/admin/admin.module';
 import { RgpdModule } from './rgpd/rgpd.module';
 
 @Module({
-  imports: [PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), NoteModule, GroupeModule, AdminModule,RgpdModule],
+  imports: [PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), NoteModule, GroupeModule, AdminModule, RgpdModule],
   controllers: [AppController],
   providers: [AppService, PrismaService],
 })

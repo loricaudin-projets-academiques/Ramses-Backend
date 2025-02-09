@@ -42,34 +42,37 @@ enum TypeData {
 }
 
 model User {
-  id            Int        @id @default(autoincrement())
-  casId         String     @unique
-  firstName     String
-  lastName      String
-  dateBorn    DateTime  @default(now())
-  email         String     @unique
-  role          Role
-  isVacataire Boolean   @default(false)
-  status      String    @default("active")
-  createdAt     DateTime   @default(now())
-  updatedAt     DateTime   @updatedAt
-  absences      Absence[]
-  notes         Note[]     @relation("AssignedTeacher")
-  schedules     Schedule[]
-  tutorStages   Stage[]    @relation("TutorRelation")
-  studentStages Stage[]    @relation("StudentRelation")
-  sentMails     Mail[]     @relation("SentMails")
-  receivedMails Mail[]     @relation("ReceivedMails")
-  group         Group?     @relation("GroupStudents", fields: [groupId], references: [id])
-  groupId       Int?
-  notifications  Notification[]
-  candidatures   StageCandidature[]
-  grades         Grade[]
-  documents      Document[]
-  rgpdLogs       RgpdLog[]
-  availabilities Availability[]
+  id              Int                @id @default(autoincrement())
+  casId           String             @unique
+  firstName       String
+  lastName        String
+  dateBorn        DateTime           @default(now())
+  email           String             @unique
+  role            Role
+  isVacataire     Boolean            @default(false)
+  status          String             @default("active")
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  absences        Absence[]
+  notes           Note[]             @relation("AssignedTeacher")
+  schedules       Schedule[]
+  tutorStages     Stage[]            @relation("TutorRelation")
+  studentStages   Stage[]            @relation("StudentRelation")
+  sentMails       Mail[]             @relation("SentMails")
+  receivedMails   Mail[]             @relation("ReceivedMails")
+  group           Group?             @relation("GroupStudents", fields: [groupId], references: [id])
+  groupId         Int?
+  notifications   Notification[]
+  candidatures    StageCandidature[]
+  grades          Grade[]
+  documents       Document[]
+  rgpdLogs        RgpdLog[]
+  availabilities  Availability[]
   OldPersonalData OldPersonalData[]
   consent         ConsentLog[]
+
+  sentMessages     MessageRgpd[] @relation("SentMessages")
+  receivedMessages MessageRgpd[] @relation("ReceivedMessages")
 }
 
 model Absence {
@@ -99,6 +102,7 @@ model Availability {
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
 }
+
 model Schedule {
   id         Int      @id @default(autoincrement())
   courseName String
@@ -112,6 +116,7 @@ model Schedule {
   courseId   Int?
   course     Course?  @relation(fields: [courseId], references: [id])
 }
+
 model Course {
   id          Int        @id @default(autoincrement())
   name        String
@@ -141,12 +146,13 @@ model GradeType {
   description String?
   grades      Grade[]
 }
+
 model Group {
-  id             Int         @id @default(autoincrement())
-  name           String
-  students       User[]      @relation("GroupStudents")
-  schedules      Schedule[]
-  notes          Note[]      @relation("GroupNotes")
+  id        Int        @id @default(autoincrement())
+  name      String
+  students  User[]     @relation("GroupStudents")
+  schedules Schedule[]
+  notes     Note[]     @relation("GroupNotes")
 }
 
 model Note {
@@ -265,4 +271,15 @@ model OldPersonalData {
   value     String
   rgpdLog   RgpdLog? @relation(fields: [rgpdLogId], references: [id])
   rgpdLogId Int?     @unique
+}
+
+model MessageRgpd {
+  id         Int      @id @default(autoincrement())
+  message    String
+  senderId   Int
+  receiverId Int
+  createdAt  DateTime @default(now())
+
+  sender   User @relation("SentMessages", fields: [senderId], references: [id])
+  receiver User @relation("ReceivedMessages", fields: [receiverId], references: [id])
 }
