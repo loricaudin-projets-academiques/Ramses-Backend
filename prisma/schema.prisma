@@ -89,7 +89,7 @@ model User {
   group         Group?     @relation("GroupStudents", fields: [groupId], references: [id])
   groupId       Int?
   notifications  Notification[]
-  candidatures   StageCandidature[]
+  // candidatures   StageCandidature[]
   grades         Grade[]
   documents      Document[]
   rgpdLogs       RgpdLog[]
