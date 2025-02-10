@@ -41,6 +41,12 @@ enum TypeData {
   DATEBORN
 }
 
+enum Semester {
+  AUTOMNE
+  PRINTEMPS
+  ANNEE
+}
+
 model SecondRole {
   id Int @id @default(autoincrement())
   mainRole Role
@@ -54,11 +60,11 @@ model User {
   casId         String     @unique
   firstName     String
   lastName      String
-  dateBorn    DateTime  @default(now())
+  dateBorn      DateTime  @default(now())
   email         String     @unique
   role          Role
-  secondRole SecondRole? @relation("SecondRoleUser", fields: [secondRoleId], references: [id])
-  secondRoleId Int?
+  secondRole    SecondRole? @relation("SecondRoleUser", fields: [secondRoleId], references: [id])
+  secondRoleId  Int?
   isVacataire Boolean   @default(false)
   status      String    @default("active")
   createdAt     DateTime   @default(now())
@@ -154,6 +160,7 @@ model GradeType {
 model Group {
   id             Int         @id @default(autoincrement())
   name           String
+  semester       Semester
   students       User[]      @relation("GroupStudents")
   schedules      Schedule[]
   notes          Note[]      @relation("GroupNotes")
