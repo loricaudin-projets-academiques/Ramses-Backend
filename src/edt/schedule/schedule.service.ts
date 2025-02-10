@@ -25,13 +25,32 @@ export class ScheduleService {
   }
 
   async updateSchedule(id: number, data: UpdateScheduleDto) {
-    return this.prisma.schedule.update({ where: { id }, data });
-  }
-
-  async archiveSchedule(id: number) {
     return this.prisma.schedule.update({
       where: { id },
-      data: { room: 'ARCHIVED' }, // Exemple pour désactiver un cours
+      data: {
+        courseName: data.courseName,
+        startTime: data.startTime,
+        endTime: data.endTime,
+        ...(data.roomId ? { room: { connect: { id: data.roomId } } } : {}),
+        ...(data.teacherId ? { teacher: { connect: { id: data.teacherId } } } : {}),
+        ...(data.groupId ? { group: { connect: { id: data.groupId } } } : {}),
+      },
+    });
+  }  
+
+  async archiveSchedule(id: number) {
+    const schedule = await this.prisma.schedule.findUnique({
+        where: { id },
+        select: { roomId: true }
+    });
+
+    if (!schedule?.roomId) {
+        throw new Error("Schedule has no associated room.");
+    }
+
+    return this.prisma.room.update({
+        where: { id: schedule.roomId },
+        data: { type: 'CLASSROOM' }
     });
   }
 }

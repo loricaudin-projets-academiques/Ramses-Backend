@@ -1,0 +1,130 @@
+/* eslint-disable prettier/prettier */
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from 'src/prisma/prisma.service';
+import * as fs from 'fs/promises'; // Utilisation de la version asynchrone
+import { CalendarService } from 'src/edt/calendar/calendar.service';
+
+@Injectable()
+export class InitService {
+  constructor(private prisma: PrismaService, private calendar: CalendarService) {}
+
+  async init() {
+    try {
+      // Lire et parser les fichiers JSON de manière asynchrone
+      const groupsData = JSON.parse(await fs.readFile('./src/init/groups.json', 'utf-8')).groups;
+      const teachersData = JSON.parse(await fs.readFile('./src/init/teachers.json', 'utf-8')).teachers;
+      const roomsData = JSON.parse(await fs.readFile('./src/init/room.json', 'utf-8')).rooms;
+
+      console.log(teachersData);
+
+      for(const group of groupsData) {
+        await this.prisma.group.create({
+          data: {
+            resourceCode: group.resourceCode,
+            name: group.name,
+          },
+        })
+      };
+
+      for (const teacher of teachersData) {
+        const existingUser = await this.prisma.user.findUnique({
+          where: { email: `${teacher.firstName.toLowerCase().replace(/ /g, '-').normalize("NFD").replace(/[\u0300-\u036f]/g, '')}.${teacher.lastName.toLowerCase().replace(/ /g, '-').normalize("NFD").replace(/[\u0300-\u036f]/g, '')}@univ-lyon1.fr` },
+        });
+      
+        if (!existingUser) {
+          await this.prisma.user.create({
+            data: {
+              casId: null,
+              resourceCode: teacher.resourceCode,
+              firstName: String(teacher.firstName),
+              lastName: String(teacher.lastName),
+              email: `${teacher.firstName.toLowerCase().replace(/ /g, '-').normalize("NFD").replace(/[\u0300-\u036f]/g, '')}.${teacher.lastName.toLowerCase().replace(/ /g, '-').normalize("NFD").replace(/[\u0300-\u036f]/g, '')}@univ-lyon1.fr`,
+              role: 'TEACHER',
+            },
+          })
+        } else {
+          console.warn(`L'utilisateur avec l'email ${teacher.email} existe déjà.`);
+        }
+      }
+
+      for (const room of roomsData) {
+        await this.prisma.room.upsert({
+          where: { resourceId: Number(room.id) },
+          update: { name: room.nom }, // Update existing room
+          create: { resourceId: Number(room.id), name: room.nom, type: "CLASSROOM" },
+        });
+      }
+      
+    
+      console.log('Données des professeurs insérées avec succès !');
+
+      this.insertSchedule();
+
+      console.log('Données des emplois du temps insérées avec succès !');
+    } catch (error) {
+      console.error('Erreur lors de l’insertion des données :', error);
+      throw new Error('Une erreur est survenue lors de l\'initialisation');
+    }
+  }
+
+  async insertSchedule() {
+    // Récupérer tous les utilisateurs une seule fois
+    const groups = await this.prisma.group.findMany();
+  
+    for (const group of groups) {
+      const scheduleLinkApi = `https://adelb.univ-lyon1.fr/jsp/custom/modules/plannings/anonymous_cal.jsp?resources=${group.resourceCode}&projectId=0&calType=ical&firstDate=2024-08-19&lastDate=2025-08-01`;
+
+      // Vérifier si parseICS nécessite une requête HTTP
+      const icsData = await fetch(scheduleLinkApi).then((res) => res.text());
+      const tabSchedule = this.calendar.parseICS(icsData);
+
+      for (const event of tabSchedule) {
+        event.location = event.location.split(',')[0];
+        const fullName = (event.description.split('\n')[1]) || (event.description.split('\n')[0]);
+        const emailName = fullName.split(' ')[1] + '.' + fullName.split(' ')[0];
+        const groupName = (event.description.split(fullName)[0]).split('\n').join('');
+
+        const group = await this.prisma.group.findMany({
+          where: { name: groupName.toString() },
+        });
+
+        const room = await this.prisma.room.findMany({
+          where: { name: event.location.toString() },
+        });
+
+        const user = await this.prisma.user.findUnique({
+          where: { email: `${emailName.toLowerCase().replace(/ /g, '-').normalize("NFD").replace(/[\u0300-\u036f]/g, '')}@univ-lyon1.fr` },
+        });
+
+        if(group[0] != undefined && room[0] !== undefined && user !== null) {
+          await this.prisma.schedule.create({
+            data: {
+              teacher: {
+                connect: {
+                  id: user.id, // ID du User à connecter
+                },
+              },
+              courseName: event.title,
+              startTime: new Date(event.start),
+              endTime: new Date(event.end),
+              room: { connect: { id: Number(room[0].id) } },
+              group: {
+                connect: {
+                  id: group[0].id, // ID du User à connecter
+                },
+              },
+            },
+          }); 
+        } else {
+          await this.prisma.schedule.create({
+            data: {
+              courseName: event.title,
+              startTime: new Date(event.start),
+              endTime: new Date(event.end),
+            },
+          }); 
+        }
+      }
+    }
+  }
+}

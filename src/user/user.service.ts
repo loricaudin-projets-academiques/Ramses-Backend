@@ -36,7 +36,7 @@ export class UserService {
         return this.prisma.user.create({
             data: {
                 casId: data.casId,
-                name: data.name,
+                lastName: data.name,
                 email: data.email,
                 role: data.role,
             },

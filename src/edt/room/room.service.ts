@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Schedule } from '@prisma/client';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 @Injectable()
@@ -9,16 +10,22 @@ export class RoomService {
     hoursByWeek: { [key: string]: { occupied: number, free: number } } = {};
     hoursByMonth: { [key: string]: { occupied: number, free: number } } = {};
     hoursByYear: { occupied: number, free: number } = { occupied: 0, free: 0 };
-    events : Room[];
+    events : Schedule[] = [];
     hoursPerDay : number = 8;
 
     async getRooms(){
-        return await this.prisma.room.findMany({})
+        const room = await this.prisma.room.findMany() as any;
+
+        if(room !== null){
+            return room;
+        }
     }
 
-    async getRoom(resourceid : number){
+    async getRoom(resourceId : number){
         const room = await this.prisma.room.findUnique({
-            where : { resourceid : resourceid}
+            where : { 
+              resourceId : Number(resourceId)
+            }
         })
 
         if(room !== null) {
@@ -29,11 +36,15 @@ export class RoomService {
     }
 
     async makeStats(resourceid : number){
-        const room = this.getRoom(resourceid);
-        if (room){
-            this.calculateRoomUsage(room.id);
-            return {week: this.hoursByWeek, month : this.hoursByMonth, year : this.hoursByYear, events : this.events}
-        }
+        const room = await this.getRoom(resourceid); // Wait for the room to be fetched
+        await this.calculateRoomUsage(room.id); // Wait for the room usage calculation to finish
+
+        return {
+          week: this.hoursByWeek,
+          month: this.hoursByMonth,
+          year: this.hoursByYear,
+          events: this.events
+        };
     }
 
     async calculateRoomUsage(roomId : number) {
@@ -41,17 +52,18 @@ export class RoomService {
         this.hoursByWeek = {};
         this.hoursByMonth = {};
         this.hoursByYear = { occupied: 0, free: 0 };
-        this.events = this.prisma.schedule.findMany({
-            where : {roomId : roomId},
+        this.events = await this.prisma.schedule.findMany({
+            where : {
+              roomId : roomId
+            },
             orderBy: {
                 startTime: 'asc'
             }
-        })
+        });
         this.events.forEach((event: any) => {
           const start = new Date(event.startTime);
           const end = new Date(event.endTime);
-          const duration = (end.getTime() - start.getTime()) / (1000 * 60 * 60); 
-    
+          const duration = (end.getTime() - start.getTime()) / (1000 * 60 * 60);
           
           const dayKey = start.toISOString().split('T')[0];  
           if (!this.hoursByDay[dayKey]) {
@@ -59,7 +71,6 @@ export class RoomService {
           }
           this.hoursByDay[dayKey].occupied += duration;
           this.hoursByDay[dayKey].free -= duration;
-    
         });
     
         

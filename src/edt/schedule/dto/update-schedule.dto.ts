@@ -2,7 +2,7 @@ export class UpdateScheduleDto {
     courseName?: string;
     startTime?: Date;
     endTime?: Date;
-    room?: string;
+    roomId?: number;
     teacherId?: number;
     groupId?: number;
 }
