@@ -1,5 +1,15 @@
+import { IsString, IsInt, IsNotEmpty, Min, IsOptional } from 'class-validator';
+
 export class CreateMaquetteDto {
-  annee: string;      // ex: "2024-2025"
-  formation: string;  // ex: "BUT Info"
-  semestre: number;   // 1-6
+  @IsNotEmpty()
+  @IsString()
+  annee: string;
+
+  @IsNotEmpty()
+  @IsString()
+  formation: string; 
+
+  @IsNotEmpty()
+  @IsInt()
+  semestre: number;
 }
