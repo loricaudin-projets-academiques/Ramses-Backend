@@ -33,6 +33,7 @@ export class GroupeService {
         where : {id},
         data: {
             name: data.name,
+            semester: data.semester,
         }
     })
   }
