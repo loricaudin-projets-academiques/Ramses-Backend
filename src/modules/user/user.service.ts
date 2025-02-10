@@ -19,6 +19,7 @@ export class UserService {
                 receivedMails: true,
                 notes: true,
                 group: true,
+                secondRole: true,
             }
         });
     }
@@ -41,6 +42,7 @@ export class UserService {
                 receivedMails: true,
                 notes: true,
                 group: true,
+                secondRole: true,
             }
         });
     }
@@ -62,6 +64,7 @@ export class UserService {
                 receivedMails: true,
                 notes: true,
                 group: true,
+                secondRole: true,
             }
         });
     }
@@ -90,6 +93,7 @@ export class UserService {
                 receivedMails: true,
                 notes: true,
                 group: true,
+                secondRole: true,
             }
         });
     }
@@ -111,6 +115,7 @@ export class UserService {
                 receivedMails: true,
                 notes: true,
                 group: true,
+                secondRole: true,
             }
         })
     }
@@ -133,6 +138,7 @@ export class UserService {
                 receivedMails: true,
                 notes: true,
                 group: true,
+                secondRole: true,
             }
         });
     }
@@ -154,6 +160,7 @@ export class UserService {
                 receivedMails: true,
                 notes: true,
                 group: true,
+                secondRole: true,
             }
         });
     }
@@ -175,6 +182,7 @@ export class UserService {
                     receivedMails: true,
                     notes: true,
                     group: true,
+                    secondRole: true,
                 }
             });
     }
@@ -188,7 +196,8 @@ export class UserService {
                 firstName: data.firstName,
                 lastName: data.lastName,
                 email: data.email,
-                groupId: data.groupId ? Number(data.groupId) : null
+                groupId: data.groupId ? Number(data.groupId) : null,
+                secondRoleId: data.secondRoleId ? Number(data.secondRoleId) : null,
             }
         })
     }
@@ -217,6 +226,7 @@ export class UserService {
                 receivedMails: true,
                 notes: true,
                 group: true,
+                secondRole: true,
             }
         })
     }
@@ -264,8 +274,14 @@ export class UserService {
 
     async addManyUsers(users: CreateUserDTO[]) {
         try {
+            const cleanObject = (obj: Record<string, any>) =>
+                Object.fromEntries(Object.entries(obj).filter(([_, v]) => v !== null));
+
+            // @ts-ignore
+            const formattedUsers: CreateUserDTO[] = users.map(cleanObject);
+
             return await this.prisma.user.createMany({
-                data: users
+                data: formattedUsers
             });
         } catch (error) {
             throw new Error(`Erreur lors de l'ajout des utilisateurs: ${error.message}`);

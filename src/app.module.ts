@@ -9,11 +9,13 @@ import { Module } from '@nestjs/common';
 import { GroupeModule } from './modules/groupe/groupe.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { RgpdModule } from './rgpd/rgpd.module';
+import { SecondRoleService } from './modules/second-role/second-role.service';
+import { SecondRoleModule } from './modules/second-role/second-role.module';
 
 @Module({
-  imports: [PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), NoteModule, GroupeModule, AdminModule,RgpdModule],
+  imports: [PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), NoteModule, GroupeModule, AdminModule,RgpdModule, SecondRoleModule],
   controllers: [AppController],
-  providers: [AppService, PrismaService],
+  providers: [AppService, PrismaService, SecondRoleService],
 })
 
 export class AppModule { }

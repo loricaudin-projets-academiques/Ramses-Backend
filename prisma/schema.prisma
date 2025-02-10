@@ -46,7 +46,7 @@ model SecondRole {
   mainRole Role
   name String
 
-  User User[] @relation("SecondRoleUser")
+  users User[] @relation("SecondRoleUser")
 }
 
 model User {
