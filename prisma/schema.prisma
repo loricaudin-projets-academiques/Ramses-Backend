@@ -94,32 +94,6 @@ model User {
   documents      Document[]
   rgpdLogs       RgpdLog[]
   availabilities Availability[]
-  id              Int                @id @default(autoincrement())
-  casId           String             @unique
-  firstName       String
-  lastName        String
-  dateBorn        DateTime           @default(now())
-  email           String             @unique
-  role            Role
-  isVacataire     Boolean            @default(false)
-  status          String             @default("active")
-  createdAt       DateTime           @default(now())
-  updatedAt       DateTime           @updatedAt
-  absences        Absence[]
-  notes           Note[]             @relation("AssignedTeacher")
-  schedules       Schedule[]
-  tutorStages     Stage[]            @relation("TutorRelation")
-  studentStages   Stage[]            @relation("StudentRelation")
-  sentMails       Mail[]             @relation("SentMails")
-  receivedMails   Mail[]             @relation("ReceivedMails")
-  group           Group?             @relation("GroupStudents", fields: [groupId], references: [id])
-  groupId         Int?
-  notifications   Notification[]
-  candidatures    StageCandidature[]
-  grades          Grade[]
-  documents       Document[]
-  rgpdLogs        RgpdLog[]
-  availabilities  Availability[]
   OldPersonalData OldPersonalData[]
   consent         ConsentLog[]
 

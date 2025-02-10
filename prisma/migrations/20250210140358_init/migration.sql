@@ -1,4 +1,13 @@
 -- CreateTable
+CREATE TABLE `SecondRole` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `mainRole` ENUM('ADMIN', 'TEACHER', 'STUDENT', 'STAFF') NOT NULL,
+    `name` VARCHAR(191) NOT NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
 CREATE TABLE `User` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `casId` VARCHAR(191) NOT NULL,
@@ -7,6 +16,7 @@ CREATE TABLE `User` (
     `dateBorn` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `email` VARCHAR(191) NOT NULL,
     `role` ENUM('ADMIN', 'TEACHER', 'STUDENT', 'STAFF') NOT NULL,
+    `secondRoleId` INTEGER NULL,
     `isVacataire` BOOLEAN NOT NULL DEFAULT false,
     `status` VARCHAR(191) NOT NULL DEFAULT 'active',
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
@@ -102,6 +112,7 @@ CREATE TABLE `GradeType` (
 CREATE TABLE `Group` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `name` VARCHAR(191) NOT NULL,
+    `semester` ENUM('AUTOMNE', 'PRINTEMPS', 'ANNEE') NOT NULL,
 
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -266,6 +277,9 @@ CREATE TABLE `NotificationRgpd` (
 
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- AddForeignKey
+ALTER TABLE `User` ADD CONSTRAINT `User_secondRoleId_fkey` FOREIGN KEY (`secondRoleId`) REFERENCES `SecondRole`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `User` ADD CONSTRAINT `User_groupId_fkey` FOREIGN KEY (`groupId`) REFERENCES `Group`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
