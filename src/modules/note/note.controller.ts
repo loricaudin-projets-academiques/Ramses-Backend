@@ -7,7 +7,8 @@ import {
     Param,
     Post,
     Session,
-    UseGuards, HttpException, Put, BadRequestException
+    UseGuards, HttpException, Put, BadRequestException,
+    Logger
 } from '@nestjs/common';
 import {NoteService} from './note.service';
 import {AuthRedirectGuard} from "../common/guards/auth.redirect.guard";
@@ -34,12 +35,12 @@ export class NoteController {
             throw new BadRequestException(`Invalid User ID: ${teacherId}`)
         }
         this.userService.checkPermissions(user, [{
-            role:Role.ETUDIANT,
+            role:Role.STUDENT,
             httpException: UnauthorizedException,
             message: "Un étudiant n'a pas accès aux notes."
         },
         {
-            role: Role.PROFESSEUR,
+            role: Role.TEACHER,
             idToCheck: Number(teacherId),
             httpException: UnauthorizedException,
             message: "Vous n'avez pas accès à cette ressource."
@@ -53,10 +54,11 @@ export class NoteController {
     ){
         const user = await this.userService.getUserWithSession(session);
         this.userService.checkPermissions(user, [{
-            role:Role.ETUDIANT,
+            role:Role.STUDENT,
             httpException: UnauthorizedException,
             message: "Un étudiant n'a pas accès aux notes."
         }]);
+
         return this.noteService.getNotesOfTeacher(user.id);
     }
     @Get(':id/details')
@@ -67,7 +69,7 @@ export class NoteController {
         const user = await this.userService.getUserWithSession(session);
 
         this.userService.checkPermissions(user, [{
-            role:Role.ETUDIANT,
+            role:Role.STUDENT,
             httpException: UnauthorizedException,
             message: "Un étudiant n'a pas accès aux notes."
         }]);
@@ -77,7 +79,7 @@ export class NoteController {
         const note = await this.noteService.getNoteById(Number(id));
         this.userService.checkPermissions(user, [
         {
-            role: Role.PROFESSEUR,
+            role: Role.TEACHER,
             httpException: UnauthorizedException,
             idToCheck: note.assignedTeacherId,
             message: "Vous n'avez pas accès à cette ressource."
@@ -85,18 +87,19 @@ export class NoteController {
         return note;
     }
 
-    @Post()
+    @Post(':semestre')
     async createNote(
         @Session() session: Record<string, any>,
         @Body() body: CreateNoteDto,
+        @Param('semestre') semestre: 'Automne' | 'Printemps',
     ) {
         const user = await this.userService.getUserWithSession(session);
         this.userService.checkPermissions(user, [{
-            role:Role.ETUDIANT,
+            role:Role.STUDENT,
             httpException: UnauthorizedException,
             message: "Un étudiant n'a pas accès aux notes."
         }]);
-        return this.noteService.createNote(body);
+        return this.noteService.createNote(body, semestre);
     }
 
     @Put(':id')
@@ -107,7 +110,7 @@ export class NoteController {
     ){
         const user = await this.userService.getUserWithSession(session);
         this.userService.checkPermissions(user, [{
-            role:Role.ETUDIANT,
+            role:Role.STUDENT,
             httpException: UnauthorizedException,
             message: "Un étudiant n'a pas accès aux notes."
         }])
@@ -117,7 +120,7 @@ export class NoteController {
         }
         this.userService.checkPermissions(user, [
             {
-                role: Role.PROFESSEUR,
+                role: Role.TEACHER,
                 httpException: UnauthorizedException,
                 idToCheck: body.assignedTeacherId,
                 message: "Vous n'avez pas accès à cette ressource."
@@ -132,7 +135,7 @@ export class NoteController {
     ) {
         const user = await this.userService.getUserWithSession(session);
         this.userService.checkPermissions(user, [{
-            role:Role.ETUDIANT,
+            role:Role.STUDENT,
             httpException: UnauthorizedException,
             message: "Un étudiant n'a pas accès aux notes."
         }]);
@@ -142,7 +145,7 @@ export class NoteController {
         const note = await this.noteService.getNoteById(Number(id));
         this.userService.checkPermissions(user, [
             {
-                role: Role.PROFESSEUR,
+                role: Role.TEACHER,
                 httpException: UnauthorizedException,
                 idToCheck: note.assignedTeacherId,
                 message: "Vous n'avez pas accès à cette ressource."
@@ -150,27 +153,4 @@ export class NoteController {
         return this.noteService.deleteNoteById(Number(id));
     }
 
-
-    @Get('admin')
-    async getAllNotes(@Session() session: Record<string, any>,) {
-        const user = await this.userService.getUserWithSession(session);
-        this.userService.checkPermissions(user, [
-          {
-            role:Role.ETUDIANT,
-            httpException: UnauthorizedException,
-            message: "Un étudiant n'a pas accès aux notes."
-          },
-          {
-            role: Role.PROFESSEUR,
-            httpException: UnauthorizedException,
-            message: "Un professeur n'a pas accès à l'espace admin."
-          },
-          {
-            role: Role.STAFF,
-            httpException: UnauthorizedException,
-            message: "Un membre du staff n'a pas accès à l'espace admin."
-          }
-        ]);
-        return this.noteService.getAllNotes();
-    }
 }

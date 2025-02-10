@@ -15,10 +15,10 @@ import {
 } from '@nestjs/common';
 import {UserService} from "./user.service";
 import {Role, User} from "@prisma/client";
-import {Request} from "express";
 import { CreateUserDTO } from './dto/create-user-dto';
 import { EditUserDTO } from './dto/update-user-dto';
 import { AuthBlockGuard } from '../common/guards/auth.block.guard';
+import {UpdateGroupeDto} from "../groupe/dto/update-groupe-dto";
 
 @Controller('user')
 export class UserController {
@@ -61,7 +61,7 @@ export class UserController {
         return this.userService.getUsersFilter(role, groupId, take)
     }
 
-    @Get('user/:id/show')
+    @Get(':id/show')
     async getUserById(@Param('id') id: string) {
         const convertedId = Number(id);
         
@@ -88,12 +88,12 @@ export class UserController {
 
         const currentUser = await this.userService.getUserWithSession(session);
         this.userService.checkPermissions(currentUser, [{
-            role:Role.ETUDIANT,
+            role:Role.STUDENT,
             httpException: UnauthorizedException,
             message: "Un étudiant ne peut pas modifier un user."
         },
         {
-            role: Role.PROFESSEUR,
+            role: Role.TEACHER,
             httpException: UnauthorizedException,
             message: "Un professeur ne peut pas modifier un user."
         }]);
@@ -127,7 +127,8 @@ export class UserController {
         if (user == null) {
             user = await this.userService.createUser({
                 casId: body.casId,
-                name: body.name,
+                firstName: body.firstName,
+                lastName: body.lastName,
                 email: body.email,
                 role: this.userService.getRoleFromAffiliation(body.role)
             })

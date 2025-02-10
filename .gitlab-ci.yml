@@ -1,0 +1,14 @@
+stages:
+  - lint
+
+lint_code:
+  stage: lint
+  image: node:18
+  before_script:
+    - npm ci
+  script:
+    - npx prettier --write .
+    - npx eslint . --ext .js,.ts
+  only:
+    - push
+    - rgpd/dev

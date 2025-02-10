@@ -4,7 +4,7 @@ export class CreateNoteDto {
     readonly subject: string;
     readonly testDateTime: Date;
     readonly depositDateTime: Date;
-    readonly linkTomuss?: string;
+    linkTomuss?: string;
     readonly description?: string;
 }
 

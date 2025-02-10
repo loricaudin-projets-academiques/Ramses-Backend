@@ -36,13 +36,18 @@ export class GroupeController {
     }
     return this.groupeService.getGroupeById(Number(id));
   }
-  @Get('all')
-  async getAllGroupes(@Session() session: Record<string, any>) {
+
+  @Get('all-groups')
+  async getAllGroupes(
+    @Session() session: Record<string, any>,
+  ) {
+    
     const user = await this.userService.getUserWithSession(session);
     if (!user) {
       return null;
     }
     await this.groupeService.checkPermission(user);
+    
     return this.groupeService.getAllGroupes();
   }
 

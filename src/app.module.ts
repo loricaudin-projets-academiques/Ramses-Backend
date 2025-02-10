@@ -5,17 +5,18 @@ import { PrismaModule } from './prisma/prisma.module';
 import { UserModule } from './modules/user/user.module';
 import { ConfigModule } from '@nestjs/config';
 import { NoteModule } from './modules/note/note.module';
-import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { GroupeModule } from './modules/groupe/groupe.module';
+import { AdminModule } from './modules/admin/admin.module';
+import { RgpdModule } from './rgpd/rgpd.module';
+import { SecondRoleService } from './modules/second-role/second-role.service';
+import { SecondRoleModule } from './modules/second-role/second-role.module';
 import { OfferModule } from './modules/offer/offer.module';
 
 @Module({
-  imports: [PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), NoteModule, GroupeModule, OfferModule],
+  imports: [PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), NoteModule, GroupeModule, AdminModule, RgpdModule, SecondRoleModule, OfferModule],
   controllers: [AppController],
-  providers: [AppService, PrismaService],
+  providers: [AppService, PrismaService, SecondRoleService],
 })
-export class AppModule {
-  // configure(consumer: MiddlewareConsumer) {
-  //   consumer.apply(CorsMiddleware).forRoutes('*');
-  // }
-}
+
+export class AppModule { }
