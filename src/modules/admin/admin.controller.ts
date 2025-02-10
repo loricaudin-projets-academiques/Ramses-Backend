@@ -135,6 +135,20 @@ export class AdminController {
         return this.secondRoleService.updateSecondRoleById(Number(id), body);
     };
 
+    @Delete('second-role/:id')
+    async deleteSecondRoleById(
+      @Session() session: Record<string, any>,
+      @Param('id') id: string
+    ) {
+        const user = await this.userService.getUserWithSession(session);
+
+        await this.checkPermission(user);
+        if (!Number(id)) {
+            throw new BadRequestException(`Invalid Second Id ID: ${id}`)
+        }
+        return this.secondRoleService.deleteSecondRoleById(Number(id));
+    }
+
     @Get('group/:id')
     async getGroupeByIdAdmin(
       @Session() session: Record<string, any>,

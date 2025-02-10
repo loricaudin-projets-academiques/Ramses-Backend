@@ -41,4 +41,9 @@ export class SecondRoleService {
             }
         })
     }
+    async deleteSecondRoleById(id: number) {
+        return this.prisma.secondRole.delete({
+            where: {id},
+        })
+    }
 }

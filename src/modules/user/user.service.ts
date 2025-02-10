@@ -82,7 +82,8 @@ export class UserService {
                 lastName: data.lastName,
                 email: data.email,
                 role: data.role,
-                groupId: Number(data.groupId)
+                groupId: data.groupId ? Number(data.groupId) : null,
+                secondRoleId: data.secondRoleId ? Number(data.secondRoleId) : null,
             },
             include: {
                 absences: true,
@@ -198,6 +199,17 @@ export class UserService {
                 email: data.email,
                 groupId: data.groupId ? Number(data.groupId) : null,
                 secondRoleId: data.secondRoleId ? Number(data.secondRoleId) : null,
+            },
+            include: {
+                absences: true,
+                schedules: true,
+                tutorStages: true,
+                studentStages: true,
+                sentMails: true,
+                receivedMails: true,
+                notes: true,
+                group: true,
+                secondRole: true,
             }
         })
     }
