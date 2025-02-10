@@ -1,7 +1,7 @@
-import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
-import { PrismaService } from '../../prisma/prisma.service';
-import { Note, Role, User } from '@prisma/client';
-import { CreateUserDTO } from "./dto/create-user-dto";
+import {Injectable, NotFoundException, UnauthorizedException} from '@nestjs/common';
+import {PrismaService} from '../../prisma/prisma.service';
+import { Note, Role, User} from '@prisma/client';
+import {CreateUserDTO} from "./dto/create-user-dto";
 
 @Injectable()
 export class UserService {
@@ -19,6 +19,7 @@ export class UserService {
                 receivedMails: true,
                 notes: true,
                 group: true,
+                secondRole: true,
             }
         });
     }
@@ -41,6 +42,7 @@ export class UserService {
                 receivedMails: true,
                 notes: true,
                 group: true,
+                secondRole: true,
             }
         });
     }
@@ -62,6 +64,7 @@ export class UserService {
                 receivedMails: true,
                 notes: true,
                 group: true,
+                secondRole: true,
             }
         });
     }
@@ -90,6 +93,7 @@ export class UserService {
                 receivedMails: true,
                 notes: true,
                 group: true,
+                secondRole: true,
             }
         });
     }
@@ -111,6 +115,7 @@ export class UserService {
                 receivedMails: true,
                 notes: true,
                 group: true,
+                secondRole: true,
             }
         })
     }
@@ -133,6 +138,7 @@ export class UserService {
                 receivedMails: true,
                 notes: true,
                 group: true,
+                secondRole: true,
             }
         });
     }
@@ -154,29 +160,31 @@ export class UserService {
                 receivedMails: true,
                 notes: true,
                 group: true,
+                secondRole: true,
             }
         });
     }
 
     async editUserGroup(userId: number, groupId: number | null) {
-        await this.prisma.user.update({
-            where: {
-                id: userId,
-            },
-            data: {
-                groupId: groupId,
-            },
-            include: {
-                absences: true,
-                schedules: true,
-                tutorStages: true,
-                studentStages: true,
-                sentMails: true,
-                receivedMails: true,
-                notes: true,
-                group: true,
-            }
-        });
+            await this.prisma.user.update({
+                where: {
+                    id: userId,
+                },
+                data: {
+                    groupId: groupId,
+                },
+                include: {
+                    absences: true,
+                    schedules: true,
+                    tutorStages: true,
+                    studentStages: true,
+                    sentMails: true,
+                    receivedMails: true,
+                    notes: true,
+                    group: true,
+                    secondRole: true,
+                }
+            });
     }
 
     async updateUserAdmin(id: number, data: CreateUserDTO): Promise<User> {
@@ -188,7 +196,8 @@ export class UserService {
                 firstName: data.firstName,
                 lastName: data.lastName,
                 email: data.email,
-                groupId: Number(data.groupId)
+                groupId: data.groupId ? Number(data.groupId) : null,
+                secondRoleId: data.secondRoleId ? Number(data.secondRoleId) : null,
             }
         })
     }
@@ -217,6 +226,7 @@ export class UserService {
                 receivedMails: true,
                 notes: true,
                 group: true,
+                secondRole: true,
             }
         })
     }
@@ -273,6 +283,23 @@ export class UserService {
         });
     }
     //################################## Methode pour le RGPD ##################################\\
+
+
+    async addManyUsers(users: CreateUserDTO[]) {
+        try {
+            const cleanObject = (obj: Record<string, any>) =>
+                Object.fromEntries(Object.entries(obj).filter(([_, v]) => v !== null));
+
+            // @ts-ignore
+            const formattedUsers: CreateUserDTO[] = users.map(cleanObject);
+
+            return await this.prisma.user.createMany({
+                data: formattedUsers
+            });
+        } catch (error) {
+            throw new Error(`Erreur lors de l'ajout des utilisateurs: ${error.message}`);
+        }
+    }
 
     getRoleFromAffiliation(affiliation: string): Role | null {
         switch (affiliation.toLowerCase()) {

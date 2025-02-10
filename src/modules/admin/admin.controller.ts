@@ -16,6 +16,8 @@ import { GroupeService } from '../groupe/groupe.service';
 import { CreateGroupeDto } from '../groupe/dto/create-groupe-dto';
 import { UpdateGroupeDto } from '../groupe/dto/update-groupe-dto';
 import {CreateUserDTO} from "../user/dto/create-user-dto";
+import {CreateSecondRoleDto} from "../second-role/dto/create-second-role-dto";
+import {SecondRoleService} from "../second-role/second-role.service";
 
 @Controller('admin')
 export class AdminController {
@@ -24,6 +26,7 @@ export class AdminController {
         private readonly userService: UserService,
         private readonly noteService: NoteService,
         private readonly groupeService: GroupeService,
+        private readonly secondRoleService: SecondRoleService,
     ) {}
 
     @Get('notes')
@@ -90,6 +93,48 @@ export class AdminController {
         return this.userService.deleteUserById(Number(id))
     }
 
+    @Post('second-role')
+    async createSecondRole(
+        @Session() session: Record<string, any>,
+        @Body() body: CreateSecondRoleDto,
+    ) {
+        const user = await this.userService.getUserWithSession(session);
+        await this.checkPermission(user);
+        return this.secondRoleService.createSecondRole(body);
+    }
+
+    @Get('second-roles')
+    async getSecondRolesAdmin(@Session() session: Record<string, any>,) {
+        const user = await this.userService.getUserWithSession(session);
+        await this.checkPermission(user);
+        return this.secondRoleService.getAllSecondRoles()
+    }
+    @Get('second-role/:id')
+    async getSecondRoleById(
+        @Session() session: Record<string, any>,
+        @Param('id') id: string
+    ) {
+        const user = await this.userService.getUserWithSession(session);
+        await this.checkPermission(user);
+        if (!Number(id)) {
+            throw new BadRequestException(`Invalid Second Id ID: ${id}`)
+        }
+        return this.secondRoleService.getSecondRoleById(Number(id));
+    }
+    @Put('second-role/:id')
+    async updateSecondRoleById(
+        @Session() session: Record<string, any>,
+        @Body() body: CreateSecondRoleDto,
+        @Param('id') id: string
+    ) {
+        const user = await this.userService.getUserWithSession(session);
+        await this.checkPermission(user);
+        if (!Number(id)) {
+            throw new BadRequestException(`Invalid Second Id ID: ${id}`)
+        }
+        return this.secondRoleService.updateSecondRoleById(Number(id), body);
+    };
+
     @Get('group/:id')
     async getGroupeByIdAdmin(
       @Session() session: Record<string, any>,
@@ -145,6 +190,16 @@ export class AdminController {
             throw new BadRequestException(`Invalid Group ID: ${id}`)
         }
         return this.groupeService.deleteGroupById(Number(id));
+    }
+
+    @Post('users/csv')
+    async addManyUsers(
+        @Session() session: Record<string, any>,
+        @Body() users: CreateUserDTO[],
+    ) {
+        const user = await this.userService.getUserWithSession(session);
+        await this.checkPermission(user);
+        return this.userService.addManyUsers(users);
     }
 
     async checkPermission(user: User): Promise<void> {

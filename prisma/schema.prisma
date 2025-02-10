@@ -51,7 +51,49 @@ enum TypeData {
   DELETED_ALL
 }
 
+enum Semester {
+  AUTOMNE
+  PRINTEMPS
+  ANNEE
+}
+
+model SecondRole {
+  id Int @id @default(autoincrement())
+  mainRole Role
+  name String
+
+  users User[] @relation("SecondRoleUser")
+}
+
 model User {
+  id            Int        @id @default(autoincrement())
+  casId         String     @unique
+  firstName     String
+  lastName      String
+  dateBorn      DateTime  @default(now())
+  email         String     @unique
+  role          Role
+  secondRole    SecondRole? @relation("SecondRoleUser", fields: [secondRoleId], references: [id])
+  secondRoleId  Int?
+  isVacataire Boolean   @default(false)
+  status      String    @default("active")
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  absences      Absence[]
+  notes         Note[]     @relation("AssignedTeacher")
+  schedules     Schedule[]
+  tutorStages   Stage[]    @relation("TutorRelation")
+  studentStages Stage[]    @relation("StudentRelation")
+  sentMails     Mail[]     @relation("SentMails")
+  receivedMails Mail[]     @relation("ReceivedMails")
+  group         Group?     @relation("GroupStudents", fields: [groupId], references: [id])
+  groupId       Int?
+  notifications  Notification[]
+  candidatures   StageCandidature[]
+  grades         Grade[]
+  documents      Document[]
+  rgpdLogs       RgpdLog[]
+  availabilities Availability[]
   id              Int                @id @default(autoincrement())
   casId           String             @unique
   firstName       String
@@ -159,11 +201,12 @@ model GradeType {
 }
 
 model Group {
-  id        Int        @id @default(autoincrement())
-  name      String
-  students  User[]     @relation("GroupStudents")
-  schedules Schedule[]
-  notes     Note[]     @relation("GroupNotes")
+  id             Int         @id @default(autoincrement())
+  name           String
+  semester       Semester
+  students       User[]      @relation("GroupStudents")
+  schedules      Schedule[]
+  notes          Note[]      @relation("GroupNotes")
 }
 
 model Note {
