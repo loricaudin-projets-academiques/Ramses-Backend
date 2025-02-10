@@ -15,11 +15,30 @@ export class SecondRoleService {
         });
     }
     async getAllSecondRoles() {
-        return this.prisma.secondRole.findMany({})
+        return this.prisma.secondRole.findMany({
+            include: {
+                users: true
+            }
+        })
     }
     async getSecondRoleById(id: number) {
         return this.prisma.secondRole.findUnique({
-            where: {id}
+            where: {id},
+            include: {
+                users: true
+            }
+        })
+    }
+    async updateSecondRoleById(id: number, data: CreateSecondRoleDto) {
+        return this.prisma.secondRole.update({
+            where: {id},
+            data: {
+                name: data.name,
+                mainRole: data.mainRole
+            },
+            include: {
+                users: true
+            }
         })
     }
 }

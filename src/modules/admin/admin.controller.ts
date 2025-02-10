@@ -121,6 +121,19 @@ export class AdminController {
         }
         return this.secondRoleService.getSecondRoleById(Number(id));
     }
+    @Put('second-role/:id')
+    async updateSecondRoleById(
+        @Session() session: Record<string, any>,
+        @Body() body: CreateSecondRoleDto,
+        @Param('id') id: string
+    ) {
+        const user = await this.userService.getUserWithSession(session);
+        await this.checkPermission(user);
+        if (!Number(id)) {
+            throw new BadRequestException(`Invalid Second Id ID: ${id}`)
+        }
+        return this.secondRoleService.updateSecondRoleById(Number(id), body);
+    };
 
     @Get('group/:id')
     async getGroupeByIdAdmin(
