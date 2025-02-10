@@ -44,6 +44,11 @@ enum TypeData {
   LASTNAME
   EMAIL
   DATEBORN
+  DELETED_PERSONAL_DATA
+  DELETED_TIMETABLE
+  DELETED_GRADES
+  DELETED_INTERNSHIP
+  DELETED_ALL
 }
 
 model User {
@@ -76,6 +81,7 @@ model User {
   OldPersonalData OldPersonalData[]
   consent         ConsentLog[]
 
+  notificationRgpd  NotificationRgpd[]
   sentMessages     MessageRgpd[] @relation("SentMessages")
   receivedMessages MessageRgpd[] @relation("ReceivedMessages")
 }
@@ -289,4 +295,16 @@ model MessageRgpd {
   receiver  User            @relation("ReceivedMessages", fields: [receiverId], references: [id])
   view      Boolean         @default(false)
   sendByWho RoleMessageRgpd
+}
+
+model NotificationRgpd {
+  id         Int      @id @default(autoincrement())
+  message    String
+  userId     Int
+  User       User    @relation(fields: [userId], references: [id])
+  sendByWho  RoleMessageRgpd
+  state      Boolean @default(false)
+  view       Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  purpose    TypeData
 }

@@ -232,11 +232,38 @@ CREATE TABLE `ConsentLog` (
 CREATE TABLE `OldPersonalData` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `userId` INTEGER NOT NULL,
-    `typeData` ENUM('FIRSTNAME', 'LASTNAME', 'EMAIL', 'DATEBORN') NOT NULL,
+    `typeData` ENUM('FIRSTNAME', 'LASTNAME', 'EMAIL', 'DATEBORN', 'DELETED_PERSONAL_DATA', 'DELETED_TIMETABLE', 'DELETED_GRADES', 'DELETED_INTERNSHIP', 'DELETED_ALL') NOT NULL,
     `value` VARCHAR(191) NOT NULL,
     `rgpdLogId` INTEGER NULL,
 
     UNIQUE INDEX `OldPersonalData_rgpdLogId_key`(`rgpdLogId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `MessageRgpd` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `message` VARCHAR(191) NOT NULL,
+    `senderId` INTEGER NOT NULL,
+    `receiverId` INTEGER NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `view` BOOLEAN NOT NULL DEFAULT false,
+    `sendByWho` ENUM('ADMIN', 'NOTADMIN') NOT NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `NotificationRgpd` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `message` VARCHAR(191) NOT NULL,
+    `userId` INTEGER NOT NULL,
+    `sendByWho` ENUM('ADMIN', 'NOTADMIN') NOT NULL,
+    `state` BOOLEAN NOT NULL DEFAULT false,
+    `view` BOOLEAN NOT NULL DEFAULT false,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `purpose` ENUM('FIRSTNAME', 'LASTNAME', 'EMAIL', 'DATEBORN', 'DELETED_PERSONAL_DATA', 'DELETED_TIMETABLE', 'DELETED_GRADES', 'DELETED_INTERNSHIP', 'DELETED_ALL') NOT NULL,
+
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -314,3 +341,12 @@ ALTER TABLE `OldPersonalData` ADD CONSTRAINT `OldPersonalData_userId_fkey` FOREI
 
 -- AddForeignKey
 ALTER TABLE `OldPersonalData` ADD CONSTRAINT `OldPersonalData_rgpdLogId_fkey` FOREIGN KEY (`rgpdLogId`) REFERENCES `RgpdLog`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `MessageRgpd` ADD CONSTRAINT `MessageRgpd_senderId_fkey` FOREIGN KEY (`senderId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `MessageRgpd` ADD CONSTRAINT `MessageRgpd_receiverId_fkey` FOREIGN KEY (`receiverId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `NotificationRgpd` ADD CONSTRAINT `NotificationRgpd_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
