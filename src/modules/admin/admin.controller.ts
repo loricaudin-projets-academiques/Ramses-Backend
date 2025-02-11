@@ -146,6 +146,14 @@ export class AdminController {
         if (!Number(id)) {
             throw new BadRequestException(`Invalid Second Id ID: ${id}`)
         }
+        const messages = await this.secondRoleService.hasEntities(Number(id));
+        if (messages.length > 0) {
+            let messageException = '<i class="fa-solid fa-triangle-exclamation"></i> Ce rôle est déjà lié à:';
+            for (const message of messages) {
+                messageException += `<br>${message.message}`;
+            }
+            throw new UnauthorizedException(messageException);
+        }
         return this.secondRoleService.deleteSecondRoleById(Number(id));
     }
 
@@ -203,6 +211,15 @@ export class AdminController {
         if (!Number(id)) {
             throw new BadRequestException(`Invalid Group ID: ${id}`)
         }
+        const messages = await this.groupeService.hasEntities(Number(id));
+        if (messages.length > 0) {
+            let messageException = '<i class="fa-solid fa-triangle-exclamation"></i> Ce groupe est déjà lié à:';
+            for (const message of messages) {
+                messageException += `<br>${message.message}`;
+            }
+            throw new UnauthorizedException(messageException);
+        }
+
         return this.groupeService.deleteGroupById(Number(id));
     }
 
@@ -219,17 +236,17 @@ export class AdminController {
     async checkPermission(user: User): Promise<void> {
         this.userService.checkPermissions(user, [
             {
-                role:Role.STUDENT,
+                roleToDenied:Role.STUDENT,
                 httpException: UnauthorizedException,
                 message: "Un étudiant n'a pas accès aux notes."
             },
             {
-                role: Role.TEACHER,
+                roleToDenied: Role.TEACHER,
                 httpException: UnauthorizedException,
                 message: "Un professeur n'a pas accès à l'espace admin."
             },
             {
-                role: Role.STAFF,
+                roleToDenied: Role.STAFF,
                 httpException: UnauthorizedException,
                 message: "Un membre du staff n'a pas accès à l'espace admin."
             }

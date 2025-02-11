@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {Injectable, NotFoundException, UnauthorizedException} from '@nestjs/common';
 import { Group, Role, User } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateGroupeDto } from './dto/create-groupe-dto';
@@ -44,15 +44,48 @@ export class GroupeService {
     });
   }
 
+  async hasEntities(groupId:number) {
+      const group = await this.prisma.group.findUnique({
+        where: { id: groupId },
+        include: {
+          students: true,
+          notes: true,
+          schedules: true,
+        }
+      })
+      if (!group) {
+          throw new NotFoundException(`Le groupe id ${groupId} n'existe pas`);
+      }
+      const res:{
+        message: string,
+      }[] = [];
+      for (const note of group.notes) {
+        res.push({
+            message: `Note => Id: ${note.id}, Sujet: ${note.subject}.`
+        });
+      }
+      for (const schedule of group.schedules) {
+          res.push({
+              message: `Calendrier => Id: ${schedule.id}, cours: ${schedule.courseName}.`
+          });
+      }
+      for (const student of group.students) {
+          res.push({
+              message: `Etudiant => Id: ${student.id}, Nom Prénom: ${student.lastName} ${student.firstName}.`
+          });
+      }
+      return res;
+  }
+
   async checkPermission(user: User): Promise<void> {
     this.userService.checkPermissions(user, [
       {
-        role: Role.STUDENT,
+        roleToDenied: Role.STUDENT,
         httpException: UnauthorizedException,
         message: "Un étudiant n'a pas accès aux groupes."
       },
       {
-        role: Role.TEACHER,
+        roleToDenied: Role.TEACHER,
         httpException: UnauthorizedException,
         message: "Un professeur n'a pas accès aux groupes."
       }

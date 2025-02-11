@@ -88,12 +88,12 @@ export class UserController {
 
         const currentUser = await this.userService.getUserWithSession(session);
         this.userService.checkPermissions(currentUser, [{
-            role:Role.STUDENT,
+            roleToDenied:Role.STUDENT,
             httpException: UnauthorizedException,
             message: "Un étudiant ne peut pas modifier un user."
         },
         {
-            role: Role.TEACHER,
+            roleToDenied: Role.TEACHER,
             httpException: UnauthorizedException,
             message: "Un professeur ne peut pas modifier un user."
         }]);

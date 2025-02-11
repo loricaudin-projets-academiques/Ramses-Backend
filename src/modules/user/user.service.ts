@@ -1,4 +1,4 @@
-import {Injectable, NotFoundException, UnauthorizedException} from '@nestjs/common';
+import {ConflictException, Injectable, NotFoundException, UnauthorizedException} from '@nestjs/common';
 import {PrismaService} from '../../prisma/prisma.service';
 import { Note, Role, User} from '@prisma/client';
 import {CreateUserDTO} from "./dto/create-user-dto";
@@ -309,7 +309,8 @@ export class UserService {
                 data: formattedUsers
             });
         } catch (error) {
-            throw new Error(`Erreur lors de l'ajout des utilisateurs: ${error.message}`);
+            const message = `Erreur venant de la colonne ${error.meta.field_name} : `;
+            throw new ConflictException(message);
         }
     }
 
@@ -330,9 +331,9 @@ export class UserService {
         }
     }
 
-    checkPermissions(user: User, rolesToDenied: { role: Role, httpException: any, message?: string, idToCheck?: number }[]): void {
+    checkPermissions(user: User, rolesToDenied: { roleToDenied: Role, httpException: any, message?: string, idToCheck?: number }[]): void {
         rolesToDenied.forEach(roleToDenied => {
-            if (user.role === roleToDenied.role) {
+            if (user.role === roleToDenied.roleToDenied) {
                 if (roleToDenied.idToCheck) {
                     if (roleToDenied.idToCheck !== user.id) {
                         throw new roleToDenied.httpException(roleToDenied.message ? roleToDenied.message : 'Vous n\'avez pas accès à cette espace');
