@@ -14,7 +14,7 @@ import { SecondRoleModule } from './modules/second-role/second-role.module';
 import { EdtModule } from './edt/edt.module';
 import { InitModule } from './init/init.module';
 @Module({
-  imports: [PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), GroupeModule, AdminModule, RgpdModule, SecondRoleModule, EdtModule, InitModule],
+  imports: [PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), GroupeModule, NoteModule, AdminModule, RgpdModule, SecondRoleModule, EdtModule, InitModule],
   controllers: [AppController],
   providers: [AppService, PrismaService, SecondRoleService],
 })
