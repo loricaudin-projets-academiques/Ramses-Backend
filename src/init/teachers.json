@@ -1,0 +1,434 @@
+{
+    "teachers": [
+        {
+            "firstName": "Gisèle",
+            "lastName": "Abauzit Dufaud",
+            "resourceCode": 2649
+        },
+        {
+            "firstName": "Nicolas",
+            "lastName": "Adellan",
+            "resourceCode": 7569
+        },
+        {
+            "firstName": "Osman",
+            "lastName": "Aïdel",
+            "resourceCode": 5931
+        },
+        {
+            "firstName": "Massinissa",
+            "lastName": "Ait Aba",
+            "resourceCode": 75768
+        },
+        {
+            "firstName": "Clément",
+            "lastName": "Aralou",
+            "resourceCode": 9489
+        },
+        {
+            "firstName": "Jahson",
+            "lastName": "Babel",
+            "resourceCode": 62522
+        },
+        {
+            "firstName": "Jean-Marc",
+            "lastName": "Bailleux",
+            "resourceCode": 12747
+        },
+        {
+            "firstName": "Thierno",
+            "lastName": "Baldé",
+            "resourceCode": 6185
+        },
+        {
+            "firstName": "Ariane",
+            "lastName": "Baron",
+            "resourceCode": 5794
+        },
+        {
+            "firstName": "Clément",
+            "lastName": "Battard",
+            "resourceCode": 20838
+        },
+        {
+            "firstName": "Mohammed",
+            "lastName": "Belkhatir",
+            "resourceCode": 21122
+        },
+        {
+            "firstName": "Amira",
+            "lastName": "Ben Hadid",
+            "resourceCode": 5922
+        },
+        {
+            "firstName": "Djamal",
+            "lastName": "Benslimane",
+            "resourceCode": 2911
+        },
+        {
+            "firstName": "Auday",
+            "lastName": "Berro",
+            "resourceCode": 1667
+        },
+        {
+            "firstName": "Mariette",
+            "lastName": "Bessac",
+            "resourceCode": 16076
+        },
+        {
+            "firstName": "Matthieu",
+            "lastName": "Bettinger",
+            "resourceCode": 20154
+        },
+        {
+            "firstName": "Hugo",
+            "lastName": "Blanc",
+            "resourceCode": 5124
+        },
+        {
+            "firstName": "Rafaele",
+            "lastName": "Bondaz",
+            "resourceCode": 6972
+        },
+        {
+            "firstName": "Céline",
+            "lastName": "Bonnefoy",
+            "resourceCode": 19917
+        },
+        {
+            "firstName": "Christine",
+            "lastName": "Bonnet",
+            "resourceCode": 6021
+        },
+        {
+            "firstName": "Éric",
+            "lastName": "Boson",
+            "resourceCode": 16156
+        },
+        {
+            "firstName": "Fayçal",
+            "lastName": "Braïki",
+            "resourceCode": 6913
+        },
+        {
+            "firstName": "Camille",
+            "lastName": "Buonomo",
+            "resourceCode": 7322
+        },
+        {
+            "firstName": "Anthony",
+            "lastName": "Busson",
+            "resourceCode": 23073
+        },
+        {
+            "firstName": "Nicolas",
+            "lastName": "Buyle-Bodin",
+            "resourceCode": 13693
+        },
+        {
+            "firstName": "Yves",
+            "lastName": "Caniou",
+            "resourceCode": 27062
+        },
+        {
+            "firstName": "Florence",
+            "lastName": "Canque",
+            "resourceCode": 7096
+        },
+        {
+            "firstName": "Julien",
+            "lastName": "Caposiena",
+            "resourceCode": 98905
+        },
+        {
+            "firstName": "Olivier",
+            "lastName": "Cellier",
+            "resourceCode": 9674
+        },
+        {
+            "firstName": "Adrien",
+            "lastName": "Chambade",
+            "resourceCode": 20377
+        },
+        {
+            "firstName": "Carlos",
+            "lastName": "Chastagnier",
+            "resourceCode": 2316
+        },
+        {
+            "firstName": "Karim",
+            "lastName": "Chekari",
+            "resourceCode": 17655
+        },
+        {
+            "firstName": "Marie",
+            "lastName": "Coutant",
+            "resourceCode": 26582
+        },
+        {
+            "firstName": "Isabelle",
+            "lastName": "Dautraix",
+            "resourceCode": 7319
+        },
+        {
+            "firstName": "Jocelyne",
+            "lastName": "Debouté",
+            "resourceCode": 13619
+        },
+        {
+            "firstName": "Laurine",
+            "lastName": "Dechavanne",
+            "resourceCode": 14990
+        },
+        {
+            "firstName": "Christophe",
+            "lastName": "Deslandes",
+            "resourceCode": 69470
+        },
+        {
+            "firstName": "Éric",
+            "lastName": "Duchêne",
+            "resourceCode": 3374
+        },
+        {
+            "firstName": "Karline",
+            "lastName": "Dufour",
+            "resourceCode": 26334
+        },
+        {
+            "firstName": "Elliot",
+            "lastName": "Dutrey",
+            "resourceCode": 12590
+        },
+        {
+            "firstName": "Noura",
+            "lastName": "Faci",
+            "resourceCode": 8457
+        },
+        {
+            "firstName": "Guewen",
+            "lastName": "Faivre",
+            "resourceCode": 12640
+        },
+        {
+            "firstName": "Lucas",
+            "lastName": "Foulon",
+            "resourceCode": 62556
+        },
+        {
+            "firstName": "Sébastien",
+            "lastName": "Gadrat",
+            "resourceCode": 20447
+        },
+        {
+            "firstName": "Daniel",
+            "lastName": "Garacci",
+            "resourceCode": 25554
+        },
+        {
+            "firstName": "Nicolas",
+            "lastName": "Germinagni",
+            "resourceCode": 19783
+        },
+        {
+            "firstName": "Théo",
+            "lastName": "Gianella",
+            "resourceCode": 4561
+        },
+        {
+            "firstName": "Isabelle",
+            "lastName": "Gonçalves",
+            "resourceCode": 2813
+        },
+        {
+            "firstName": "Saïd",
+            "lastName": "Hacid Mohand",
+            "resourceCode": 1105
+        },
+        {
+            "firstName": "Patrick",
+            "lastName": "Jalaguier",
+            "resourceCode": 4423
+        },
+        {
+            "firstName": "Christophe",
+            "lastName": "Jaloux",
+            "resourceCode": 25677
+        },
+        {
+            "firstName": "Aude",
+            "lastName": "Joubert",
+            "resourceCode": 18821
+        },
+        {
+            "firstName": "Hamamache",
+            "lastName": "Kheddouci",
+            "resourceCode": 6130
+        },
+        {
+            "firstName": "Ahmed",
+            "lastName": "Khouder",
+            "resourceCode": 14013
+        },
+        {
+            "firstName": "Sonja",
+            "lastName": "Koch",
+            "resourceCode": 15415
+        },
+        {
+            "firstName": "Alexandra",
+            "lastName": "Lagache",
+            "resourceCode": 21055
+        },
+        {
+            "firstName": "Clément",
+            "lastName": "Lefaure",
+            "resourceCode": 5877
+        },
+        {
+            "firstName": "Stéphane",
+            "lastName": "Leroux",
+            "resourceCode": 5674
+        },
+        {
+            "firstName": "Damien",
+            "lastName": "Lornage",
+            "resourceCode": 15938
+        },
+        {
+            "firstName": "Florence",
+            "lastName": "Magnin",
+            "resourceCode": 62503
+        },
+        {
+            "firstName": "Ludovic",
+            "lastName": "Maindron",
+            "resourceCode": 12537
+        },
+        {
+            "firstName": "Timothée",
+            "lastName": "Marchand",
+            "resourceCode": 27029
+        },
+        {
+            "firstName": "Sébastien",
+            "lastName": "Mas",
+            "resourceCode": 2093
+        },
+        {
+            "firstName": "Olivier",
+            "lastName": "Mbarek",
+            "resourceCode": 26612
+        },
+        {
+            "firstName": "Xavier",
+            "lastName": "Merrheim",
+            "resourceCode": 6806
+        },
+        {
+            "firstName": "Cyprien",
+            "lastName": "Moll",
+            "resourceCode": 96510
+        },
+        {
+            "firstName": "Alexis",
+            "lastName": "Monnet",
+            "resourceCode": 16509
+        },
+        {
+            "firstName": "Hamza",
+            "lastName": "Moudnib",
+            "resourceCode": 11898
+        },
+        {
+            "firstName": "Samba Ndojh",
+            "lastName": "Ndiaye",
+            "resourceCode": 12101
+        },
+        {
+            "firstName": "Aurélie",
+            "lastName": "Olivesi",
+            "resourceCode": 2297
+        },
+        {
+            "firstName": "Aline",
+            "lastName": "Parreau",
+            "resourceCode": 26422
+        },
+        {
+            "firstName": "Philippe",
+            "lastName": "Pernelle",
+            "resourceCode": 18049
+        },
+        {
+            "firstName": "Adrien",
+            "lastName": "Peytavie",
+            "resourceCode": 18072
+        },
+        {
+            "firstName": "Théo",
+            "lastName": "Rabut",
+            "resourceCode": 4477
+        },
+        {
+            "firstName": "Julien",
+            "lastName": "Roux dit Riche",
+            "resourceCode": 22458
+        },
+        {
+            "firstName": "Lynda",
+            "lastName": "Saoudi",
+            "resourceCode": 28207
+        },
+        {
+            "firstName": "Guillaume",
+            "lastName": "Saujot",
+            "resourceCode": 23144
+        },
+        {
+            "firstName": "Camille",
+            "lastName": "Schneider",
+            "resourceCode": 96165
+        },
+        {
+            "firstName": "Nassim",
+            "lastName": "Tabchiche",
+            "resourceCode": 84306
+        },
+        {
+            "firstName": "Loïc",
+            "lastName": "Tortay",
+            "resourceCode": 15558
+        },
+        {
+            "firstName": "Cédric",
+            "lastName": "van Robays",
+            "resourceCode": 20665
+        },
+        {
+            "firstName": "Vincent",
+            "lastName": "Vidal",
+            "resourceCode": 15752
+        },
+        {
+            "firstName": "Cécile",
+            "lastName": "Vizet Poncet",
+            "resourceCode": 5925
+        },
+        {
+            "firstName": "Rémi",
+            "lastName": "Watrigant",
+            "resourceCode": 1035
+        },
+        {
+            "firstName": "Nadia",
+            "lastName": "Yacoubi Ayadi",
+            "resourceCode": 61793
+        },
+        {
+            "firstName": "Sébastien",
+            "lastName": "Zeitoun",
+            "resourceCode": 6401
+        }
+    ]
+}

@@ -1,0 +1,184 @@
+{
+    "groups": [
+        {
+            "name": "G1S1A",
+            "resourceCode": 12096
+        },
+        {
+            "name": "G1S1B",
+            "resourceCode": 12102
+        },
+        {
+            "name": "G2S1A",
+            "resourceCode": 12403
+        },
+        {
+            "name": "G2S1B",
+            "resourceCode": 12406
+        },
+        {
+            "name": "G3S1A",
+            "resourceCode": 12419
+        },
+        {
+            "name": "G3S1B",
+            "resourceCode": 12425
+        },
+        {
+            "name": "G4S1A",
+            "resourceCode": 12424
+        },
+        {
+            "name": "G4S1B",
+            "resourceCode": 12444
+        },
+        {
+            "name": "G5S1A",
+            "resourceCode": 12460
+        },
+        {
+            "name": "G5S1B",
+            "resourceCode": 12461
+        },
+        {
+            "name": "G1S3A",
+            "resourceCode": 35708
+        },
+        {
+            "name": "G1S3B",
+            "resourceCode": 35709
+        },
+        {
+            "name": "G2S3A",
+            "resourceCode": 35710
+        },
+        {
+            "name": "G2S3B",
+            "resourceCode": 35713
+        },
+        {
+            "name": "G3S3S4",
+            "resourceCode": 35714
+        },
+        {
+            "name": "G4S3A",
+            "resourceCode": 35717
+        },
+        {
+            "name": "G4S3B",
+            "resourceCode": 35718
+        },
+        {
+            "name": "ASPE_A",
+            "resourceCode": 9272
+        },
+        {
+            "name": "ASPE_B",
+            "resourceCode": 18783
+        },
+        {
+            "name": "G1S2A",
+            "resourceCode": 51542
+        },
+        {
+            "name": "G1S2B",
+            "resourceCode": 51543
+        },
+        {
+            "name": "G2S2A",
+            "resourceCode": 51545
+        },
+        {
+            "name": "G2S2B",
+            "resourceCode": 51546
+        },
+        {
+            "name": "G3S2A",
+            "resourceCode": 51548
+        },
+        {
+            "name": "G3S2B",
+            "resourceCode": 51549
+        },
+        {
+            "name": "G4S2A",
+            "resourceCode": 51551
+        },
+        {
+            "name": "G4S2B",
+            "resourceCode": 51552
+        },
+        {
+            "name": "G5S2A",
+            "resourceCode": 51554
+        },
+        {
+            "name": "G5S2B",
+            "resourceCode": 51555
+        },
+        {
+            "name": "G1S4A",
+            "resourceCode": 85875
+        },
+        {
+            "name": "G1S4B",
+            "resourceCode": 85876
+        },
+        {
+            "name": "G2S4A",
+            "resourceCode": 85873
+        },
+        {
+            "name": "G2S4B",
+            "resourceCode": 85874
+        },
+        {
+            "name": "G4S4A",
+            "resourceCode": 85877
+        },
+        {
+            "name": "G4S4B",
+            "resourceCode": 85878
+        },
+        {
+            "name": "BUT3 RA1A",
+            "resourceCode": 6161
+        },
+        {
+            "name": "BUT3 RA1B",
+            "resourceCode": 6163
+        },
+        {
+            "name": "BUT3 RA2A",
+            "resourceCode": 6165
+        },
+        {
+            "name": "BUT3 RA2B",
+            "resourceCode": 6168
+        },
+        {
+            "name": "BUT3 RA3A",
+            "resourceCode": 14059
+        },
+        {
+            "name": "BUT3 RA3B",
+            "resourceCode": 14064
+        },
+        {
+            "name": "BUT3 DACS",
+            "resourceCode": 6136
+        },
+        {
+            "name": "BUT3 AGED",
+            "resourceCode": 6048
+        },
+        {
+            "name": "LP DevOps",
+            "resourceCode": 9319
+        },
+        {
+            "name": "LPESSIR",
+            "resourceCode": 5700
+        }
+    ]
+}
