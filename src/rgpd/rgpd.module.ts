@@ -6,6 +6,7 @@ import { OldPersonalDataModule } from './old-personal-data/old-personal-data.mod
 import { UserService } from "../modules/user/user.service";
 import { MessageRgpdModule } from './message-rgpd/message-rgpd.module';
 import { NotificationRgpdModule } from './notification-rgpd/notification-rgpd.module';
+
 @Module({
   imports: [PrismaModule, ConsentModule, RgpdLogModule, OldPersonalDataModule, MessageRgpdModule, NotificationRgpdModule],
   providers: [UserService],

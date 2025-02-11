@@ -49,6 +49,7 @@ enum TypeData {
   DELETED_GRADES
   DELETED_INTERNSHIP
   DELETED_ALL
+  CANCELED
 }
 
 enum StateNotif {

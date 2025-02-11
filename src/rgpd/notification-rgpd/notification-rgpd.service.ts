@@ -3,6 +3,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { NotificationRgpd, RoleMessageRgpd, TypeData } from '@prisma/client';
 import { MessageNotifModel } from './dto/message-notif.model';
 import { StateNotif } from '@prisma/client';
+import { OldPersonalDataService } from '../old-personal-data/old-personal-data.service';
 
 @Injectable()
 export class NotificationRgpdService {
@@ -51,7 +52,9 @@ export class NotificationRgpdService {
         },
     ]
 
-    constructor(private prisma: PrismaService) { }
+    constructor(private prisma: PrismaService, 
+        private oldPersonalDataService : OldPersonalDataService
+    ) { }
 
     public async getAllNotificationRgpdForUser(userId: number): Promise<NotificationRgpd[]> {
         try {
@@ -147,7 +150,7 @@ export class NotificationRgpdService {
             } else {
                 const data: TypeData = this.typeData[type].data;
                 const message: string = this.typeData[type].messageToAdminAccepted;
-                const newNotif = await this.createNotificationRgpd(userId, 'NOTADMIN', message, data);
+                const newNotif = await this.createNotificationRgpd(userId, 'NOTADMIN', message, data, 'NOT_YET');
                 return newNotif;
             }
         } catch (error) {
@@ -182,8 +185,8 @@ export class NotificationRgpdService {
                     }
                 });
                 const data: TypeData = this.typeData[type].data;
-                const newNotif = await this.createNotificationRgpd(userId, 'ADMIN', message, data);
-                return newNotif;
+                const newNotif = await this.createNotificationRgpd(userId, 'ADMIN', message, data, stateNotif);
+                return oldNotif;
             } else {
                 return null;
             }
@@ -192,14 +195,14 @@ export class NotificationRgpdService {
         }
     }
 
-    public async createNotificationRgpd(userId: number, sendByWho: RoleMessageRgpd, message: string, purpose: TypeData): Promise<NotificationRgpd> {
+    public async createNotificationRgpd(userId: number, sendByWho: RoleMessageRgpd, message: string, purpose: TypeData, stateNotif : StateNotif): Promise<NotificationRgpd> {
         const newNotif = await this.prisma.notificationRgpd.create({
             data: {
                 userId: userId,
                 sendByWho: sendByWho,
                 message: message,
                 purpose: purpose,
-                stateNotif: 'NOT_YET'
+                stateNotif: stateNotif
             }
         });
         return newNotif;
