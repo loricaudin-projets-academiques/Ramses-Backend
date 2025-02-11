@@ -4,6 +4,7 @@ import { NotificationRgpd, RoleMessageRgpd, TypeData } from '@prisma/client';
 import { MessageNotifModel } from './dto/message-notif.model';
 import { StateNotif } from '@prisma/client';
 import { OldPersonalDataService } from '../old-personal-data/old-personal-data.service';
+import { RgpdLogService } from '../rgpd-log/rgpd-log.service';
 
 @Injectable()
 export class NotificationRgpdService {
@@ -16,6 +17,9 @@ export class NotificationRgpdService {
             messageToUserRefused: 'Votre demande de suppresion de données de notes a été refusé.',
             messageToAdminAccepted: 'L\'utilisateur demande la suppresion de ses données de notes.',
             messageToAdminRefused: 'L\'utilisateur ne souhaite plus supprimer ses données de notes.',
+            cancelData: 'CANCELED_DELETED_GRADES',
+            messageToUserLogCancel: 'Rétractation sur la demande de suppression de vos notes.',
+            messageToUserLog: 'Vous avez demandé la suppresion de vos données de notes.'
         },
         {
             id: 2,
@@ -24,7 +28,9 @@ export class NotificationRgpdService {
             messageToUserRefused: 'Votre demande de suppression concernant votre emploi du temps a été refusé.',
             messageToAdminAccepted: 'L\'utilisateur demande la suppresion de ses données concernant son emploi du temps.',
             messageToAdminRefused: 'L\'utilisateur ne souhaite plus supprimer ses données d\'emploie du temps.',
-
+            cancelData: 'CANCELED_DELETED_TIMETABLE',
+            messageToUserLogCancel: 'Rétractation sur la demande de suppression de vos données sur votre emploie du temps.',
+            messageToUserLog: 'Vous avez demandé la suppresion de vos données concernant votre emploi du temps.'
         },
         {
             id: 3,
@@ -33,6 +39,9 @@ export class NotificationRgpdService {
             messageToUserRefused: 'Votre demande de suppression concernant vos données personnelles a été refusé.',
             messageToAdminAccepted: 'L\'utilisateur demande la suppresion de ses données personnelles.',
             messageToAdminRefused: 'L\'utilisateur ne souhaite plus supprimer ses données.',
+            cancelData: 'CANCELED_DELETED_PERSONAL_DATA',
+            messageToUserLogCancel: 'Rétractation sur la demande de suppression de vos données personnelles.',
+            messageToUserLog: 'Vous avez demandé la suppresion de vos données personnelles.'
         },
         {
             id: 4,
@@ -41,6 +50,9 @@ export class NotificationRgpdService {
             messageToUserRefused: 'Votre Demande de suppresdion de données concernant les stages/alternances été refusé.',
             messageToAdminAccepted: 'L\'utilisateur demande la suppresion de ses données concernant les stages/alternances.',
             messageToAdminRefused: 'L\'utilisateur ne souhaite plus supprimer ses donneés de stages/alternances.',
+            cancelData: 'CANCELED_DELETED_INTERNSHIP',
+            messageToUserLogCancel: 'Rétractation sur la demande de suppression de vos données de stages/alternances.',
+            messageToUserLog: 'Vous avez demandé la suppresion de vos données concernant les stages/alternances.'
         },
         {
             id: 5,
@@ -49,11 +61,15 @@ export class NotificationRgpdService {
             messageToUserRefused: 'Votre Demande de suppression de votre compte a été refusé.',
             messageToAdminAccepted: 'L\'utilisateur demande la suppression de son compte.',
             messageToAdminRefused: 'L\'utilisateur ne souhaite plus supprimer son compte.',
+            cancelData: 'CANCELED_DELETED_ALL',
+            messageToUserLogCancel: '',
+            messageToUserLog: 'Vous avez demandé la suppression de votre compte.',
         },
     ]
 
-    constructor(private prisma: PrismaService, 
-        private oldPersonalDataService : OldPersonalDataService
+    constructor(private prisma: PrismaService,
+        private oldPersonalDataService: OldPersonalDataService,
+        private rgpdLogService: RgpdLogService
     ) { }
 
     public async getAllNotificationRgpdForUser(userId: number): Promise<NotificationRgpd[]> {
@@ -148,6 +164,7 @@ export class NotificationRgpdService {
             if (notif.length > 0) {
                 return null;
             } else {
+                this.oldPersonalDataService.createOldDataForDeletingSomething(userId, this.typeData[type].data, this.typeData[type].messageToUserLog);
                 const data: TypeData = this.typeData[type].data;
                 const message: string = this.typeData[type].messageToAdminAccepted;
                 const newNotif = await this.createNotificationRgpd(userId, 'NOTADMIN', message, data, 'NOT_YET');
@@ -168,10 +185,18 @@ export class NotificationRgpdService {
 
 
             if (state === 0) {
-                message = this.typeData[type].messageToUserAccepted;
+                if (notif.purpose == "CANCELED_DELETED_ALL" || notif.purpose == "CANCELED_DELETED_INTERNSHIP" || notif.purpose == "CANCELED_DELETED_TIMETABLE" || notif.purpose == "CANCELED_DELETED_GRADES" || notif.purpose == "CANCELED_DELETED_PERSONAL_DATA") {
+                    message = this.typeData[type].messageToUserLogCancel + " accepté";
+                } else {
+                    message = this.typeData[type].messageToUserAccepted;
+                }
                 stateNotif = 'ACCEPTED';
             } else {
-                message = this.typeData[type].messageToUserRefused;
+                if (notif.purpose == "CANCELED_DELETED_ALL" || notif.purpose == "CANCELED_DELETED_INTERNSHIP" || notif.purpose == "CANCELED_DELETED_TIMETABLE" || notif.purpose == "CANCELED_DELETED_GRADES" || notif.purpose == "CANCELED_DELETED_PERSONAL_DATA") {
+                    message = this.typeData[type].messageToUserLogCancel + " refusé";
+                } else {
+                    message = this.typeData[type].messageToUserAccepted;
+                }
                 stateNotif = 'REFUSED';
             }
 
@@ -195,7 +220,7 @@ export class NotificationRgpdService {
         }
     }
 
-    public async createNotificationRgpd(userId: number, sendByWho: RoleMessageRgpd, message: string, purpose: TypeData, stateNotif : StateNotif): Promise<NotificationRgpd> {
+    public async createNotificationRgpd(userId: number, sendByWho: RoleMessageRgpd, message: string, purpose: TypeData, stateNotif: StateNotif): Promise<NotificationRgpd> {
         const newNotif = await this.prisma.notificationRgpd.create({
             data: {
                 userId: userId,

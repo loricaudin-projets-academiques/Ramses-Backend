@@ -1,10 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { OldPersonalData } from './dto/old-personal-data.model';
+import { OldPersonalDataModel } from './dto/old-personal-data.model';
 import { RgpdLog, TypeData } from '@prisma/client';
 import { CreateRgpdLogModel } from '../rgpd-log/dto/createRgpdLog.model';
 import { RgpdLogService } from '../rgpd-log/rgpd-log.service';
-import {UserService} from "../../modules/user/user.service";
+import { UserService } from "../../modules/user/user.service";
+import { OldPersonalData } from '@prisma/client';
+import { MessageNotifModel } from '../notification-rgpd/dto/message-notif.model';
+import { NotificationRgpd } from '@prisma/client';
+import { RoleMessageRgpd } from '@prisma/client';
+import { StateNotif } from '@prisma/client';
+
 @Injectable()
 export class OldPersonalDataService {
 
@@ -15,10 +21,10 @@ export class OldPersonalDataService {
 
     constructor(private prismaService: PrismaService,
         private userService: UserService,
-        private rgpdLogService: RgpdLogService
+        private rgpdLogService: RgpdLogService,
     ) { }
 
-    public async createOldSaveOfPersonalData(oldPersonalData: OldPersonalData): Promise<{ message: string }> {
+    public async createOldSaveOfPersonalData(oldPersonalData: OldPersonalDataModel): Promise<{ message: string }> {
         let message: string = '';
         const oldData = await this.prismaService.oldPersonalData.findMany({
             where: { userId: oldPersonalData.userId },
@@ -82,7 +88,25 @@ export class OldPersonalDataService {
         return { message: message }
     }
 
-    public getOldDataByRgpdLodId(rgpdLogId: number): Promise<any> {
+    public async createOldDataForDeletingSomething(userId: number, typeData: TypeData, message: string): Promise<OldPersonalDataModel> {
+        const oldDataPerso = await this.prismaService.oldPersonalData.findMany({
+            where: {
+                userId: userId
+            }
+        });
+
+        const oldData = oldDataPerso.find((data) => data.typeData === typeData);
+
+        const rgpdLog = await this.createRgpdLogData(userId, message);
+        if (oldData) {
+            return await this.updateOldPersonalDataById(oldData.id, '', rgpdLog.id, oldData.rgpdLogId);
+        } else {
+            return await this.createOldPersonalData(userId, typeData, '', rgpdLog.id);
+        }
+
+    }
+
+    public getOldDataByRgpdLodId(rgpdLogId: number): Promise<OldPersonalData> {
         return this.prismaService.oldPersonalData.findUnique({
             where: {
                 rgpdLogId: rgpdLogId
@@ -151,7 +175,9 @@ export class OldPersonalDataService {
             await this.userService.updateEmail(oldData.userId, oldData.value);
         } else if (oldData.typeData === 'DATEBORN') {
             detail += `de la date de naissance (${new Date(user.dateBorn).toLocaleDateString()} <= ${new Date(oldData.value).toLocaleDateString()})`;
-            await this.userService.updateDateBorn(oldData.userId, oldData.value);
+            await this.userService.updateDateBorn(oldData.userId, new Date(oldData.value));
+        } else {
+            this.sendNotificationFromUserByCancelingSuppress(user.id, oldData.typeData);
         }
         await this.createRgpdLogCancel(oldData.userId, detail);
         await this.deleteOldData(oldData.id);
@@ -159,11 +185,95 @@ export class OldPersonalDataService {
         return { message: 'Annulation effectué' }
     }
 
-    private async deleteOldData(idOldData: number): Promise<OldPersonalData> {
+    private async deleteOldData(idOldData: number): Promise<OldPersonalDataModel> {
         return this.prismaService.oldPersonalData.delete({
             where: {
                 id: idOldData
             }
         })
     }
+
+    ///////////////////////////////////////////////////
+
+    private typeData: MessageNotifModel[] = [
+        {
+            id: 1,
+            data: 'DELETED_GRADES',
+            messageToUserAccepted: 'Votre demande de suppresion de données de notes a été accepté.',
+            messageToUserRefused: 'Votre demande de suppresion de données de notes a été refusé.',
+            messageToAdminAccepted: 'L\'utilisateur demande la suppresion de ses données de notes.',
+            messageToAdminRefused: 'L\'utilisateur ne souhaite plus supprimer ses données de notes.',
+            cancelData: 'CANCELED_DELETED_GRADES',
+            messageToUserLogCancel: 'Rétractation sur la demande de suppression de vos notes.',
+            messageToUserLog: 'Vous avez demandé la suppresion de vos données de notes.'
+        },
+        {
+            id: 2,
+            data: 'DELETED_TIMETABLE',
+            messageToUserAccepted: 'Votre demande de suppression concernant votre emploi du temps a été accepté.',
+            messageToUserRefused: 'Votre demande de suppression concernant votre emploi du temps a été refusé.',
+            messageToAdminAccepted: 'L\'utilisateur demande la suppresion de ses données concernant son emploi du temps.',
+            messageToAdminRefused: 'L\'utilisateur ne souhaite plus supprimer ses données d\'emploie du temps.',
+            cancelData: 'CANCELED_DELETED_TIMETABLE',
+            messageToUserLogCancel: 'Rétractation sur la demande de suppression de vos données sur votre emploie du temps.',
+            messageToUserLog: 'Vous avez demandé la suppresion de vos données concernant votre emploi du temps.'
+        },
+        {
+            id: 3,
+            data: 'DELETED_PERSONAL_DATA',
+            messageToUserAccepted: 'Votre demande de suppression concernant vos données personnelles a été accepté.',
+            messageToUserRefused: 'Votre demande de suppression concernant vos données personnelles a été refusé.',
+            messageToAdminAccepted: 'L\'utilisateur demande la suppresion de ses données personnelles.',
+            messageToAdminRefused: 'L\'utilisateur ne souhaite plus supprimer ses données.',
+            cancelData: 'CANCELED_DELETED_PERSONAL_DATA',
+            messageToUserLogCancel: 'Rétractation sur la demande de suppression de vos données personnelles.',
+            messageToUserLog: 'Vous avez demandé la suppresion de vos données personnelles.'
+        },
+        {
+            id: 4,
+            data: 'DELETED_INTERNSHIP',
+            messageToUserAccepted: 'Votre demande de suppresdion de données concernant les stages/alternances a été accepté.',
+            messageToUserRefused: 'Votre Demande de suppresdion de données concernant les stages/alternances été refusé.',
+            messageToAdminAccepted: 'L\'utilisateur demande la suppresion de ses données concernant les stages/alternances.',
+            messageToAdminRefused: 'L\'utilisateur ne souhaite plus supprimer ses donneés de stages/alternances.',
+            cancelData: 'CANCELED_DELETED_INTERNSHIP',
+            messageToUserLogCancel: 'Rétractation sur la demande de suppression de vos données de stages/alternances.',
+            messageToUserLog: 'Vous avez demandé la suppresion de vos données concernant les stages/alternances.'
+        },
+        {
+            id: 5,
+            data: 'DELETED_ALL',
+            messageToUserAccepted: 'Votre demande de suppression de votre compte a été accepté.',
+            messageToUserRefused: 'Votre Demande de suppression de votre compte a été refusé.',
+            messageToAdminAccepted: 'L\'utilisateur demande la suppression de son compte.',
+            messageToAdminRefused: 'L\'utilisateur ne souhaite plus supprimer son compte.',
+            cancelData: 'CANCELED_DELETED_ALL',
+            messageToUserLogCancel: '',
+            messageToUserLog: 'Vous avez demandé la suppression de votre compte.',
+        },
+    ]
+
+
+    public async sendNotificationFromUserByCancelingSuppress(userId: number, typeData: TypeData): Promise<NotificationRgpd> {
+        const type: number = this.typeData.findIndex(t => t.data === typeData);
+        this.createOldDataForDeletingSomething(userId, this.typeData[type].data, this.typeData[type].messageToUserLog);
+        const data: TypeData = this.typeData[type].cancelData;
+        const message: string = this.typeData[type].messageToAdminRefused;
+        const newNotif = await this.createNotificationRgpd(userId, 'NOTADMIN', message, data, 'NOT_YET');
+        return newNotif;
+    }
+
+    public async createNotificationRgpd(userId: number, sendByWho: RoleMessageRgpd, message: string, purpose: TypeData, stateNotif: StateNotif): Promise<NotificationRgpd> {
+        const newNotif = await this.prismaService.notificationRgpd.create({
+            data: {
+                userId: userId,
+                sendByWho: sendByWho,
+                message: message,
+                purpose: purpose,
+                stateNotif: stateNotif
+            }
+        });
+        return newNotif;
+    }
+
 }
