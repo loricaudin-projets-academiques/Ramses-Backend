@@ -13,8 +13,9 @@ import { SecondRoleService } from './modules/second-role/second-role.service';
 import { SecondRoleModule } from './modules/second-role/second-role.module';
 import { EdtModule } from './edt/edt.module';
 import { InitModule } from './init/init.module';
+import { AbsenceModule } from './absence/absence.module';
 @Module({
-  imports: [PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), GroupeModule, NoteModule, AdminModule, RgpdModule, SecondRoleModule, EdtModule, InitModule],
+  imports: [PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), GroupeModule, NoteModule, AdminModule, RgpdModule, SecondRoleModule, EdtModule, InitModule, AbsenceModule],
   controllers: [AppController],
   providers: [AppService, PrismaService, SecondRoleService],
 })

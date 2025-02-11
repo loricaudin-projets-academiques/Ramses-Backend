@@ -1,0 +1,82 @@
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+import { Absence } from '@prisma/client';
+import { AbsenceStatus } from '@prisma/client';
+import { AbsenceStats } from './absence.interface';
+
+@Injectable()
+export class AbsenceService {
+  constructor(private prisma: PrismaService) {}
+
+  async createAbsence(absence: Omit<Absence, 'id'>): Promise<Absence> {
+    return this.prisma.absence.create({ data: absence });
+  }
+
+  async getAllAbsences(): Promise<Absence[]> {
+    return this.prisma.absence.findMany({
+      orderBy: { date: 'desc' },
+      include: { user: true },
+    });
+  }
+
+  async getAbsenceById(id: number): Promise<Absence> {
+    return this.prisma.absence.findUnique({
+      where: { id },
+      include: { user: true },
+    });
+  }
+
+  async getAbsencesByUserId(userId: number): Promise<Absence[]> {
+    return this.prisma.absence.findMany({
+      where: { userId },
+      orderBy: { date: 'desc' },
+      include: { user: true },
+    });
+  }
+
+  async updateAbsence(id: number, absence: Partial<Absence>): Promise<Absence> {
+    return this.prisma.absence.update({
+      where: { id },
+      data: absence,
+      include: { user: true },
+    });
+  }
+
+  async updateAbsenceStatus(id: number, status: AbsenceStatus): Promise<Absence> {
+    return this.prisma.absence.update({
+      where: { id },
+      data: { status },
+      include: { user: true },
+    });
+  }
+
+  async updateAbsenceJustification(id: number, justificationURL: string): Promise<Absence> {
+    return this.prisma.absence.update({
+      where: { id },
+      data: { justificationURL },
+      include: { user: true },
+    });
+  }
+
+  async deleteAbsence(id: number): Promise<Absence> {
+    return this.prisma.absence.delete({
+      where: { id },
+      include: { user: true },
+    });
+  }
+
+  async getAbsenceStats(): Promise<AbsenceStats> {
+    const [totalAbsences, justifiedAbsences, unjustifiedAbsences] = await Promise.all([
+      this.prisma.absence.count(),
+      this.prisma.absence.count({ where: { status: 'JUSTIFIED' } }),
+      this.prisma.absence.count({ where: { status: 'UNJUSTIFIED' } }),
+    ]);
+
+    return {
+      totalAbsences,
+      justifiedAbsences,
+      unjustifiedAbsences,
+      pendingAbsences: totalAbsences - justifiedAbsences - unjustifiedAbsences,
+    };
+  }
+}
