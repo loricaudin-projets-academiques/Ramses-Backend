@@ -1,124 +1,249 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { NotificationRgpd, RoleMessageRgpd, TypeData } from '@prisma/client';
+import { MessageNotifModel } from './dto/message-notif.model';
+import { StateNotif } from '@prisma/client';
+import { OldPersonalDataService } from '../old-personal-data/old-personal-data.service';
 
 @Injectable()
 export class NotificationRgpdService {
 
-    private typeData : {id  :number, data : TypeData}[] = [
-        {id : 1, data : 'DELETED_GRADES'},
-        {id : 2, data : 'DELETED_TIMETABLE'},
-        {id : 3, data : 'DELETED_PERSONAL_DATA'},
-        {id : 4, data : 'DELETED_INTERNSHIP'}, 
-        {id : 5, data : 'DELETED_ALL'}, 
+    private typeData: MessageNotifModel[] = [
+        {
+            id: 1,
+            data: 'DELETED_GRADES',
+            messageToUserAccepted: 'Votre demande de suppresion de données de notes a été accepté.',
+            messageToUserRefused: 'Votre demande de suppresion de données de notes a été refusé.',
+            messageToAdminAccepted: 'L\'utilisateur demande la suppresion de ses données de notes.',
+            messageToAdminRefused: 'L\'utilisateur ne souhaite plus supprimer ses données de notes.',
+        },
+        {
+            id: 2,
+            data: 'DELETED_TIMETABLE',
+            messageToUserAccepted: 'Votre demande de suppression concernant votre emploi du temps a été accepté.',
+            messageToUserRefused: 'Votre demande de suppression concernant votre emploi du temps a été refusé.',
+            messageToAdminAccepted: 'L\'utilisateur demande la suppresion de ses données concernant son emploi du temps.',
+            messageToAdminRefused: 'L\'utilisateur ne souhaite plus supprimer ses données d\'emploie du temps.',
+
+        },
+        {
+            id: 3,
+            data: 'DELETED_PERSONAL_DATA',
+            messageToUserAccepted: 'Votre demande de suppression concernant vos données personnelles a été accepté.',
+            messageToUserRefused: 'Votre demande de suppression concernant vos données personnelles a été refusé.',
+            messageToAdminAccepted: 'L\'utilisateur demande la suppresion de ses données personnelles.',
+            messageToAdminRefused: 'L\'utilisateur ne souhaite plus supprimer ses données.',
+        },
+        {
+            id: 4,
+            data: 'DELETED_INTERNSHIP',
+            messageToUserAccepted: 'Votre demande de suppresdion de données concernant les stages/alternances a été accepté.',
+            messageToUserRefused: 'Votre Demande de suppresdion de données concernant les stages/alternances été refusé.',
+            messageToAdminAccepted: 'L\'utilisateur demande la suppresion de ses données concernant les stages/alternances.',
+            messageToAdminRefused: 'L\'utilisateur ne souhaite plus supprimer ses donneés de stages/alternances.',
+        },
+        {
+            id: 5,
+            data: 'DELETED_ALL',
+            messageToUserAccepted: 'Votre demande de suppression de votre compte a été accepté.',
+            messageToUserRefused: 'Votre Demande de suppression de votre compte a été refusé.',
+            messageToAdminAccepted: 'L\'utilisateur demande la suppression de son compte.',
+            messageToAdminRefused: 'L\'utilisateur ne souhaite plus supprimer son compte.',
+        },
     ]
 
-    constructor(private prisma: PrismaService) {}
+    constructor(private prisma: PrismaService, 
+        private oldPersonalDataService : OldPersonalDataService
+    ) { }
 
-    public async getAllNotificationRgpdForUser(userId : number) : Promise<NotificationRgpd[]> {
+    public async getAllNotificationRgpdForUser(userId: number): Promise<NotificationRgpd[]> {
         try {
-            const notifs : NotificationRgpd[] = await this.prisma.notificationRgpd.findMany({
-                where : {
-                    AND : [
-                        {userId : userId},
-                        {sendByWho: 'ADMIN'}
-                    ]
-                }
-            }); 
-            return notifs;
-        }catch(error) {
-            const notifs : NotificationRgpd[] = [];
-            return notifs; 
-        }
-    }
-
-    public async getAllNotificationRgpdForAdmin(userId : number) : Promise<NotificationRgpd[]> {
-        try {
-            const notifs : NotificationRgpd[] = await this.prisma.notificationRgpd.findMany({
-                where : {
-                    AND : [
-                        {userId : userId},
-                        {sendByWho: 'NOTADMIN'}
-                    ]
-                }
-            }); 
-            return notifs;
-        }catch(error) {
-            const notifs : NotificationRgpd[] = [];
-            return notifs; 
-        }
-    }
-
-
-    public async getNbNotificationNotViewByUser(userId : number) : Promise<{nbNotif : number}> {
-        try {
-            const notifs : NotificationRgpd[] = await this.prisma.notificationRgpd.findMany({
-                where : {
-                    AND : [
-                        {userId : userId},
-                        {sendByWho: 'ADMIN'}, 
-                        {view : false}
+            const notifs: NotificationRgpd[] = await this.prisma.notificationRgpd.findMany({
+                where: {
+                    AND: [
+                        { userId: userId },
+                        { sendByWho: 'ADMIN' }
                     ]
                 }
             });
-            const notif = {nbNotif : notifs.length};
+            return notifs;
+        } catch (error) {
+            const notifs: NotificationRgpd[] = [];
+            return notifs;
+        }
+    }
+
+    public async getAllNotificationRgpdForAdmin(userId: number): Promise<NotificationRgpd[]> {
+        try {
+            const notifs: NotificationRgpd[] = await this.prisma.notificationRgpd.findMany({
+                where: {
+                    AND: [
+                        { userId: userId },
+                        { sendByWho: 'NOTADMIN' }
+                    ]
+                }
+            });
+            return notifs;
+        } catch (error) {
+            const notifs: NotificationRgpd[] = [];
+            return notifs;
+        }
+    }
+
+
+    public async getNbNotificationNotViewByUser(userId: number): Promise<{ nbNotif: number }> {
+        try {
+            const notifs: NotificationRgpd[] = await this.prisma.notificationRgpd.findMany({
+                where: {
+                    AND: [
+                        { userId: userId },
+                        { sendByWho: 'ADMIN' },
+                        { view: false }
+                    ]
+                }
+            });
+            const notif = { nbNotif: notifs.length };
             return notif;
-        }catch(error) {
-            const notif = {nbNotif : 0};
+        } catch (error) {
+            const notif = { nbNotif: 0 };
             return notif;
         }
     }
 
-    public async getNbNotificationNotViewByAdmin(userId : number) : Promise<{nbNotif : number}> {
+    public async getNbNotificationNotViewByAdmin(userId: number): Promise<{ nbNotif: number }> {
         try {
-            let notifs : NotificationRgpd[] = []; 
+            let notifs: NotificationRgpd[] = [];
             notifs = await this.prisma.notificationRgpd.findMany({
-                where : {
-                    AND : [
-                        {userId : userId},
-                        {sendByWho: 'NOTADMIN'}, 
-                        {view : false}
+                where: {
+                    AND: [
+                        { userId: userId },
+                        { sendByWho: 'NOTADMIN' },
+                        { view: false }
                     ]
                 }
             });
-            const notif = {nbNotif : notifs.length};
+            const notif = { nbNotif: notifs.length };
             return notif;
-        }catch(error) {
-            const notif = {nbNotif : 0};
+        } catch (error) {
+            const notif = { nbNotif: 0 };
             return notif;
         }
     }
 
-    public async sendNotifFromUser(userId : number, message : string, typeData : number) : Promise<NotificationRgpd> {
+    public async sendNotifFromUser(userId: number, typeData: number): Promise<NotificationRgpd> {
         try {
-            const type : TypeData = this.typeData.find(t => t.id === typeData).data;
-            const newNotif = await this.createNotificationRgpd(userId, 'NOTADMIN', message, type); 
-            return newNotif;
-        } catch(error) {
-            return null; 
-        }
-    }
+            const type: number = this.typeData.findIndex(t => t.id === typeData);
 
-    public async sendNotifFromAdmin(userId : number, message : string, typeData : number) : Promise<NotificationRgpd> {
-        try {
-            const type : TypeData = this.typeData.find(t => t.id === typeData).data;
-            const newNotif = await this.createNotificationRgpd(userId, 'ADMIN', message, type); 
-            return newNotif;
-        } catch(error) {
-            return null; 
-        }
-    }
-
-    public async createNotificationRgpd(userId : number, sendByWho : RoleMessageRgpd, message : string, purpose : TypeData) : Promise<NotificationRgpd> {
-            const newNotif = await this.prisma.notificationRgpd.create({
-                data : {
-                    userId : userId,
-                    sendByWho : sendByWho,
-                    message : message, 
-                    purpose : purpose
+            const notif: NotificationRgpd[] = await this.prisma.notificationRgpd.findMany({
+                where: {
+                    AND: [
+                        { userId: userId },
+                        { stateNotif: 'NOT_YET' },
+                        { sendByWho: 'NOTADMIN' },
+                        { purpose: this.typeData[type].data }
+                    ]
                 }
-            });
-            return newNotif;
+            })
+
+            if (notif.length > 0) {
+                return null;
+            } else {
+                const data: TypeData = this.typeData[type].data;
+                const message: string = this.typeData[type].messageToAdminAccepted;
+                const newNotif = await this.createNotificationRgpd(userId, 'NOTADMIN', message, data, 'NOT_YET');
+                return newNotif;
+            }
+        } catch (error) {
+            return null;
+        }
+    }
+
+    public async sendNotifFromAdmin(userId: number, idNotif: number, state: number): Promise<NotificationRgpd> {
+        try {
+            let message: string = '';
+            let stateNotif !: StateNotif;
+
+            const notif = await this.getNotifByAdmin(idNotif);
+            const type: number = this.typeData.findIndex(t => t.data === notif.purpose);
+
+
+            if (state === 0) {
+                message = this.typeData[type].messageToUserAccepted;
+                stateNotif = 'ACCEPTED';
+            } else {
+                message = this.typeData[type].messageToUserRefused;
+                stateNotif = 'REFUSED';
+            }
+
+            if (notif.stateNotif === 'NOT_YET') {
+                const oldNotif = await this.prisma.notificationRgpd.update({
+                    where: {
+                        id: notif.id
+                    },
+                    data: {
+                        stateNotif: stateNotif
+                    }
+                });
+                const data: TypeData = this.typeData[type].data;
+                const newNotif = await this.createNotificationRgpd(userId, 'ADMIN', message, data, stateNotif);
+                return oldNotif;
+            } else {
+                return null;
+            }
+        } catch (error) {
+            return null;
+        }
+    }
+
+    public async createNotificationRgpd(userId: number, sendByWho: RoleMessageRgpd, message: string, purpose: TypeData, stateNotif : StateNotif): Promise<NotificationRgpd> {
+        const newNotif = await this.prisma.notificationRgpd.create({
+            data: {
+                userId: userId,
+                sendByWho: sendByWho,
+                message: message,
+                purpose: purpose,
+                stateNotif: stateNotif
+            }
+        });
+        return newNotif;
+    }
+
+    public async getNotifByAdmin(notifId: number): Promise<NotificationRgpd> {
+        return this.prisma.notificationRgpd.findUnique({
+            where: {
+                id: notifId
+            }
+        })
+    }
+
+    public async resetNotifNotViewByAdmin(userId: number): Promise<any> {
+        return await this.prisma.notificationRgpd.updateMany({
+            where: {
+                AND: [
+                    { userId: userId },
+                    { sendByWho: 'NOTADMIN' },
+                    { view: false }
+                ]
+            },
+            data: {
+                view: true
+            }
+        })
+    }
+
+    public async resetNotifNotViewByUser(userId: number): Promise<any> {
+        return await this.prisma.notificationRgpd.updateMany({
+            where: {
+                AND: [
+                    { userId: userId },
+                    { sendByWho: 'ADMIN' },
+                    { view: false }
+                ]
+            },
+            data: {
+                view: true
+            }
+        })
     }
 
 }

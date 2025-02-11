@@ -7,6 +7,6 @@ import {UserService} from "../../modules/user/user.service";
 
 @Module({
     controllers: [OldPersonalDataController],
-    providers: [PrismaService, OldPersonalDataService, UserService, RgpdLogService]
+    providers: [PrismaService, OldPersonalDataService, UserService, RgpdLogService],
 })
 export class OldPersonalDataModule { }

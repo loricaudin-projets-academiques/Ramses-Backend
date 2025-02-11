@@ -33,57 +33,71 @@ enum AvailabilityLevel {
   HIGH
 }
 
-enum AbsenceStatus {
-  PENDING
-  JUSTIFIED
-  UNJUSTIFIED
+enum TypeData {
+  FIRSTNAME
+  LASTNAME
+  EMAIL
+  DATEBORN
+  DELETED_PERSONAL_DATA
+  DELETED_TIMETABLE
+  DELETED_GRADES
+  DELETED_INTERNSHIP
+  DELETED_ALL
+  CANCELED
 }
+
+enum StateNotif {
+  REFUSED
+  ACCEPTED
+  NOT_YET
+}
+
 model SecondRole {
-  id Int @id @default(autoincrement())
+  id       Int    @id @default(autoincrement())
   mainRole Role
-  name String
+  name     String
 
   users User[] @relation("SecondRoleUser")
 }
 
 model User {
-  id            Int        @id @default(autoincrement())
-  casId         String?     @unique
-  firstName     String?
-  lastName      String
-  dateBorn      DateTime  @default(now())
-  email         String     @unique
-  role          Role
-  resourceCode  Int?
-  secondRole    SecondRole? @relation("SecondRoleUser", fields: [secondRoleId], references: [id])
-  secondRoleId  Int?
-  isVacataire Boolean   @default(false)
-  status      String    @default("active")
-  createdAt     DateTime   @default(now())
-  updatedAt     DateTime   @updatedAt
-  absences      Absence[]
-  notes         Note[]     @relation("AssignedTeacher")
-  schedules     Schedule[]
-  tutorStages   Stage[]    @relation("TutorRelation")
-  studentStages Stage[]    @relation("StudentRelation")
-  sentMails     Mail[]     @relation("SentMails")
-  receivedMails Mail[]     @relation("ReceivedMails")
-  group         Group?     @relation("GroupStudents", fields: [groupId], references: [id])
-  groupId       Int?
-  notifications  Notification[]
-  candidatures   StageCandidature[]
-  grades         Grade[]
-  documents      Document[]
-  rgpdLogs       RgpdLog[]
-  availabilities Availability[]
+  id              Int                @id @default(autoincrement())
+  casId           String?            @unique
+  firstName       String?
+  lastName        String?
+  dateBorn        DateTime           @default(now())
+  email           String             @unique
+  role            Role
+  secondRole      SecondRole?        @relation("SecondRoleUser", fields: [secondRoleId], references: [id])
+  secondRoleId    Int?
+  resourceCode    Int?
+  isVacataire     Boolean            @default(false)
+  status          String             @default("active")
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  absences        Absence[]
+  notes           Note[]             @relation("AssignedTeacher")
+  schedules       Schedule[]
+  tutorStages     Stage[]            @relation("TutorRelation")
+  studentStages   Stage[]            @relation("StudentRelation")
+  sentMails       Mail[]             @relation("SentMails")
+  receivedMails   Mail[]             @relation("ReceivedMails")
+  group           Group?             @relation("GroupStudents", fields: [groupId], references: [id])
+  groupId         Int?
+  notifications   Notification[]
+  candidatures    StageCandidature[]
+  grades          Grade[]
+  documents       Document[]
+  rgpdLogs        RgpdLog[]
+  availabilities  Availability[]
   OldPersonalData OldPersonalData[]
   consent         ConsentLog[]
 
-  sentMessages     MessageRgpd[] @relation("SentMessages")
-  receivedMessages MessageRgpd[] @relation("ReceivedMessages")
-
-  NotificationRgpd NotificationRgpd[]
+  notificationRgpd NotificationRgpd[]
+  sentMessages     MessageRgpd[]      @relation("SentMessages")
+  receivedMessages MessageRgpd[]      @relation("ReceivedMessages")
 }
+
 model Course {
   id          Int        @id @default(autoincrement())
   name        String
@@ -121,6 +135,13 @@ model Availability {
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
 }
+
+enum AbsenceStatus {
+  PENDING
+  JUSTIFIED
+  UNJUSTIFIED
+}
+
 model Absence {
   id               Int           @id @default(autoincrement())
   date             DateTime
@@ -141,9 +162,9 @@ model Schedule {
   endTime    DateTime
   room       Room?    @relation(fields: [roomId], references: [id])
   roomId     Int?
-  teacher    User?     @relation(fields: [teacherId], references: [id])
+  teacher    User?    @relation(fields: [teacherId], references: [id])
   teacherId  Int?
-  group      Group?    @relation(fields: [groupId], references: [id])
+  group      Group?   @relation(fields: [groupId], references: [id])
   groupId    Int?
   courseId   Int?
   course     Course?  @relation(fields: [courseId], references: [id])
@@ -155,6 +176,7 @@ model GradeType {
   description String?
   grades      Grade[]
 }
+
 enum Semester {
   AUTOMNE
   PRINTEMPS
@@ -162,14 +184,14 @@ enum Semester {
 }
 
 model Group {
-  id             Int         @id @default(autoincrement())
-  name           String
-  semester       Semester?
-  status        String?    @default("active")
-  students       User[]      @relation("GroupStudents")
-  schedules      Schedule[]
+  id           Int        @id @default(autoincrement())
+  name         String
+  semester     Semester?
+  status       String?    @default("active")
+  students     User[]     @relation("GroupStudents")
+  schedules    Schedule[]
   resourceCode Int?
-  notes          Note[]      @relation("GroupNotes")
+  notes        Note[]     @relation("GroupNotes")
 }
 
 model Note {
@@ -210,13 +232,15 @@ model StageCandidature {
   status    CandidatureStatus @relation(fields: [statusId], references: [id])
   createdAt DateTime          @default(now())
 }
+
 model Room {
-  id          Int        @id @default(autoincrement())
-  name        String
-  type        RoomType?
-  resourceId  Int        @unique
-  Schedule    Schedule[]
+  id         Int        @id @default(autoincrement())
+  name       String
+  type       RoomType?
+  resourceId Int        @unique
+  Schedule   Schedule[]
 }
+
 model CandidatureStatus {
   id           Int                @id @default(autoincrement())
   name         String             @unique
@@ -285,17 +309,6 @@ model ConsentLog {
   purposeId Int
   createdAt DateTime @default(now()) // Date de consentement
 }
-enum TypeData {
-  FIRSTNAME
-  LASTNAME
-  EMAIL
-  DATEBORN
-  DELETED_PERSONAL_DATA
-  DELETED_TIMETABLE
-  DELETED_GRADES
-  DELETED_INTERNSHIP
-  DELETED_ALL
-}
 
 model OldPersonalData {
   id        Int      @id @default(autoincrement())
@@ -321,13 +334,13 @@ model MessageRgpd {
 }
 
 model NotificationRgpd {
-  id         Int      @id @default(autoincrement())
+  id         Int             @id @default(autoincrement())
   message    String
   userId     Int
-  User       User    @relation(fields: [userId], references: [id])
+  User       User            @relation(fields: [userId], references: [id])
   sendByWho  RoleMessageRgpd
-  state      Boolean @default(false)
-  view       Boolean  @default(false)
-  createdAt  DateTime @default(now())
+  view       Boolean         @default(false)
   purpose    TypeData
+  stateNotif StateNotif
+  createdAt  DateTime        @default(now())
 }
