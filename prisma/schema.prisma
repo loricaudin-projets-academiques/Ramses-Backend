@@ -92,7 +92,9 @@ model User {
   availabilities  Availability[]
   OldPersonalData OldPersonalData[]
   consent         ConsentLog[]
-
+  affectations   Affectation[]
+  competences    Competence[]
+  disponibilites Disponibilite[]
   notificationRgpd NotificationRgpd[]
   sentMessages     MessageRgpd[]      @relation("SentMessages")
   receivedMessages MessageRgpd[]      @relation("ReceivedMessages")
@@ -204,7 +206,7 @@ model Note {
   description       String?
   assignedTeacher   User     @relation("AssignedTeacher", fields: [assignedTeacherId], references: [id], onDelete: Cascade)
   assignedTeacherId Int
-  group             Group    @relation("GroupNotes", fields: [groupId], references: [id])
+  group             Group     @relation("GroupNotes", fields: [groupId], references: [id])
   groupId           Int
 }
 
@@ -343,4 +345,85 @@ model NotificationRgpd {
   purpose    TypeData
   stateNotif StateNotif
   createdAt  DateTime        @default(now())
+}
+
+
+// Nos nouveaux modèles
+model Maquette {
+  id          Int         @id @default(autoincrement())
+  annee       String      // Ex: "2024-2025"
+  formation   String      // Ex: "BUT Info"
+  semestre    Int         // Ex: 1, 2, 3, 4, 5, 6
+  ressources  Ressource[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([annee, formation, semestre])
+}
+
+model Ressource {
+  id              Int            @id @default(autoincrement())
+  code            String         // Ex: R3.01
+  nom             String
+  description     String?        @db.Text
+  heuresCM        Int           // Volume horaire total CM
+  heuresTD        Int           // Volume horaire total TD
+  heuresTP        Int           // Volume horaire total TP
+  maquette        Maquette      @relation(fields: [maquetteId], references: [id])
+  maquetteId      Int
+  affectations    Affectation[]
+  planifications  Planification[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@unique([code, maquetteId])
+}
+
+model Affectation {
+  id           Int       @id @default(autoincrement())
+  ressource    Ressource @relation(fields: [ressourceId], references: [id])
+  ressourceId  Int
+  enseignant   User     @relation(fields: [enseignantId], references: [id])
+  enseignantId Int
+  heuresCM     Int      @default(0)
+  heuresTD     Int      @default(0)
+  heuresTP     Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([ressourceId, enseignantId])
+}
+
+model Planification {
+  id           Int       @id @default(autoincrement())
+  ressource    Ressource @relation(fields: [ressourceId], references: [id])
+  ressourceId  Int
+  semaine      Int      // Numéro de la semaine
+  nbHeuresCM   Int      @default(0)
+  nbHeuresTD   Int      @default(0)
+  nbHeuresTP   Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([ressourceId, semaine])
+}
+
+model Competence {
+  id           Int      @id @default(autoincrement())
+  nom          String   @unique
+  enseignant   User     @relation(fields: [enseignantId], references: [id])
+  enseignantId Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Disponibilite {
+  id            Int      @id @default(autoincrement())
+  jour          String   // Exemple : "lundi"
+  debut         String   // Heure de début, e.g., "08:00"
+  fin           String   // Heure de fin, e.g., "12:00"
+  enseignant    User     @relation(fields: [enseignantId], references: [id])
+  enseignantId  Int
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 }

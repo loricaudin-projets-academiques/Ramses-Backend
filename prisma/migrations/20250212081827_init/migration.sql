@@ -292,6 +292,91 @@ CREATE TABLE `NotificationRgpd` (
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
+-- CreateTable
+CREATE TABLE `Maquette` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `annee` VARCHAR(191) NOT NULL,
+    `formation` VARCHAR(191) NOT NULL,
+    `semestre` INTEGER NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    UNIQUE INDEX `Maquette_annee_formation_semestre_key`(`annee`, `formation`, `semestre`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `Ressource` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `code` VARCHAR(191) NOT NULL,
+    `nom` VARCHAR(191) NOT NULL,
+    `description` TEXT NULL,
+    `heuresCM` INTEGER NOT NULL,
+    `heuresTD` INTEGER NOT NULL,
+    `heuresTP` INTEGER NOT NULL,
+    `maquetteId` INTEGER NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    UNIQUE INDEX `Ressource_code_maquetteId_key`(`code`, `maquetteId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `Affectation` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `ressourceId` INTEGER NOT NULL,
+    `enseignantId` INTEGER NOT NULL,
+    `heuresCM` INTEGER NOT NULL DEFAULT 0,
+    `heuresTD` INTEGER NOT NULL DEFAULT 0,
+    `heuresTP` INTEGER NOT NULL DEFAULT 0,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    UNIQUE INDEX `Affectation_ressourceId_enseignantId_key`(`ressourceId`, `enseignantId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `Planification` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `ressourceId` INTEGER NOT NULL,
+    `semaine` INTEGER NOT NULL,
+    `nbHeuresCM` INTEGER NOT NULL DEFAULT 0,
+    `nbHeuresTD` INTEGER NOT NULL DEFAULT 0,
+    `nbHeuresTP` INTEGER NOT NULL DEFAULT 0,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    UNIQUE INDEX `Planification_ressourceId_semaine_key`(`ressourceId`, `semaine`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `Competence` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `nom` VARCHAR(191) NOT NULL,
+    `enseignantId` INTEGER NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    UNIQUE INDEX `Competence_nom_key`(`nom`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `Disponibilite` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `jour` VARCHAR(191) NOT NULL,
+    `debut` VARCHAR(191) NOT NULL,
+    `fin` VARCHAR(191) NOT NULL,
+    `enseignantId` INTEGER NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
 -- AddForeignKey
 ALTER TABLE `User` ADD CONSTRAINT `User_secondRoleId_fkey` FOREIGN KEY (`secondRoleId`) REFERENCES `SecondRole`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
@@ -381,3 +466,21 @@ ALTER TABLE `MessageRgpd` ADD CONSTRAINT `MessageRgpd_receiverId_fkey` FOREIGN K
 
 -- AddForeignKey
 ALTER TABLE `NotificationRgpd` ADD CONSTRAINT `NotificationRgpd_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Ressource` ADD CONSTRAINT `Ressource_maquetteId_fkey` FOREIGN KEY (`maquetteId`) REFERENCES `Maquette`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Affectation` ADD CONSTRAINT `Affectation_ressourceId_fkey` FOREIGN KEY (`ressourceId`) REFERENCES `Ressource`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Affectation` ADD CONSTRAINT `Affectation_enseignantId_fkey` FOREIGN KEY (`enseignantId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Planification` ADD CONSTRAINT `Planification_ressourceId_fkey` FOREIGN KEY (`ressourceId`) REFERENCES `Ressource`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Competence` ADD CONSTRAINT `Competence_enseignantId_fkey` FOREIGN KEY (`enseignantId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Disponibilite` ADD CONSTRAINT `Disponibilite_enseignantId_fkey` FOREIGN KEY (`enseignantId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
