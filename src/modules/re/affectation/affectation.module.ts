@@ -1,11 +1,12 @@
 import { Module } from '@nestjs/common';
-import { AffectationController } from './affectation.controller';
 import { AffectationService } from './affectation.service';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { UserService } from 'src/modules/user/user.service';
+import { AffectationController } from './affectation.controller';
+import { PrismaModule } from 'src/prisma/prisma.module';
 
 @Module({
+  imports: [PrismaModule],
   controllers: [AffectationController],
-  providers: [AffectationService, PrismaService, UserService],
+  providers: [AffectationService],
+  exports: [AffectationService],
 })
 export class AffectationModule {}

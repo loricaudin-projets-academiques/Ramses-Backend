@@ -1,58 +1,120 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { CreateAffectationDto} from './dot/create-affectation.dto';
+import { UpdateAffectationDto } from './dot/update-affection.dto';
+import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class AffectationService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) {}
 
-  // Créer une affectation
-  async create(data: { enseignantId: number; coursId: number; heures: number }) {
-    return this.prisma.affectation.create({
-      data,
+  async create(createAffectationDto: CreateAffectationDto) {
+    try {
+      // Vérifier si l'enseignant existe
+      const enseignant = await this.prisma.user.findUnique({
+        where: { id: createAffectationDto.enseignantId }
+      });
+
+      if (!enseignant || enseignant.role !== 'PROFESSEUR') {
+        throw new BadRequestException(`Enseignant #${createAffectationDto.enseignantId} non trouvé ou n'est pas un professeur`);
+      }
+
+      // Vérifier si la ressource existe
+     const ressource = await this.prisma.ressource.findUnique({
+        where: { id: createAffectationDto.ressourceId }
+      });
+
+      if (!ressource) {
+        throw new BadRequestException(`Ressource #${createAffectationDto.ressourceId} non trouvée`);
+      }
+
+      return await this.prisma.affectation.create({
+        data: createAffectationDto,
+        include: {
+          enseignant: true,
+          ressource: true
+        }
+      });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new BadRequestException('Cette affectation existe déjà');
+      }
+      throw error;
+    }
+  }
+
+  async findAll(enseignantId?: number, ressourceId?: number) {
+    const where: Prisma.AffectationWhereInput = {};
+    
+    if (enseignantId) {
+      where.enseignantId = enseignantId;
+    }
+    
+    if (ressourceId) {
+      where.ressourceId = ressourceId;
+    }
+
+    return await this.prisma.affectation.findMany({
+      where,
       include: {
         enseignant: true,
-        cours: true,
-      },
+        ressource: {
+          include: {
+            maquette: true
+          }
+        }
+      }
     });
   }
 
-  // Récupérer une affectation par ID
   async findOne(id: number) {
-    return this.prisma.affectation.findUnique({
+    const affectation = await this.prisma.affectation.findUnique({
       where: { id },
       include: {
         enseignant: true,
-        cours: true,
-      },
+        ressource: {
+          include: {
+            maquette: true
+          }
+        }
+      }
     });
+
+    if (!affectation) {
+      throw new NotFoundException(`Affectation #${id} non trouvée`);
+    }
+
+    return affectation;
   }
 
-  // Récupérer toutes les affectations
-  async findAll() {
-    return this.prisma.affectation.findMany({
-      include: {
-        enseignant: true,
-        cours: true,
-      },
-    });
+  async update(id: number, updateAffectationDto: UpdateAffectationDto) {
+    try {
+      return await this.prisma.affectation.update({
+        where: { id },
+        data: updateAffectationDto,
+        include: {
+          enseignant: true,
+          ressource: true
+        }
+      });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+        throw new NotFoundException(`Affectation #${id} non trouvée`);
+      }
+      throw error;
+    }
   }
 
-  // Mettre à jour une affectation
-  async update(id: number, data: { heures?: number }) {
-    return this.prisma.affectation.update({
-      where: { id },
-      data,
-      include: {
-        enseignant: true,
-        cours: true,
-      },
-    });
-  }
-
-  // Supprimer une affectation
   async remove(id: number) {
-    return this.prisma.affectation.delete({
-      where: { id },
-    });
+    try {
+      return await this.prisma.affectation.delete({
+        where: { id }
+      });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+        throw new NotFoundException(`Affectation #${id} non trouvée`);
+      }
+      throw error;
+    }
   }
 }

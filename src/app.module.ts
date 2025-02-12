@@ -4,15 +4,14 @@ import { PrismaService } from './prisma/prisma.service';
 import { PrismaModule } from './prisma/prisma.module';
 import { UserModule } from './modules/user/user.module';
 import { ConfigModule } from '@nestjs/config';
-import { MaquetteModule } from './modules/re/maquette/maquette.module';
-import { AffectationModule } from './modules/re/affectation/affectation.module';
-import { HoraireModule } from './modules/re/horaire/horaire.module';
-import { CoursModule } from './modules/re/cours/cours.module';
 import { NoteModule } from './modules/note/note.module';
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import { MaquetteModule } from './modules/re/maquette/maquette.module';
+import { PlanificationModule } from './modules/re/plannification/planification.module';
+import { RessourceModule } from './modules/re/ressource/ressource.module';
 
 @Module({
-  imports: [PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), NoteModule,CoursModule, MaquetteModule, AffectationModule, HoraireModule],
+  imports: [RessourceModule,PlanificationModule,PrismaModule, MaquetteModule,UserModule, ConfigModule.forRoot({ isGlobal: true }), NoteModule],
   controllers: [AppController],
   providers: [AppService, PrismaService],
 })

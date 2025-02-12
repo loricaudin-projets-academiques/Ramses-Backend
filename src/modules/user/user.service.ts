@@ -104,6 +104,7 @@ export class UserService {
 
     async getUserWithSession(session:Record<string, any>): Promise<User | null> {
         const casId = session.casId;
+
         if (!casId) {
             return null;
         }

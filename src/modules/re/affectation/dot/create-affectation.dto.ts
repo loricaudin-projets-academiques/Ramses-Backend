@@ -1,18 +1,23 @@
-import { IsInt, IsPositive, IsNotEmpty } from 'class-validator';
+import { IsInt, IsNotEmpty, Min } from 'class-validator';
 
 export class CreateAffectationDto {
+  @IsNotEmpty()
   @IsInt()
-  @IsPositive()
-  @IsNotEmpty({ message: 'L\'ID de l\'enseignant est requis et doit être positif' })
+  ressourceId: number;
+
+  @IsNotEmpty()
+  @IsInt()
   enseignantId: number;
 
   @IsInt()
-  @IsPositive()
-  @IsNotEmpty({ message: 'L\'ID du cours est requis et doit être positif' })
-  coursId: number;
+  @Min(0)
+  heuresCM: number;
 
   @IsInt()
-  @IsPositive({ message: 'Le nombre d\'heures doit être un entier positif' })
-  @IsNotEmpty()
-  heures: number;
+  @Min(0)
+  heuresTD: number;
+
+  @IsInt()
+  @Min(0)
+  heuresTP: number;
 }

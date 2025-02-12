@@ -1,11 +1,15 @@
-import { IsInt, IsString, IsNotEmpty } from 'class-validator';
+import { IsString, IsInt, IsNotEmpty, Min, IsOptional } from 'class-validator';
 
 export class CreateMaquetteDto {
-  @IsInt()
   @IsNotEmpty()
-  annee: number;
-
   @IsString()
+  annee: string;
+
   @IsNotEmpty()
-  formation: string;
+  @IsString()
+  formation: string; 
+
+  @IsNotEmpty()
+  @IsInt()
+  semestre: number;
 }

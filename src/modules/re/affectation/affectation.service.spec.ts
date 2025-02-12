@@ -6,13 +6,13 @@ export class AffectationService {
   constructor(private readonly prisma: PrismaService) {}
 
   // Créer une affectation
-  async create(data: { enseignantId: number; coursId: number; heures: number }) {
+  async create(data: { enseignantId: number; ressourceId: number; heures: number }) {
     try {
       return await this.prisma.affectation.create({
         data,
         include: {
           enseignant: true,
-          cours: true,
+          ressource: true,
         },
       });
     } catch (error) {
@@ -26,7 +26,7 @@ export class AffectationService {
       where: { id },
       include: {
         enseignant: true,
-        cours: true,
+        ressource: true,
       },
     });
     if (!affectation) {
@@ -40,20 +40,20 @@ export class AffectationService {
     return this.prisma.affectation.findMany({
       include: {
         enseignant: true,
-        cours: true,
+        ressource: true,
       },
     });
   }
 
   // Mettre à jour une affectation
-  async update(id: number, data: { heures?: number }) {
+  async update(id: number, data: { ressourceId?: number }) {
     try {
       return await this.prisma.affectation.update({
         where: { id },
         data,
         include: {
           enseignant: true,
-          cours: true,
+          ressource: true,
         },
       });
     } catch (error) {
