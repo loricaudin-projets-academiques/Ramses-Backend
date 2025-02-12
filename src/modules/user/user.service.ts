@@ -1,6 +1,6 @@
 import {ConflictException, Injectable} from '@nestjs/common';
 import {PrismaService} from '../../prisma/prisma.service';
-import { Role, User} from '@prisma/client';
+import {Role, User} from '@prisma/client';
 import {CreateUserDTO} from "./dto/create-user-dto";
 
 @Injectable()
@@ -183,16 +183,22 @@ export class UserService {
     //################################## Methode pour le RGPD ##################################\\
 
 
-    async addManyUsers(users: CreateUserDTO[]) {
+    async addManyUsersCSV(users: CreateUserDTO[]) {
         try {
-            const cleanObject = (obj: Record<string, any>) =>
-                Object.fromEntries(Object.entries(obj).filter(([_, v]) => v !== null));
+            const cleanObject = (obj: CreateUserDTO) =>
+                Object.fromEntries(Object.entries(obj).filter(([k, v]) => v !== null));
 
             // @ts-ignore
             const formattedUsers: CreateUserDTO[] = users.map(cleanObject);
 
-            return await this.prisma.user.createMany({
+            await this.prisma.user.createMany({
                 data: formattedUsers
+            });
+            return await this.prisma.user.findMany({
+                where: {
+                    email: {in: formattedUsers.map(u => u.email)}
+                },
+                include: this.getIncludes()
             });
         } catch (error) {
             const message = `Erreur venant de la colonne ${error.meta.field_name} : `;

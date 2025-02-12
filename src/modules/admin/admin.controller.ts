@@ -230,7 +230,7 @@ export class AdminController {
     ) {
         const user = await this.userService.getUserWithSession(session);
         await this.checkPermission(user);
-        return this.userService.addManyUsers(users);
+        return this.userService.addManyUsersCSV(users);
     }
 
     async checkPermission(user: User): Promise<void> {
