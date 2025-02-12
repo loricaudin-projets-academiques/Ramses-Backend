@@ -9,7 +9,8 @@ export class CreateUserDTO {
     readonly groupId?:number;
     readonly secondRoleId?: number;
     readonly dateBorn?: Date;
-    readonly isVacataire?: boolean;
     readonly status?: string;
+    readonly resourceCode?: number;
+
 
 }

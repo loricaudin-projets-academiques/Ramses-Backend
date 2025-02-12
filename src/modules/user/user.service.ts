@@ -1,6 +1,6 @@
-import {ConflictException, Injectable, NotFoundException, UnauthorizedException} from '@nestjs/common';
+import {ConflictException, Injectable} from '@nestjs/common';
 import {PrismaService} from '../../prisma/prisma.service';
-import { Note, Role, User} from '@prisma/client';
+import { Role, User} from '@prisma/client';
 import {CreateUserDTO} from "./dto/create-user-dto";
 
 @Injectable()
@@ -10,17 +10,7 @@ export class UserService {
     async getAllStudentsWithRole(role: Role): Promise<User[] | null> {
         return this.prisma.user.findMany({
             where: { role },
-            include: {
-                absences: true,
-                schedules: true,
-                tutorStages: true,
-                studentStages: true,
-                sentMails: true,
-                receivedMails: true,
-                notes: true,
-                group: true,
-                secondRole: true,
-            }
+            include: this.getIncludes()
         });
     }
 
@@ -33,17 +23,7 @@ export class UserService {
     async getUserById(id: number): Promise<User | null> {
         return this.prisma.user.findUnique({
             where: { id },
-            include: {
-                absences: true,
-                schedules: true,
-                tutorStages: true,
-                studentStages: true,
-                sentMails: true,
-                receivedMails: true,
-                notes: true,
-                group: true,
-                secondRole: true,
-            }
+            include: this.getIncludes()
         });
     }
 
@@ -55,17 +35,7 @@ export class UserService {
     async getUserByCasId(casId: string): Promise<User | null> {
         return this.prisma.user.findUnique({
             where: { casId },
-            include: {
-                absences: true,
-                schedules: true,
-                tutorStages: true,
-                studentStages: true,
-                sentMails: true,
-                receivedMails: true,
-                notes: true,
-                group: true,
-                secondRole: true,
-            }
+            include: this.getIncludes()
         });
     }
 
@@ -75,27 +45,10 @@ export class UserService {
      * @returns L'utilisateur récemment créé.
      */
     async createUser(data: CreateUserDTO): Promise<User> {
+        data = this.refactorCreateDto(data);
         return this.prisma.user.create({
-            data: {
-                casId: data.casId,
-                firstName: data.firstName,
-                lastName: data.lastName,
-                email: data.email,
-                role: data.role,
-                groupId: data.groupId ? Number(data.groupId) : null,
-                secondRoleId: data.secondRoleId ? Number(data.secondRoleId) : null,
-            },
-            include: {
-                absences: true,
-                schedules: true,
-                tutorStages: true,
-                studentStages: true,
-                sentMails: true,
-                receivedMails: true,
-                notes: true,
-                group: true,
-                secondRole: true,
-            }
+            data: data,
+            include: this.getIncludes()
         });
     }
 
@@ -107,17 +60,7 @@ export class UserService {
     async getUsersInGroupById(groupId: number): Promise<User[] | null> {
         return this.prisma.user.findMany({
             where: { groupId },
-            include: {
-                absences: true,
-                schedules: true,
-                tutorStages: true,
-                studentStages: true,
-                sentMails: true,
-                receivedMails: true,
-                notes: true,
-                group: true,
-                secondRole: true,
-            }
+            include: this.getIncludes()
         })
     }
 
@@ -130,17 +73,7 @@ export class UserService {
         return this.prisma.user.findMany({
             where: filters,
             take,
-            include: {
-                absences: true,
-                schedules: true,
-                tutorStages: true,
-                studentStages: true,
-                sentMails: true,
-                receivedMails: true,
-                notes: true,
-                group: true,
-                secondRole: true,
-            }
+            include: this.getIncludes()
         });
     }
 
@@ -152,17 +85,7 @@ export class UserService {
             data: {
                 role: role
             },
-            include: {
-                absences: true,
-                schedules: true,
-                tutorStages: true,
-                studentStages: true,
-                sentMails: true,
-                receivedMails: true,
-                notes: true,
-                group: true,
-                secondRole: true,
-            }
+            include: this.getIncludes()
         });
     }
 
@@ -174,43 +97,16 @@ export class UserService {
                 data: {
                     groupId: groupId,
                 },
-                include: {
-                    absences: true,
-                    schedules: true,
-                    tutorStages: true,
-                    studentStages: true,
-                    sentMails: true,
-                    receivedMails: true,
-                    notes: true,
-                    group: true,
-                    secondRole: true,
-                }
+                include: this.getIncludes()
             });
     }
 
     async updateUserAdmin(id: number, data: CreateUserDTO): Promise<User> {
+        data = this.refactorCreateDto(data);
         return this.prisma.user.update({
             where: { id },
-            data: {
-                role: data.role,
-                casId: data.casId,
-                firstName: data.firstName,
-                lastName: data.lastName,
-                email: data.email,
-                groupId: data.groupId ? Number(data.groupId) : null,
-                secondRoleId: data.secondRoleId ? Number(data.secondRoleId) : null,
-            },
-            include: {
-                absences: true,
-                schedules: true,
-                tutorStages: true,
-                studentStages: true,
-                sentMails: true,
-                receivedMails: true,
-                notes: true,
-                group: true,
-                secondRole: true,
-            }
+            data: data,
+            include: this.getIncludes()
         })
     }
 
@@ -229,17 +125,7 @@ export class UserService {
 
     async getAllUsers(): Promise<User[]> {
         return this.prisma.user.findMany({
-            include: {
-                absences: true,
-                schedules: true,
-                tutorStages: true,
-                studentStages: true,
-                sentMails: true,
-                receivedMails: true,
-                notes: true,
-                group: true,
-                secondRole: true,
-            }
+            include: this.getIncludes()
         })
     }
 
@@ -343,6 +229,54 @@ export class UserService {
                 }
             }
         })
+    }
+
+    getIncludes() {
+        return {
+            absences: true,
+            schedules: true,
+            tutorStages: true,
+            studentStages: true,
+            sentMails: true,
+            receivedMails: true,
+            notes: true,
+            group: true,
+            secondRole: true,
+            affectations: true,
+            consent: true,
+            availabilities: true,
+            competences: true,
+            grades: true,
+            documents:true,
+            disponibilites: true,
+            notificationRgpd: true,
+            notifications: true,
+            OldPersonalData: true,
+            rgpdLogs: true,
+            receivedMessages: true,
+            sentMessages: true,
+        }
+    }
+
+    refactorCreateDto(data: CreateUserDTO) {
+        // @ts-ignore
+        if (data.dateBorn === '') {
+            const { dateBorn, ...rest } = data;
+            data = rest;
+        }
+        if (!data.groupId) {
+            const { groupId, ...rest } = data;
+            data = rest;
+        }
+        if (!data.secondRoleId) {
+            const { secondRoleId, ...rest } = data;
+            data = rest;
+        }
+        if (!data.resourceCode) {
+            const { resourceCode, ...rest } = data;
+            data = rest;
+        }
+        return data
     }
 
 
