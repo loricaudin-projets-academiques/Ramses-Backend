@@ -78,14 +78,13 @@ model User {
   absences        Absence[]
   notes           Note[]             @relation("AssignedTeacher")
   schedules       Schedule[]
-  tutorStages     Stage[]            @relation("TutorRelation")
-  studentStages   Stage[]            @relation("StudentRelation")
+  tutorStages     Offer[]            @relation("TutorRelation")
+  studentStages   Offer[]            @relation("StudentRelation")
   sentMails       Mail[]             @relation("SentMails")
   receivedMails   Mail[]             @relation("ReceivedMails")
   group           Group?             @relation("GroupStudents", fields: [groupId], references: [id])
   groupId         Int?
   notifications   Notification[]
-  candidatures    StageCandidature[]
   grades          Grade[]
   documents       Document[]
   rgpdLogs        RgpdLog[]
@@ -210,31 +209,22 @@ model Note {
   groupId           Int
 }
 
-model Stage {
+model Offer {
   id           Int                @id @default(autoincrement())
   title        String
   description  String
-  companyName  String
+  company      String
+  location     String
+  contractType OfferContractType
   startDate    DateTime
-  endDate      DateTime
-  tutorId      Int?
+  duration     Int // en nombre de semaines
+  status       OfferStatus       @default(OPEN)
   tutor        User?              @relation("TutorRelation", fields: [tutorId], references: [id])
-  studentId    Int
-  student      User               @relation("StudentRelation", fields: [studentId], references: [id])
-  candidatures StageCandidature[]
+  tutorId      Int?
+  student      User?             @relation("StudentRelation", fields: [studentId], references: [id])
+  studentId    Int?
+  createdAt    DateTime          @default(now())
 }
-
-model StageCandidature {
-  id        Int               @id @default(autoincrement())
-  userId    Int
-  user      User              @relation(fields: [userId], references: [id])
-  stageId   Int
-  stage     Stage             @relation(fields: [stageId], references: [id])
-  statusId  Int
-  status    CandidatureStatus @relation(fields: [statusId], references: [id])
-  createdAt DateTime          @default(now())
-}
-
 model Room {
   id         Int        @id @default(autoincrement())
   name       String
@@ -242,13 +232,35 @@ model Room {
   resourceId Int        @unique
   Schedule   Schedule[]
 }
-
-model CandidatureStatus {
-  id           Int                @id @default(autoincrement())
-  name         String             @unique
-  description  String?
-  candidatures StageCandidature[]
+enum OfferStatus {
+  OPEN
+  FILLED
+  CLOSED
+  CANCELLED
 }
+
+enum OfferContractType {
+  INTERNSHIP
+  APPRENTICESHIP
+}
+
+// model StageCandidature {
+//   id        Int               @id @default(autoincrement())
+//   userId    Int
+//   user      User              @relation(fields: [userId], references: [id])
+//   stageId   Int
+//   stage     Stage             @relation(fields: [stageId], references: [id])
+//   statusId  Int
+//   status    CandidatureStatus @relation(fields: [statusId], references: [id])
+//   createdAt DateTime          @default(now())
+// }
+//
+// model CandidatureStatus {
+//   id           Int                @id @default(autoincrement())
+//   name         String             @unique
+//   description  String?
+//   candidatures StageCandidature[]
+// }
 
 model Mail {
   id          Int      @id @default(autoincrement())

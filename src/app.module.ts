@@ -16,9 +16,10 @@ import { Module } from '@nestjs/common';
 import { MaquetteModule } from './modules/re/maquette/maquette.module';
 import { PlanificationModule } from './modules/re/plannification/planification.module';
 import { RessourceModule } from './modules/re/ressource/ressource.module';
+import { OfferModule } from './modules/offer/offer.module';
 
 @Module({
-  imports: [RessourceModule, PlanificationModule, MaquetteModule, PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), GroupeModule, NoteModule, AdminModule, RgpdModule, SecondRoleModule, EdtModule, InitModule],
+  imports: [RessourceModule, PlanificationModule, MaquetteModule, PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), GroupeModule, NoteModule, AdminModule, RgpdModule, SecondRoleModule, OfferModule, EdtModule, InitModule],
   controllers: [AppController],
   providers: [AppService, PrismaService, SecondRoleService],
 })
