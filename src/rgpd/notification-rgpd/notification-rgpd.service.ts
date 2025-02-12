@@ -176,53 +176,53 @@ export class NotificationRgpdService {
     }
 
     public async sendNotifFromAdmin(userId: number, idNotif: number, state: number): Promise<NotificationRgpd> {
-            let message: string = '';
-            let stateNotif !: StateNotif;
+        let message: string = '';
+        let stateNotif !: StateNotif;
 
-            const notif = await this.getNotifByAdmin(idNotif);
-            let type!: number; 
-            let typeOfData : boolean = false; 
-            let data !: TypeData;
+        const notif = await this.getNotifByAdmin(idNotif);
+        let type!: number;
+        let typeOfData: boolean = false;
+        let data !: TypeData;
 
-            if (notif.purpose == "CANCELED_DELETED_ALL" || notif.purpose == "CANCELED_DELETED_INTERNSHIP" || notif.purpose == "CANCELED_DELETED_TIMETABLE" || notif.purpose == "CANCELED_DELETED_GRADES" || notif.purpose == "CANCELED_DELETED_PERSONAL_DATA") {
-                typeOfData = true; 
-                type = this.typeData.findIndex(t => t.cancelData === notif.purpose);
-                data = this.typeData[type].cancelData;
+        if (notif.purpose == "CANCELED_DELETED_ALL" || notif.purpose == "CANCELED_DELETED_INTERNSHIP" || notif.purpose == "CANCELED_DELETED_TIMETABLE" || notif.purpose == "CANCELED_DELETED_GRADES" || notif.purpose == "CANCELED_DELETED_PERSONAL_DATA") {
+            typeOfData = true;
+            type = this.typeData.findIndex(t => t.cancelData === notif.purpose);
+            data = this.typeData[type].cancelData;
+        } else {
+            type = this.typeData.findIndex(t => t.data === notif.purpose);
+            data = this.typeData[type].data;
+        }
+
+        if (state === 0) {
+            if (typeOfData) {
+                message = this.typeData[type].messageToUserLogCancel + " accepté";
             } else {
-                type = this.typeData.findIndex(t => t.data === notif.purpose);
-                data = this.typeData[type].data;
+                message = this.typeData[type].messageToUserAccepted;
             }
+            stateNotif = 'ACCEPTED';
+        } else {
+            if (typeOfData) {
+                message = this.typeData[type].messageToUserLogCancel + " refusé";
+            } else {
+                message = this.typeData[type].messageToUserRefused;
+            }
+            stateNotif = 'REFUSED';
+        }
 
-            if (state === 0) {
-                if (typeOfData) {
-                    message = this.typeData[type].messageToUserLogCancel + " accepté";
-                } else {
-                    message = this.typeData[type].messageToUserAccepted;
+        if (notif.stateNotif === 'NOT_YET') {
+            const oldNotif = await this.prisma.notificationRgpd.update({
+                where: {
+                    id: notif.id
+                },
+                data: {
+                    stateNotif: stateNotif
                 }
-                stateNotif = 'ACCEPTED';
-            } else {
-                if (typeOfData) {
-                    message = this.typeData[type].messageToUserLogCancel + " refusé";
-                } else {
-                    message = this.typeData[type].messageToUserAccepted;
-                }
-                stateNotif = 'REFUSED';
-            }
-
-            if (notif.stateNotif === 'NOT_YET') {
-                const oldNotif = await this.prisma.notificationRgpd.update({
-                    where: {
-                        id: notif.id
-                    },
-                    data: {
-                        stateNotif: stateNotif
-                    }
-                });
-                const newNotif = await this.createNotificationRgpd(userId, 'ADMIN', message, data, stateNotif);
-                return oldNotif;
-            } else {
-                return null;
-            }
+            });
+            const newNotif = await this.createNotificationRgpd(userId, 'ADMIN', message, data, stateNotif);
+            return oldNotif;
+        } else {
+            return null;
+        }
     }
 
     public async createNotificationRgpd(userId: number, sendByWho: RoleMessageRgpd, message: string, purpose: TypeData, stateNotif: StateNotif): Promise<NotificationRgpd> {

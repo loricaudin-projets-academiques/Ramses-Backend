@@ -1,6 +1,7 @@
-import { Controller, Get, Body, Param, Put, ParseIntPipe } from '@nestjs/common';
+import { Controller, Get, Body, Param, Put, ParseIntPipe, Post } from '@nestjs/common';
 import { ConsentService } from './consent.service';
 import { UpdateConsentModel } from './dto/update-consent.model';
+import { ConsentLog } from '@prisma/client';
 
 @Controller('consent')
 export class ConsentController {
@@ -10,6 +11,11 @@ export class ConsentController {
     @Get(':userId')
     async getByUser(@Param('userId', ParseIntPipe) userId: number) {
         return await this.consentService.getAllConsentByUser(userId);
+    }
+
+    @Get('get-consent-by-purpose/:userId/:typeConsent')
+    async getConsentByPurpose(@Param('userId', ParseIntPipe) userId: number, @Param('typeConsent', ParseIntPipe) typeConsent: number): Promise<ConsentLog> {
+        return await this.consentService.getConsentByUserIdAndByPurpose(userId, typeConsent);
     }
 
     @Put('update-many')
@@ -23,5 +29,10 @@ export class ConsentController {
         } catch (error) {
             return { message: 'Erreur lors de la mise à jour des consentements' };
         }
+    }
+
+    @Post('update-one-consent/:userId/:purposeId/:consented')
+    async updateConsentByPurposeId(@Param('userId', ParseIntPipe) userId: number, @Param('purposeId', ParseIntPipe) purposeId: number, @Param('consented', ParseIntPipe) consented: number) {
+        return this.consentService.updateConsentByPurposeId(userId, purposeId, consented);
     }
 }

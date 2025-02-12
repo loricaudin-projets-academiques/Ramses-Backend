@@ -3,6 +3,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { ConsentAvailable } from './dto/consent-available.model';
 import { RgpdLogService } from '../rgpd-log/rgpd-log.service';
 import { CreateRgpdLogModel } from '../rgpd-log/dto/createRgpdLog.model';
+import { ConsentLog } from '@prisma/client';
 
 @Injectable()
 export class ConsentService {
@@ -16,54 +17,60 @@ export class ConsentService {
         },
         {
             purposeId: 2,
-            purpose: 'Collecte Initiale des données',
+            purpose: 'Prise des connaissances concernant les avertissements éventuelles',
             value: false,
             prefix: 'la'
         },
         {
             purposeId: 3,
-            purpose: 'Communication et notifications',
+            purpose: 'Collecte Initiale des données',
             value: false,
             prefix: 'la'
         },
         {
             purposeId: 4,
+            purpose: 'Communication et notifications',
+            value: false,
+            prefix: 'la'
+        },
+        {
+            purposeId: 5,
             purpose: 'Analyse et Statistiques',
             value: false,
             prefix: "l'"
         },
         {
-            purposeId: 5,
+            purposeId: 6,
             purpose: 'Publicité ou Partenariats',
             value: false,
             prefix: "la"
         },
         {
-            purposeId: 6,
+            purposeId: 7,
             purpose: 'Stockage à long terme',
             value: false,
             prefix: "le"
         },
         {
-            purposeId: 7,
+            purposeId: 8,
             purpose: 'Données sensibles',
             value: false,
             prefix: "les"
         },
         {
-            purposeId: 8,
+            purposeId: 9,
             purpose: 'Géolocalisation',
             value: false,
             prefix: "la"
         },
         {
-            purposeId: 9,
+            purposeId: 10,
             purpose: 'Partage des données avec des enseignant ou tiers',
             value: false,
             prefix: "le"
         },
         {
-            purposeId: 10,
+            purposeId: 11,
             purpose: 'Profils utilisateurs et IA',
             value: false,
             prefix: "les"
@@ -77,7 +84,7 @@ export class ConsentService {
         private rgpdLogService: RgpdLogService
     ) { }
 
-    async createConsent(data: ConsentAvailable, userId: number) {
+    async createConsent(data: ConsentAvailable, userId: number): Promise<ConsentLog> {
         const user = await this.prisma.user.findUnique({
             where: { id: userId },
         });
@@ -94,7 +101,7 @@ export class ConsentService {
         });
 
         if (!existingConsent) {
-            await this.prisma.consentLog.create({
+            return await this.prisma.consentLog.create({
                 data: {
                     userId: userId,
                     consented: data.value,
@@ -105,10 +112,28 @@ export class ConsentService {
         }
     }
 
-    async getAllConsentByUser(userId: number) {
+    async getConsentByUserIdAndByPurpose(userId: number, typeConsent: number): Promise<ConsentLog> {
+        return this.prisma.consentLog.findFirst({
+            where: {
+                AND: [
+                    { userId: userId },
+                    { purposeId: typeConsent }
+                ]
+            }
+        });
+    }
+
+    public async createAllConsent(userId: number): Promise<ConsentLog[]> {
+        let consentList: ConsentLog[] = [];
         for (const consentAvailable of this.consentAvailableList) {
-            await this.createConsent(consentAvailable, userId);
+            const consent: ConsentLog = await this.createConsent(consentAvailable, userId);
+            consentList.push(consent);
         }
+        return consentList;
+    }
+
+    async getAllConsentByUser(userId: number) {
+        await this.createAllConsent(userId);
         return this.prisma.consentLog.findMany({ where: { userId } });
     }
 
@@ -149,5 +174,16 @@ export class ConsentService {
             state: false
         }
         await this.rgpdLogService.createRgpdLog(newRgpLog);
+    }
+
+    async updateConsentByPurposeId(userId: number, purposeId: number, consented: number): Promise<any> {
+        const consent: ConsentLog = await this.getConsentByUserIdAndByPurpose(userId, purposeId);
+        let value !: boolean;
+        if (consented === 0) {
+            value = true;
+        } else {
+            value = false;
+        }
+        return await this.updateConsentLog(consent.id, value, userId, purposeId);
     }
 }

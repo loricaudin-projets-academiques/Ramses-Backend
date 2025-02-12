@@ -1,7 +1,7 @@
-import {ConflictException, Injectable, NotFoundException, UnauthorizedException} from '@nestjs/common';
-import {PrismaService} from '../../prisma/prisma.service';
-import { Note, Role, User} from '@prisma/client';
-import {CreateUserDTO} from "./dto/create-user-dto";
+import { ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service';
+import { Note, Role, User } from '@prisma/client';
+import { CreateUserDTO } from "./dto/create-user-dto";
 
 @Injectable()
 export class UserService {
@@ -167,25 +167,25 @@ export class UserService {
     }
 
     async editUserGroup(userId: number, groupId: number | null) {
-            await this.prisma.user.update({
-                where: {
-                    id: userId,
-                },
-                data: {
-                    groupId: groupId,
-                },
-                include: {
-                    absences: true,
-                    schedules: true,
-                    tutorStages: true,
-                    studentStages: true,
-                    sentMails: true,
-                    receivedMails: true,
-                    notes: true,
-                    group: true,
-                    secondRole: true,
-                }
-            });
+        await this.prisma.user.update({
+            where: {
+                id: userId,
+            },
+            data: {
+                groupId: groupId,
+            },
+            include: {
+                absences: true,
+                schedules: true,
+                tutorStages: true,
+                studentStages: true,
+                sentMails: true,
+                receivedMails: true,
+                notes: true,
+                group: true,
+                secondRole: true,
+            }
+        });
     }
 
     async updateUserAdmin(id: number, data: CreateUserDTO): Promise<User> {
