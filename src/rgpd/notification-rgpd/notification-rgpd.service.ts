@@ -182,12 +182,15 @@ export class NotificationRgpdService {
             const notif = await this.getNotifByAdmin(idNotif);
             let type!: number; 
             let typeOfData : boolean = false; 
+            let data !: TypeData;
 
             if (notif.purpose == "CANCELED_DELETED_ALL" || notif.purpose == "CANCELED_DELETED_INTERNSHIP" || notif.purpose == "CANCELED_DELETED_TIMETABLE" || notif.purpose == "CANCELED_DELETED_GRADES" || notif.purpose == "CANCELED_DELETED_PERSONAL_DATA") {
                 typeOfData = true; 
                 type = this.typeData.findIndex(t => t.cancelData === notif.purpose);
+                data = this.typeData[type].cancelData;
             } else {
                 type = this.typeData.findIndex(t => t.data === notif.purpose);
+                data = this.typeData[type].data;
             }
 
             if (state === 0) {
@@ -215,7 +218,6 @@ export class NotificationRgpdService {
                         stateNotif: stateNotif
                     }
                 });
-                const data: TypeData = this.typeData[type].data;
                 const newNotif = await this.createNotificationRgpd(userId, 'ADMIN', message, data, stateNotif);
                 return oldNotif;
             } else {
