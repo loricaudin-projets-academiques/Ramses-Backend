@@ -273,14 +273,20 @@ export class UserService {
         if (!data.groupId) {
             const { groupId, ...rest } = data;
             data = rest;
+        } else {
+            data.groupId = Number(data.groupId);
         }
         if (!data.secondRoleId) {
             const { secondRoleId, ...rest } = data;
             data = rest;
+        } else {
+            data.secondRoleId = Number(data.secondRoleId);
         }
         if (!data.resourceCode) {
             const { resourceCode, ...rest } = data;
             data = rest;
+        } else {
+            data.resourceCode = Number(data.resourceCode);
         }
         return data
     }
