@@ -17,7 +17,9 @@ export class OldPersonalDataService {
     private typeRgpdLogData: number = 2;
     private actionNameRgpdLogData: string = 'Vos Données';
     private typeRgpdLogCancel: number = 3;
+    private typeRgpdLogSupress:number = 4;
     private actionNameRgpdLogCancel: string = 'Annulation';
+    private actionSuppress: string = 'Suppression'; 
 
     constructor(private prismaService: PrismaService,
         private userService: UserService,
@@ -35,7 +37,7 @@ export class OldPersonalDataService {
         if (oldPersonalData.firstName) {
             const firstNameOldData = oldData.find((data) => data.typeData === 'FIRSTNAME');
             const detail: string = `Modificatin du prénom (${user.firstName} => ${oldPersonalData.firstName})`;
-            const rgpdLog = await this.createRgpdLogData(oldPersonalData.userId, detail);
+            const rgpdLog = await this.createRgpdLogData(oldPersonalData.userId, true, this.actionNameRgpdLogData, detail, this.typeRgpdLogData);
             message += 'le prénom, ';
             if (firstNameOldData) {
                 await this.updateOldPersonalDataById(firstNameOldData.id, user.firstName, rgpdLog.id, firstNameOldData.rgpdLogId);
@@ -49,7 +51,7 @@ export class OldPersonalDataService {
             message += 'le nom, '
             const detail: string = `Modificatin du nom de famille (${user.lastName} => ${oldPersonalData.lastName})`;
             const lastNameOldData = oldData.find((data) => data.typeData === 'LASTNAME');
-            const rgpdLog = await this.createRgpdLogData(oldPersonalData.userId, detail);
+            const rgpdLog = await this.createRgpdLogData(oldPersonalData.userId, true, this.actionNameRgpdLogData, detail, this.typeRgpdLogData);
             if (lastNameOldData) {
                 await this.updateOldPersonalDataById(lastNameOldData.id, user.lastName, rgpdLog.id, lastNameOldData.rgpdLogId);
             } else {
@@ -62,7 +64,7 @@ export class OldPersonalDataService {
             message += "l'email, "
             const emailOldData = oldData.find((data) => data.typeData === 'EMAIL');
             const detail: string = `Modificatin de l'adresse email (${user.email} => ${oldPersonalData.email})`;
-            const rgpdLog = await this.createRgpdLogData(oldPersonalData.userId, detail);
+            const rgpdLog = await this.createRgpdLogData(oldPersonalData.userId, true, this.actionNameRgpdLogData, detail, this.typeRgpdLogData);
             if (emailOldData) {
                 await this.updateOldPersonalDataById(emailOldData.id, user.email, rgpdLog.id, emailOldData.rgpdLogId);
             } else {
@@ -75,7 +77,7 @@ export class OldPersonalDataService {
             message += "la date de naissance, "
             const dateBornOldData = oldData.find((data) => data.typeData === 'DATEBORN');
             const detail: string = `Modificatin du la date de naissance (${new Date(user.dateBorn).toLocaleDateString()} => ${new Date(oldPersonalData.dateBorn).toLocaleDateString()})`;
-            const rgpdLog = await this.createRgpdLogData(oldPersonalData.userId, detail);
+            const rgpdLog = await this.createRgpdLogData(oldPersonalData.userId, true, this.actionNameRgpdLogData, detail, this.typeRgpdLogData);
             if (dateBornOldData) {
                 await this.updateOldPersonalDataById(dateBornOldData.id, user.email, rgpdLog.id, dateBornOldData.rgpdLogId);
             } else {
@@ -97,7 +99,7 @@ export class OldPersonalDataService {
 
         const oldData = oldDataPerso.find((data) => data.typeData === typeData);
 
-        const rgpdLog = await this.createRgpdLogData(userId, message);
+        const rgpdLog = await this.createRgpdLogData(userId, true, this.actionSuppress, message, this.typeRgpdLogSupress);
         if (oldData) {
             return await this.updateOldPersonalDataById(oldData.id, '', rgpdLog.id, oldData.rgpdLogId);
         } else {
@@ -136,24 +138,13 @@ export class OldPersonalDataService {
         });
     }
 
-    private async createRgpdLogData(userId: number, detail: string): Promise<RgpdLog> {
+    private async createRgpdLogData(userId: number, state : boolean, action : string, detail: string, typeAction : number): Promise<RgpdLog> {
         const newRgpLog: CreateRgpdLogModel = {
             userId: userId,
-            action: this.actionNameRgpdLogData,
-            typeAction: this.typeRgpdLogData,
+            action: action,
+            typeAction: typeAction,
             details: detail,
-            state: true
-        }
-        return await this.rgpdLogService.createRgpdLog(newRgpLog);
-    }
-
-    private async createRgpdLogCancel(userId: number, detail: string): Promise<RgpdLog> {
-        const newRgpLog: CreateRgpdLogModel = {
-            userId: userId,
-            action: this.actionNameRgpdLogCancel,
-            typeAction: this.typeRgpdLogCancel,
-            details: detail,
-            state: false
+            state: state
         }
         return await this.rgpdLogService.createRgpdLog(newRgpLog);
     }
@@ -167,19 +158,22 @@ export class OldPersonalDataService {
         if (oldData.typeData === 'FIRSTNAME') {
             detail += `de prénom (${user.firstName} <= ${oldData.value})`;
             await this.userService.updateFirstName(oldData.userId, oldData.value);
+            await this.createRgpdLogData(oldData.userId, false, this.actionNameRgpdLogCancel, detail, this.typeRgpdLogCancel);
         } else if (oldData.typeData === 'LASTNAME') {
             detail += `de nom (${user.lastName} <= ${oldData.value})`;
             await this.userService.updateLastName(oldData.userId, oldData.value);
+            await this.createRgpdLogData(oldData.userId, false, this.actionNameRgpdLogCancel, detail, this.typeRgpdLogCancel);
         } else if (oldData.typeData === 'EMAIL') {
             detail += `de l'adresse email (${user.email} <= ${oldData.value})`;
             await this.userService.updateEmail(oldData.userId, oldData.value);
+            await this.createRgpdLogData(oldData.userId, false, this.actionNameRgpdLogCancel, detail, this.typeRgpdLogCancel);
         } else if (oldData.typeData === 'DATEBORN') {
             detail += `de la date de naissance (${new Date(user.dateBorn).toLocaleDateString()} <= ${new Date(oldData.value).toLocaleDateString()})`;
             await this.userService.updateDateBorn(oldData.userId, new Date(oldData.value));
+            await this.createRgpdLogData(oldData.userId, false, this.actionNameRgpdLogCancel, detail, this.typeRgpdLogCancel);
         } else {
             this.sendNotificationFromUserByCancelingSuppress(user.id, oldData.typeData);
         }
-        await this.createRgpdLogCancel(oldData.userId, detail);
         await this.deleteOldData(oldData.id);
 
         return { message: 'Annulation effectué' }
@@ -248,7 +242,7 @@ export class OldPersonalDataService {
             messageToAdminAccepted: 'L\'utilisateur demande la suppression de son compte.',
             messageToAdminRefused: 'L\'utilisateur ne souhaite plus supprimer son compte.',
             cancelData: 'CANCELED_DELETED_ALL',
-            messageToUserLogCancel: '',
+            messageToUserLogCancel: 'Rétractation sur la demande de suppression de votre compte.',
             messageToUserLog: 'Vous avez demandé la suppression de votre compte.',
         },
     ]
@@ -256,7 +250,7 @@ export class OldPersonalDataService {
 
     public async sendNotificationFromUserByCancelingSuppress(userId: number, typeData: TypeData): Promise<NotificationRgpd> {
         const type: number = this.typeData.findIndex(t => t.data === typeData);
-        this.createOldDataForDeletingSomething(userId, this.typeData[type].data, this.typeData[type].messageToUserLog);
+        
         const data: TypeData = this.typeData[type].cancelData;
         const message: string = this.typeData[type].messageToAdminRefused;
         const newNotif = await this.createNotificationRgpd(userId, 'NOTADMIN', message, data, 'NOT_YET');
