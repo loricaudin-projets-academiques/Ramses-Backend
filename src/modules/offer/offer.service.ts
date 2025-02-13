@@ -25,7 +25,11 @@ export class OfferService {
 
 
   async getAllOffers(): Promise<Offer[]> {
-    return this.prisma.offer.findMany();
+    return this.prisma.offer.findMany({
+      orderBy: {
+        createdAt: 'asc',
+      },
+    });
   }
 
 
