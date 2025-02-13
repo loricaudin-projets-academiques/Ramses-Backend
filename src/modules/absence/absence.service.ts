@@ -43,10 +43,19 @@ export class AbsenceService {
   async updateAbsence(id: number, absence: Partial<Absence>): Promise<Absence> {
     return this.prisma.absence.update({
       where: { id },
-      data: absence,
+      data: {
+        // Ne pas envoyer l'ID dans data car il n'est pas modifiable.
+        userId: absence.userId,
+        dateDebut: new Date(absence.dateDebut), // Conversion en Date
+        dateFin: new Date(absence.dateFin),     // Conversion en Date
+        justification: absence.justification,
+        status: absence.status,
+        justificationURL: absence.justificationURL
+      },
       include: { user: true },
     });
   }
+  
 
   async updateAbsenceStatus(id: number, status: AbsenceStatus): Promise<Absence> {
     return this.prisma.absence.update({

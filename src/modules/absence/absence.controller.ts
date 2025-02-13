@@ -22,8 +22,8 @@ export class AbsenceController {
   }
 
   @Get(':id')
-  async getAbsenceById(@Param('id') id: number): Promise<Absence> {
-    return this.absenceService.getAbsenceById(id);
+  async getAbsenceById(@Param('id') id: string): Promise<Absence> {
+    return this.absenceService.getAbsenceById(+id);
   }
 
   @Get('user/:userId')
@@ -33,26 +33,26 @@ export class AbsenceController {
 
   @Put(':id')
   async updateAbsence(
-    @Param('id') id: number,
+    @Param('id') id: string,
     @Body() absence: Partial<Absence>,
   ): Promise<Absence> {
-    return this.absenceService.updateAbsence(id, absence);
+    return this.absenceService.updateAbsence(+id, absence);
   }
 
   @Put(':id/status')
   async updateAbsenceStatus(
-    @Param('id') id: number,
+    @Param('id') id: string,
     @Body('status') status: AbsenceStatus,
   ): Promise<Absence> {
-    return this.absenceService.updateAbsenceStatus(id, status);
+    return this.absenceService.updateAbsenceStatus(+id, status);
   }
 
   @Put(':id/justification')
   async updateAbsenceJustification(
-    @Param('id') id: number,
+    @Param('id') id: string,
     @Body('justificationURL') justificationURL: string,
   ): Promise<Absence> {
-    return this.absenceService.updateAbsenceJustification(id, justificationURL);
+    return this.absenceService.updateAbsenceJustification(+id, justificationURL);
   }
 
   @Delete('remove/:id')
