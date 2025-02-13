@@ -73,7 +73,8 @@ CREATE TABLE `Availability` (
 -- CreateTable
 CREATE TABLE `Absence` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
-    `date` DATETIME(3) NOT NULL,
+    `dateDebut` DATETIME(3) NOT NULL,
+    `dateFin` DATETIME(3) NOT NULL,
     `justification` VARCHAR(191) NULL,
     `status` ENUM('PENDING', 'JUSTIFIED', 'UNJUSTIFIED') NOT NULL,
     `userId` INTEGER NOT NULL,
