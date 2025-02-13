@@ -1,52 +1,63 @@
-import { Controller, Get, Param, Post, Body, Put, Delete } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller, Delete,
+  Get,
+  Param,
+  Post,
+  Put,
+  Session,
+  UnauthorizedException,
+  Res,
+} from '@nestjs/common';
 import { OfferService } from './offer.service';
 import { CreateOfferDto } from './dto/create-offer.dto';
 import { UpdateOfferDto } from './dto/update-offer.dto';
 import { OfferContractType } from '@prisma/client';
 
-@Controller('offers') // Base route : /offers
+@Controller('/offers') // Base route : /offers
 export class OfferController {
   constructor(private readonly offerService: OfferService) { }
 
-
-
   @Get()
   async getAllOffers() {
-    return this.offerService.getAllOffers();
+    const offers = await this.offerService.getAllOffers();
+    return offers;
   }
-
-
 
   @Get(':id')
-  async getOfferById(@Param('id') id: number) {
-    return this.offerService.getOfferById(Number(id));
+  async getOfferById(@Param('id') id: number ) {
+    const offer = await this.offerService.getOfferById(Number(id));
+    return offer;
   }
-
-
 
   @Get('type/:contractType')
   async getOffersByType(@Param('contractType') contractType: OfferContractType) {
-    return this.offerService.getAllOffersByType(contractType);
+    const offers = await this.offerService.getAllOffersByType(contractType);
+    return offers;
   }
 
-
+  @Get('student')
+  async getOffersByStudent(@Session() session: Record<string, any>) {    
+    const offers = await this.offerService.getOffersByStudent(session);
+    return offers;
+  }
 
   @Post()
-  async createOffer(@Body() offerData: CreateOfferDto) {
-    return this.offerService.createOffer(offerData);
+  async createOffer(@Body() offerData: CreateOfferDto ) {
+    const offer = await this.offerService.createOffer(offerData);
+    return offer;
   }
-
-
 
   @Put(':id')
-  async updateOffer(@Param('id') id: number, @Body() offerData: UpdateOfferDto) {
-    return this.offerService.updateOffer(Number(id), offerData);
+  async updateOffer(@Param('id') id: number, @Body() offerData: UpdateOfferDto ) {
+    const offer = await this.offerService.updateOffer(Number(id), offerData);
+    return offer;
   }
 
-
-
   @Delete(':id')
-  async deleteOffer(@Param('id') id: number) {
-    return this.offerService.deleteOffer(Number(id));
+  async deleteOffer(@Param('id') id: number ) {
+    const offer = await this.offerService.deleteOffer(Number(id));
+    return offer;
   }
 }

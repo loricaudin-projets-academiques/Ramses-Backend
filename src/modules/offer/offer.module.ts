@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { UserService } from "../user/user.service";
 import { OfferService } from './offer.service';
 import { OfferController } from './offer.controller';
 import { PrismaModule } from 'src/prisma/prisma.module';
@@ -6,6 +7,6 @@ import { PrismaModule } from 'src/prisma/prisma.module';
 @Module({
   imports: [PrismaModule],
   controllers: [OfferController],
-  providers: [OfferService],
+  providers: [OfferService, UserService],
 })
 export class OfferModule {}
