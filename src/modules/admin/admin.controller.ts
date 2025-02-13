@@ -45,11 +45,11 @@ export class AdminController {
     ) {
         const user = await this.userService.getUserWithSession(session);
         await this.checkPermission(user);
-        const group = await this.groupeService.getGroupeById(createNoteDto.groupId);
+        const group = await this.groupeService.getGroupeById(Number(createNoteDto.groupId));
         if (!group) {
             throw new NotFoundException(`Le groupe ${createNoteDto.groupId} est introuvable.`)
         }
-        const teacher = await this.userService.getUserById(createNoteDto.assignedTeacherId);
+        const teacher = await this.userService.getUserById(Number(createNoteDto.assignedTeacherId));
         if (!teacher) {
             throw new NotFoundException(`Le professeur ${createNoteDto.assignedTeacherId} est introuvable.`)
         }

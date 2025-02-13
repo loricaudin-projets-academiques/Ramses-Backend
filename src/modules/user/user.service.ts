@@ -22,7 +22,7 @@ export class UserService {
      */
     async getUserById(id: number): Promise<User | null> {
         return this.prisma.user.findUnique({
-            where: { id },
+            where: { id: parseInt(id.toString()) },
             include: this.getIncludes()
         });
     }

@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Note } from '@prisma/client';
-import {UpdateNoteDTO} from "./dto/update-note-dto";
 import {CreateNoteDto} from "./dto/create-note-dto";
 import * as puppeteer from 'puppeteer';
 @Injectable()
@@ -12,12 +11,12 @@ export class NoteService {
         data = this.refactorCreateDto(data);
       const group = this.prisma.group.findUnique({
           where: {
-              id: data.groupId
+              id: parseInt(data.groupId.toString())
           }
       })
       var datetest = new Date(data.testDateTime)
       const anneeSemestre = this.getSchoolYearPart(datetest, semestre);
-      data.linkTomuss = await this.generateLink(`${anneeSemestre}/${semestre}`, (await group).name, data.subject);
+      // data.linkTomuss = await this.generateLink(`${anneeSemestre}/${semestre}`, (await group).name, data.subject);
       return this.prisma.note.create({
           data,
           include: this.getIncludes()
@@ -32,7 +31,7 @@ export class NoteService {
         return this.prisma.note.update({
             where: {
                 id: id,
-                assignedTeacherId: data.assignedTeacherId
+                assignedTeacherId: parseInt(data.assignedTeacherId.toString())
             },
             data,
             include: this.getIncludes()
@@ -157,6 +156,10 @@ export class NoteService {
         if (data.isDeposited === '') {
             data.isDeposited = false
         }
+        data.assignedTeacherId = parseInt(data.assignedTeacherId.toString())
+        data.groupId = parseInt(data.groupId.toString())
+        data.depositDateTime = new Date(data.depositDateTime)
+        data.testDateTime = new Date(data.testDateTime)
         return data
     }
     getIncludes() {
