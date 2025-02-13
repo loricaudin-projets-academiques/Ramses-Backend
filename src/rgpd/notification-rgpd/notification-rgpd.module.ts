@@ -10,4 +10,4 @@ import { RgpdLogService } from '../rgpd-log/rgpd-log.service';
     controllers: [NotificationRgpdController],
     providers: [NotificationRgpdService, PrismaService, UserService, OldPersonalDataService, RgpdLogService],
 })
-export class NotificationRgpdModule {}
+export class NotificationRgpdModule { }

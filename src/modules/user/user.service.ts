@@ -1,6 +1,6 @@
-import {ConflictException, Injectable} from '@nestjs/common';
+import {ConflictException, Injectable, NotFoundException, UnauthorizedException} from '@nestjs/common';
 import {PrismaService} from '../../prisma/prisma.service';
-import {Role, User} from '@prisma/client';
+import { Note, Role, User} from '@prisma/client';
 import {CreateUserDTO} from "./dto/create-user-dto";
 
 @Injectable()
@@ -136,6 +136,26 @@ export class UserService {
         })
     }
 
+    async deleteAllDataUserByUserId(userId: number): Promise<void> {
+        await this.prisma.$transaction(async (prisma) => {
+          await prisma.absence.deleteMany({ where: { userId } });
+          await prisma.grade.deleteMany({ where: { studentId: userId } });
+          await prisma.availability.deleteMany({ where: { userId } });
+          await prisma.schedule.deleteMany({ where: { teacherId: userId } });
+          await prisma.mail.deleteMany({ where: { senderId: userId } });
+          await prisma.mail.deleteMany({ where: { recipientId: userId } });
+          await prisma.notification.deleteMany({ where: { userId } });
+          await prisma.rgpdLog.deleteMany({ where: { userId } });
+          await prisma.availability.deleteMany({ where: { userId } });
+          await prisma.oldPersonalData.deleteMany({ where: { userId } });
+          await prisma.consentLog.deleteMany({ where: { userId } });
+          await prisma.notificationRgpd.deleteMany({ where: { userId } });
+          await prisma.messageRgpd.deleteMany({ where: { senderId: userId } });
+          await prisma.messageRgpd.deleteMany({ where: { receiverId: userId } });
+
+          await prisma.user.delete({ where: { id: userId } });
+        });
+      }
 
     //################################## Methode pour le RGPD ##################################\\
     public async updateFirstName(userId: number, firstName: string): Promise<any> {
