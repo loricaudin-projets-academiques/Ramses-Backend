@@ -243,7 +243,7 @@ export class AdminController {
     @Get('groups')
     async getGroupsAdmin(@Session() session: Record<string, any>,) {
         const user = await this.userService.getUserWithSession(session);
-        await this.checkPermission(user);
+        await this.checkPermission(user, [Role.TEACHER]);
         return this.groupeService.getAllGroupes()
     }
 
@@ -303,24 +303,27 @@ export class AdminController {
         return this.userService.addManyUsersCSV(users);
     }
 
-    async checkPermission(user: User): Promise<void> {
-        this.userService.checkPermissions(user, [
-            {
-                roleToDenied:Role.STUDENT,
-                httpException: UnauthorizedException,
-                message: "Un étudiant n'a pas accès aux notes."
-            },
-            {
-                roleToDenied: Role.TEACHER,
-                httpException: UnauthorizedException,
-                message: "Un professeur n'a pas accès à l'espace admin."
-            },
-            {
-                roleToDenied: Role.STAFF,
-                httpException: UnauthorizedException,
-                message: "Un membre du staff n'a pas accès à l'espace admin."
-            }
-        ]);
+    async checkPermission(user: User, rolesToIgnore:Role[] = []): Promise<void> {
+        if (!(user.role in rolesToIgnore)) {
+            this.userService.checkPermissions(user, [
+                {
+                    roleToDenied:Role.STUDENT,
+                    httpException: UnauthorizedException,
+                    message: "Un étudiant n'a pas accès aux notes."
+                },
+                {
+                    roleToDenied: Role.TEACHER,
+                    httpException: UnauthorizedException,
+                    message: "Un professeur n'a pas accès à l'espace admin."
+                },
+                {
+                    roleToDenied: Role.STAFF,
+                    httpException: UnauthorizedException,
+                    message: "Un membre du staff n'a pas accès à l'espace admin."
+                }
+            ]);
+        }
+
     }
 
 
