@@ -97,6 +97,37 @@ export class GroupeService {
     ]);
   }
 
+  async getCourseNamesByGroup(groupId: number): Promise<string[]> {
+    const schedules = await this.prisma.schedule.findMany({
+      where: { groupId },
+      select: { courseName: true },
+    });
+    const liste_courseName = schedules.map(schedule => schedule.courseName);
+    console.log(liste_courseName)
+    const liste_resources = []
+    for (let i=0;i <liste_courseName.length; i++){
+      console.log(liste_courseName[i])
+      console.log(liste_courseName[i].substring(0,2))
+      const resources = await this.prisma.resourceApogee.findMany({
+        where: {
+          label: {
+            startsWith: liste_courseName[i].substring(0,2)
+          }
+        }
+      })
+      
+      for (let j=0; j < resources.length; j++){
+        
+        if (!liste_resources.includes(resources[j].label)){
+          liste_resources.push(resources[j].label)
+        }
+      }
+      
+    }
+    
+    return liste_resources;
+  }
+
   getIncludes() {
       return {
           students: true,

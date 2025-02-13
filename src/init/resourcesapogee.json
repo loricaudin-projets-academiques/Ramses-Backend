@@ -1,0 +1,988 @@
+{
+    "resources": [
+        {
+            "codeapogee": "etape-BIA108-501",
+            "label": "Suivi étudiants BUT1"
+        },
+        {
+            "codeapogee": "etape-BIAAS4-501",
+            "label": "Suivi étudiants BUT2 ASPE"
+        },
+        {
+            "codeapogee": "etape-BIA217-501",
+            "label": "Suivi étudiants BUT2 RA (G1, G2 & G4)"
+        },
+        {
+            "codeapogee": "etape-BIA218-501",
+            "label": "Suivi étudiants BUT2 DACS (G3)"
+        },
+        {
+            "codeapogee": "etape-BIA219-501",
+            "label": "Suivi étudiants BUT2 AGED (G4)"
+        },
+        {
+            "codeapogee": "etape-BIA317-501",
+            "label": "Suivi étudiants BUT3 RA (1, 2 & 3)"
+        },
+        {
+            "codeapogee": "etape-BIA318-501",
+            "label": "Suivi étudiants BUT3 DACS"
+        },
+        {
+            "codeapogee": "etape-BIA319-501",
+            "label": "Suivi étudiants BUT3 AGED"
+        },
+        {
+            "codeapogee": "etape-LPIAK1-501",
+            "label": "Suivi étudiants LP DevOps"
+        },
+        {
+            "codeapogee": "etape-LPIAJ1-501",
+            "label": "Suivi étudiants LP ESSIR"
+        },
+        {
+            "codeapogee": "UE-A6BRS101",
+            "label": "R1.01-1 Initiation au développement - partie 1"
+        },
+        {
+            "codeapogee": "UE-A6BRS102",
+            "label": "R1.01-2 Initiation au développement - partie 2"
+        },
+        {
+            "codeapogee": "UE-A6BRT102",
+            "label": "R1.02 Web"
+        },
+        {
+            "codeapogee": "UE-A6BRT103",
+            "label": "R1.03 Intro. archi."
+        },
+        {
+            "codeapogee": "UE-A6BRT104",
+            "label": "R1.04 Intro. systèmes"
+        },
+        {
+            "codeapogee": "UE-A6BR1411",
+            "label": "R1.05-1 Conception BD"
+        },
+        {
+            "codeapogee": "UE-A6BR1412",
+            "label": "R1.05-2 SQL"
+        },
+        {
+            "codeapogee": "UE-A6BRT105",
+            "label": "R1.06 Mathématiques discrètes"
+        },
+        {
+            "codeapogee": "UE-A6BRS121",
+            "label": "R1.07 Outils mathématiques fondamentaux"
+        },
+        {
+            "codeapogee": "UE-A6BRT108",
+            "label": "R1.08 Gestion des organisations"
+        },
+        {
+            "codeapogee": "UE-A6BRT107",
+            "label": "R1.09 Economie durable et numérique"
+        },
+        {
+            "codeapogee": "UE-A6BRT101",
+            "label": "R1.10 Anglais technique"
+        },
+        {
+            "codeapogee": "UE-A6BRT106",
+            "label": "R1.11 Bases de la communication"
+        },
+        {
+            "codeapogee": "UE-A6BRS161",
+            "label": "R1.12 PPP - Connaitre le monde professionnel"
+        },
+        {
+            "codeapogee": "UE-A6BS111",
+            "label": "S1.01 Implémentation"
+        },
+        {
+            "codeapogee": "UE-A6BS121",
+            "label": "S1.02 Comparaison d'algo"
+        },
+        {
+            "codeapogee": "UE-A6BS131",
+            "label": "S1.03 Installation poste"
+        },
+        {
+            "codeapogee": "UE-A6BS141",
+            "label": "S1.04 Création BD"
+        },
+        {
+            "codeapogee": "UE-A6BS151",
+            "label": "S1.05 Recueil de besoins"
+        },
+        {
+            "codeapogee": "UE-A6BS161",
+            "label": "S1.06 Environnement éco."
+        },
+        {
+            "codeapogee": "UE-A6BRT208",
+            "label": "R2.01-1 Java"
+        },
+        {
+            "codeapogee": "UE-A6BRT207",
+            "label": "R2.01-2 Modélisation orientée objet"
+        },
+        {
+            "codeapogee": "UE-A6BRT209",
+            "label": "R2.01-3 SDD"
+        },
+        {
+            "codeapogee": "UE-A6BRT203",
+            "label": "R2.02 Développement d'applications avec IHM"
+        },
+        {
+            "codeapogee": "UE-A6BRT202",
+            "label": "R2.03 Qualité de développement"
+        },
+        {
+            "codeapogee": "UE-A6BRT205",
+            "label": "R2.04 Fonctionnement bas niveau"
+        },
+        {
+            "codeapogee": "UE-A6BRS231",
+            "label": "R2.05 Comm. et services réseau"
+        },
+        {
+            "codeapogee": "UE-A6BRS241",
+            "label": "R2.06 Exploitation BD"
+        },
+        {
+            "codeapogee": "UE-A6BRT204",
+            "label": "R2.07 Graphes"
+        },
+        {
+            "codeapogee": "UE-A6BRS242",
+            "label": "R2.08 Statistiques descriptives"
+        },
+        {
+            "codeapogee": "UE-A6BRS222",
+            "label": "R2.09 Méthodes numériques"
+        },
+        {
+            "codeapogee": "UE-A6BRS251",
+            "label": "R2.10-1 Gestion"
+        },
+        {
+            "codeapogee": "UE-A6BRS243",
+            "label": "R2.10-2 Gestion de projet"
+        },
+        {
+            "codeapogee": "UE-A6BRS261",
+            "label": "R2.11 Droit"
+        },
+        {
+            "codeapogee": "UE-A6BRT206",
+            "label": "R2.12 Anglais entreprise"
+        },
+        {
+            "codeapogee": "UE-A6BRT201",
+            "label": "R2.13 Communication professionnelle"
+        },
+        {
+            "codeapogee": "UE-A6BRS262",
+            "label": "R2.14 PPP"
+        },
+        {
+            "codeapogee": "UE-A6BS211",
+            "label": "S2.01 Développement d’application"
+        },
+        {
+            "codeapogee": "UE-A6BS221",
+            "label": "S2.02 Exploration algorithmique d’un problème"
+        },
+        {
+            "codeapogee": "UE-A6BS231",
+            "label": "S2.03 Installation de services réseau"
+        },
+        {
+            "codeapogee": "UE-A6BS241",
+            "label": "S2.04 Exploitation BD"
+        },
+        {
+            "codeapogee": "UE-A6BS251",
+            "label": "S2.05 Gestion d’un projet"
+        },
+        {
+            "codeapogee": "UE-A6BS261",
+            "label": "S2.06 Travail d’équipe"
+        },
+        {
+            "codeapogee": "UE-A6BS212",
+            "label": "S2.0x Portfolio"
+        },
+        {
+            "codeapogee": "UE-A6BRT305",
+            "label": "R3.05 Programmation système"
+        },
+        {
+            "codeapogee": "UE-A6BRT306",
+            "label": "R3.06 Architecture réseaux"
+        },
+        {
+            "codeapogee": "UE-A6BRT307",
+            "label": "R3.07 SQL et programmation"
+        },
+        {
+            "codeapogee": "UE-A6BRT308",
+            "label": "R3.08 Probabilités"
+        },
+        {
+            "codeapogee": "UE-A6BRT309",
+            "label": "R3.09 Cryptographie"
+        },
+        {
+            "codeapogee": "UE-A6BRT310",
+            "label": "R3.10 Management SI"
+        },
+        {
+            "codeapogee": "UE-A6BRT311",
+            "label": "R3.11 Droits contrats et num."
+        },
+        {
+            "codeapogee": "UE-A6BRT312",
+            "label": "R3.12 Anglais"
+        },
+        {
+            "codeapogee": "UE-A6BRT313",
+            "label": "R3.13 Communication professionnelle"
+        },
+        {
+            "codeapogee": "UE-A6BRT315",
+            "label": "R3.01 Développement web"
+        },
+        {
+            "codeapogee": "UE-A6BRT316",
+            "label": "R3.02 Développement efficace"
+        },
+        {
+            "codeapogee": "UE-A6BRT317",
+            "label": "R3.03 Analyse"
+        },
+        {
+            "codeapogee": "UE-A6BRT318",
+            "label": "R3.04 Qualité de développement"
+        },
+        {
+            "codeapogee": "UE-A6RS3612",
+            "label": "R3.14 PPP"
+        },
+        {
+            "codeapogee": "UE-A6BS3112",
+            "label": "S3.0x-1 SAé"
+        },
+        {
+            "codeapogee": "UE-A6BS3122",
+            "label": "S3.0x-2 Alternance/Projet"
+        },
+        {
+            "codeapogee": "UE-A6BRT301",
+            "label": "R3.01-1 Javascript"
+        },
+        {
+            "codeapogee": "UE-A6BRT302",
+            "label": "R3.02 Algo avancé (dev efficace)"
+        },
+        {
+            "codeapogee": "UE-A6BRT303",
+            "label": "R3.03 Analyse"
+        },
+        {
+            "codeapogee": "UE-A6BRT304",
+            "label": "R3.04 Qualité de développement"
+        },
+        {
+            "codeapogee": "UE-A6BRT314",
+            "label": "R3.01-2 PHP"
+        },
+        {
+            "codeapogee": "UE-A6BRS361",
+            "label": "R3.14 PPP"
+        },
+        {
+            "codeapogee": "UE-A6BS3111",
+            "label": "S3.0x SAé RA Développement d'applications"
+        },
+        {
+            "codeapogee": "UE-A6BS3113",
+            "label": "S3.0x SAé AGED Création/Exploitation BD"
+        },
+        {
+            "codeapogee": "UE-A6BRT401",
+            "label": "R4.01 Architecture logicielle (PHP)"
+        },
+        {
+            "codeapogee": "UE-A6BRT402",
+            "label": "R4.02 Qualité de développement"
+        },
+        {
+            "codeapogee": "UE-A6BR4411",
+            "label": "R4.03 Qualité et non-relationnel"
+        },
+        {
+            "codeapogee": "UE-A6BR4211",
+            "label": "R4.04 Méthodes d'optimisation"
+        },
+        {
+            "codeapogee": "UE-A6BRT403",
+            "label": "R4.05 Anglais"
+        },
+        {
+            "codeapogee": "UE-A6BRT404",
+            "label": "R4.06 Communication interne"
+        },
+        {
+            "codeapogee": "UE-A6BR4311",
+            "label": "R4.x.08 Virtualisation"
+        },
+        {
+            "codeapogee": "UE-A6BRT405",
+            "label": "R4.x.09 Management avancé SI"
+        },
+        {
+            "codeapogee": "UE-A6BR4622",
+            "label": "R4.07 PPP"
+        },
+        {
+            "codeapogee": "UE-A6BR4332",
+            "label": "Rx.B Introduction à la sécurité"
+        },
+        {
+            "codeapogee": "UE-A6BR4322",
+            "label": "R4.B.12 Sécurité systèmes et réseaux"
+        },
+        {
+            "codeapogee": "UE-A6BS4112",
+            "label": "S4.0x-1 SAé/Projet"
+        },
+        {
+            "codeapogee": "UE-A6BS4122",
+            "label": "S4.0x-2 Alternance/Stage"
+        },
+        {
+            "codeapogee": "UE-A6BS4132",
+            "label": "S4.0x Portfolio"
+        },
+        {
+            "codeapogee": "UE-A6BR4313",
+            "label": "R4.x.1x Réseau avancé"
+        },
+        {
+            "codeapogee": "UE-A6BRT408",
+            "label": "R4.C.08 Cryptographie et sécurité"
+        },
+        {
+            "codeapogee": "UE-A6BR4611",
+            "label": "R4.07 PPP"
+        },
+        {
+            "codeapogee": "UE-A6BS4121",
+            "label": "S4.0x Stage (commune G1, G2 & G4)"
+        },
+        {
+            "codeapogee": "UE-A6BS4131",
+            "label": "S4.0x Portfolio"
+        },
+        {
+            "codeapogee": "UE-A6BRT406",
+            "label": "R4.A.10 Compléments web (JS)"
+        },
+        {
+            "codeapogee": "UE-A6BRT407",
+            "label": "R4.A.11 Développement mobile"
+        },
+        {
+            "codeapogee": "UE-A6BR4221",
+            "label": "R4.A.12 Automates"
+        },
+        {
+            "codeapogee": "UE-A6R44113",
+            "label": "R4.C.10-1 Introduction aux SID"
+        },
+        {
+            "codeapogee": "UE-A6R44123",
+            "label": "R4.C.10-2 Modélisation Décisionnelle"
+        },
+        {
+            "codeapogee": "UE-A6SRT301",
+            "label": "AS3 Algorithmique"
+        },
+        {
+            "codeapogee": "UE-A6SRT302",
+            "label": "AS3 Java"
+        },
+        {
+            "codeapogee": "UE-A6SRT303",
+            "label": "AS3 Qualité de developpement 1"
+        },
+        {
+            "codeapogee": "UE-A6SRT304",
+            "label": "AS3 Mathématiques discrètes"
+        },
+        {
+            "codeapogee": "UE-A6SRT305",
+            "label": "AS3 Graphes"
+        },
+        {
+            "codeapogee": "UE-A6SRT306",
+            "label": "AS3 Anglais"
+        },
+        {
+            "codeapogee": "UE-A6SRT307",
+            "label": "AS3 Communication"
+        },
+        {
+            "codeapogee": "UE-A6SRT308",
+            "label": "AS3 Gestion de projet"
+        },
+        {
+            "codeapogee": "UE-A6SRT309",
+            "label": "AS3 Gestion des organisations"
+        },
+        {
+            "codeapogee": "UE-A6SRT310",
+            "label": "AS3 Langage C"
+        },
+        {
+            "codeapogee": "UE-A6RS311",
+            "label": "AS3 Développement d'interfaces web"
+        },
+        {
+            "codeapogee": "UE-A6RS331",
+            "label": "AS3 Architecture des ordinateurs"
+        },
+        {
+            "codeapogee": "UE-A6RS332",
+            "label": "AS3 Introduction au système windows"
+        },
+        {
+            "codeapogee": "UE-A6RS333",
+            "label": "AS3 Communication et services réseaux"
+        },
+        {
+            "codeapogee": "UE-A6RS3411",
+            "label": "AS3 Conception BD"
+        },
+        {
+            "codeapogee": "UE-A6RS3412",
+            "label": "AS3 SQL"
+        },
+        {
+            "codeapogee": "UE-A6BSS311",
+            "label": "AS3 SAé Algorithmique"
+        },
+        {
+            "codeapogee": "UE-A6BSS312",
+            "label": "AS3 SAé Communication et services réseaux"
+        },
+        {
+            "codeapogee": "UE-A6BSS313",
+            "label": "AS3 SAé Java"
+        },
+        {
+            "codeapogee": "UE-A6BSS314",
+            "label": "AS3 SAé Conception BD et SQL"
+        },
+        {
+            "codeapogee": "UE-A6BSS315",
+            "label": "AS3 SAé Développement d'interfaces web"
+        },
+        {
+            "codeapogee": "UE-A6SRT401",
+            "label": "AS4 Développement efficace"
+        },
+        {
+            "codeapogee": "UE-A6SRT402",
+            "label": "AS4 Développement d'applications avec IHM"
+        },
+        {
+            "codeapogee": "UE-A6SRT403",
+            "label": "AS4 Web côté serveur PHP (Dev web)"
+        },
+        {
+            "codeapogee": "UE-A6SRT404",
+            "label": "AS4 Web côté client (Archi logicielle)"
+        },
+        {
+            "codeapogee": "UE-A6SRT405",
+            "label": "AS4 Sécurité"
+        },
+        {
+            "codeapogee": "UE-A6SRT406",
+            "label": "AS4 Analyse et conception orientées objet"
+        },
+        {
+            "codeapogee": "UE-A6SRT407",
+            "label": "AS4 SQL avancé"
+        },
+        {
+            "codeapogee": "UE-A6SRT408",
+            "label": "AS4 Probabilités"
+        },
+        {
+            "codeapogee": "UE-A6SRT409",
+            "label": "AS4 Cryptographie"
+        },
+        {
+            "codeapogee": "UE-A6SRT410",
+            "label": "AS4 Anglais"
+        },
+        {
+            "codeapogee": "UE-A6SRT411",
+            "label": "AS4 Communication"
+        },
+        {
+            "codeapogee": "UE-A6SRT412",
+            "label": "AS4 Gestion"
+        },
+        {
+            "codeapogee": "UE-A6SRT413",
+            "label": "AS4 Droit du numérique"
+        },
+        {
+            "codeapogee": "UE-A6SRT415",
+            "label": "AS4 Dev pour les applis mobiles"
+        },
+        {
+            "codeapogee": "UE-A6SRT416",
+            "label": "AS4 Analyse et visualisation avancée"
+        },
+        {
+            "codeapogee": "UE-A6RS431",
+            "label": "AS4 Programmation système"
+        },
+        {
+            "codeapogee": "UE-A6RS432",
+            "label": "AS4 Archi réseaux"
+        },
+        {
+            "codeapogee": "UE-A6RS433",
+            "label": "AS4 Introduction au SE linux"
+        },
+        {
+            "codeapogee": "UE-A6RS434",
+            "label": "AS4 Virtualisation"
+        },
+        {
+            "codeapogee": "UE-A6RS451",
+            "label": "AS4 Qualité de développement 2"
+        },
+        {
+            "codeapogee": "UE-A6BSS411",
+            "label": "AS4 SAé Développement d'application"
+        },
+        {
+            "codeapogee": "UE-A6BSS412",
+            "label": "AS4 Stage"
+        },
+        {
+            "codeapogee": "UE-A6BR5631",
+            "label": "R5.x.x Economie durable et numérique"
+        },
+        {
+            "codeapogee": "UE-A6BR5211",
+            "label": "R5.x.02 PPP"
+        },
+        {
+            "codeapogee": "UE-A6BS5121",
+            "label": "S5.x.01-2 Alternance/Projet"
+        },
+        {
+            "codeapogee": "UE-A6BR5611",
+            "label": "R5.01 Initiation au management"
+        },
+        {
+            "codeapogee": "UE-A6BR5621",
+            "label": "R5.03 Communication"
+        },
+        {
+            "codeapogee": "UE-A6BR51A1",
+            "label": "R5.A.05-1 Back-end – Spring Boot"
+        },
+        {
+            "codeapogee": "UE-A6BR51B1",
+            "label": "R5.A.05-2 Front-end - Angular"
+        },
+        {
+            "codeapogee": "UE-A6BR5221",
+            "label": "R5.A.04 Qualité Algorithmique"
+        },
+        {
+            "codeapogee": "UE-A6BR5231",
+            "label": "R5.A.06 Programmation multimédia"
+        },
+        {
+            "codeapogee": "UE-A6BR5121",
+            "label": "R5.A.07 Automatisation"
+        },
+        {
+            "codeapogee": "UE-A6BR5241",
+            "label": "R5.A.08 Qualité de développement"
+        },
+        {
+            "codeapogee": "UE-A6BR5131",
+            "label": "R5.A.09 Virtualisation avancée"
+        },
+        {
+            "codeapogee": "UE-A6BR51C1",
+            "label": "R5.A.10-1 MongoDB Avancé"
+        },
+        {
+            "codeapogee": "UE-A6BR51D1",
+            "label": "R5.A.10-2 Neo4j"
+        },
+        {
+            "codeapogee": "UE-A6BR5251",
+            "label": "R5.A.11 Aide à la décision"
+        },
+        {
+            "codeapogee": "UE-A6BR5261",
+            "label": "R5.A.12 Modélisations mathématiques"
+        },
+        {
+            "codeapogee": "UE-A6BR5641",
+            "label": "R5.A.14 Anglais"
+        },
+        {
+            "codeapogee": "UE-A6BS5111",
+            "label": "S5.A.01-1 SAé Dév. Avancé"
+        },
+        {
+            "codeapogee": "UE-A6BR5612",
+            "label": "R5.01 Initiation au management d’une équipe info."
+        },
+        {
+            "codeapogee": "UE-A6BR5622",
+            "label": "R5.03 Politique de communication"
+        },
+        {
+            "codeapogee": "UE-A6BR5632",
+            "label": "R5.B.02 PPP"
+        },
+        {
+            "codeapogee": "UE-A6BR5012",
+            "label": "R5.B.04 Programmation avancée en Système"
+        },
+        {
+            "codeapogee": "UE-A6BR5032",
+            "label": "R5.B.05 Automatisation de la chaîne de production"
+        },
+        {
+            "codeapogee": "UE-A6BR5022",
+            "label": "R5.B.06 Install. et configuration de services complexes"
+        },
+        {
+            "codeapogee": "UE-A6BR5042",
+            "label": "R5.B.07 Virtualisation avancée"
+        },
+        {
+            "codeapogee": "UE-A6BR5052",
+            "label": "R5.B.08 Continuité de service"
+        },
+        {
+            "codeapogee": "UE-A6BR5332",
+            "label": "R5.B.09 Cybersécurité"
+        },
+        {
+            "codeapogee": "UE-A6BR5342",
+            "label": "R5.B.10 Modélisations math. pour les app. communicantes"
+        },
+        {
+            "codeapogee": "UE-A6BR5072",
+            "label": "R5.B.11 Economie durable et numérique"
+        },
+        {
+            "codeapogee": "UE-A6BR5062",
+            "label": "R5.B.12 Anglais"
+        },
+        {
+            "codeapogee": "UE-A6BS5112",
+            "label": "S5.B.01-1 SAé/Projet"
+        },
+        {
+            "codeapogee": "UE-A6BS5122",
+            "label": "S5.B.01-2 Alternance / Projet"
+        },
+        {
+            "codeapogee": "UE-A6BRT501",
+            "label": "R5.C.04 Web BD"
+        },
+        {
+            "codeapogee": "UE-A6BRT508",
+            "label": "R5.C.05-1 Modélisation décisionnelle"
+        },
+        {
+            "codeapogee": "UE-A6BRT509",
+            "label": "R5.C.05-2 BD Neo4j"
+        },
+        {
+            "codeapogee": "UE-A6BR5413",
+            "label": "R5.C.06 ETL"
+        },
+        {
+            "codeapogee": "UE-A6BR5423",
+            "label": "R5.C.07 Données massives"
+        },
+        {
+            "codeapogee": "UE-A6BR5433",
+            "label": "R5.C.08 Techniques d’IA"
+        },
+        {
+            "codeapogee": "UE-A6BR5443",
+            "label": "R5.C.09 Statistique inférentielle"
+        },
+        {
+            "codeapogee": "UE-A6BRT503",
+            "label": "R5.C.11-1 Visualisation des données"
+        },
+        {
+            "codeapogee": "UE-A6BRT504",
+            "label": "R5.C.11-2 Optimisation données SI"
+        },
+        {
+            "codeapogee": "UE-A6BRT505",
+            "label": "R5.C.12 Anglais"
+        },
+        {
+            "codeapogee": "UE-A6BS5113",
+            "label": "S5.C.01-1 SAé Datamining"
+        },
+        {
+            "codeapogee": "UE-A6BR6611",
+            "label": "R6.01 Entrepreneuriat"
+        },
+        {
+            "codeapogee": "UE-A6BR6621",
+            "label": "R6.02 Droit du numérique et PI"
+        },
+        {
+            "codeapogee": "UE-A6BR6631",
+            "label": "R6.03 Communication : information"
+        },
+        {
+            "codeapogee": "UE-A6BR6641",
+            "label": "R6.x.04 PPP"
+        },
+        {
+            "codeapogee": "UE-A6BS6131",
+            "label": "P6.x.01 Portfolio"
+        },
+        {
+            "codeapogee": "UE-A6BS6121",
+            "label": "S6.x.St Alternance/Stage"
+        },
+        {
+            "codeapogee": "UE-A6BR6111",
+            "label": "R6.A.05 Développement avancé"
+        },
+        {
+            "codeapogee": "UE-A6BR6211",
+            "label": "R6.A.06 Maintenance applicative"
+        },
+        {
+            "codeapogee": "UE-A6BR6121",
+            "label": "R6.A.07-1 Cloud computing – Partie 1"
+        },
+        {
+            "codeapogee": "UE-A6BR6221",
+            "label": "R6.A.07-2 Cloud computing – Partie 2"
+        },
+        {
+            "codeapogee": "UE-A6BS6111",
+            "label": "S6.A.01 SAé Evolution d’une application"
+        },
+        {
+            "codeapogee": "UE-A6BR6032",
+            "label": "Anglais"
+        },
+        {
+            "codeapogee": "UE-A6BR6622",
+            "label": "R6.01 Initiation àl'entreprenariat"
+        },
+        {
+            "codeapogee": "UE-A6BR6652",
+            "label": "R6.02 Droit du numérique et de la propriété intellectuelle"
+        },
+        {
+            "codeapogee": "UE-A6BR6632",
+            "label": "R6.03 Communication : orga. et diffusion de l'info."
+        },
+        {
+            "codeapogee": "UE-A6BR6642",
+            "label": "R6.B.04 PPP"
+        },
+        {
+            "codeapogee": "UE-A6BR6022",
+            "label": "R6.B.06 Cloud Computing"
+        },
+        {
+            "codeapogee": "UE-A6BR6012",
+            "label": "R6.B.05 Optimisation des services complexes"
+        },
+        {
+            "codeapogee": "UE-A6BR6342",
+            "label": "R6.B.x Perfectionnement en système et réseau (certifs)"
+        },
+        {
+            "codeapogee": "UE-A6BS6112",
+            "label": "S6.B.01 SAé / Projet"
+        },
+        {
+            "codeapogee": "UE-A6BS6122",
+            "label": "S6.B.St Alternance / Stage"
+        },
+        {
+            "codeapogee": "UE-A6BS6132",
+            "label": "P6.B.01 Portfolio"
+        },
+        {
+            "codeapogee": "UE-A6BRT601",
+            "label": "R6.C.05 Administration BD"
+        },
+        {
+            "codeapogee": "UE-A6BRT602",
+            "label": "R6.C.06 Aide à la décision"
+        },
+        {
+            "codeapogee": "UE-A6BS6113",
+            "label": "S6.C.01 SAé Organisation et protection"
+        },
+        {
+            "codeapogee": "UE-IUA1441P",
+            "label": "D1 Base de données"
+        },
+        {
+            "codeapogee": "UE-IUA1442P",
+            "label": "D1 Tests et recette d'application"
+        },
+        {
+            "codeapogee": "UE-IUA1443P",
+            "label": "D1 Administration du système Windows"
+        },
+        {
+            "codeapogee": "UE-IUA1444P",
+            "label": "D1 Conception et modélisation objet"
+        },
+        {
+            "codeapogee": "UE-IUA1446P",
+            "label": "D1 Anglais technique"
+        },
+        {
+            "codeapogee": "UE-IUA1447P",
+            "label": "D1 Communication et rédaction de dossiers techniques"
+        },
+        {
+            "codeapogee": "UE-IUA1448P",
+            "label": "D1 Droit"
+        },
+        {
+            "codeapogee": "UE-IUA1449P",
+            "label": "D1 Gestion de projet informatique"
+        },
+        {
+            "codeapogee": "UE-IUA1450P",
+            "label": "D2 Java"
+        },
+        {
+            "codeapogee": "UE-IUA1452P",
+            "label": "D2 NoSQL"
+        },
+        {
+            "codeapogee": "UE-IUA1453P",
+            "label": "D2 Applications ditribuées .NET"
+        },
+        {
+            "codeapogee": "UE-IUA1454P",
+            "label": "D2 Applications distribuées J2EE"
+        },
+        {
+            "codeapogee": "UE-IUA1455P",
+            "label": "D2 Architecture n-tiers"
+        },
+        {
+            "codeapogee": "UE-IUA2441P",
+            "label": "D3 Réseaux"
+        },
+        {
+            "codeapogee": "UE-IUA2442P",
+            "label": "D3 Administration des BD"
+        },
+        {
+            "codeapogee": "UE-IUA2443P",
+            "label": "D3 Administration UNIX"
+        },
+        {
+            "codeapogee": "UE-IUA2446P",
+            "label": "D4 Projet tuteuré"
+        },
+        {
+            "codeapogee": "UE-IUA2447P",
+            "label": "D5 Alternance"
+        },
+        {
+            "codeapogee": "UE-IUA1421P",
+            "label": "E2 Monitoring et mesure"
+        },
+        {
+            "codeapogee": "UE-IUA1422P",
+            "label": "E2 Disponibilité des services"
+        },
+        {
+            "codeapogee": "UE-IUA1423P",
+            "label": "E2 Méthodes de la sécurité des systèmes"
+        },
+        {
+            "codeapogee": "UE-IUA1424P",
+            "label": "E2 Réseau et sécurité"
+        },
+        {
+            "codeapogee": "UE-IUA1425P",
+            "label": "E2 Programmation pour l'administration"
+        },
+        {
+            "codeapogee": "UE-IUA1426P",
+            "label": "E3 Exploitation et infrastructure"
+        },
+        {
+            "codeapogee": "UE-IUA1427P",
+            "label": "E3 Gestion de parc"
+        },
+        {
+            "codeapogee": "UE-IUA1428P",
+            "label": "E3 Outils de la sécurité des systèmes"
+        },
+        {
+            "codeapogee": "UE-IUA1429P",
+            "label": "E3 Stockage des données"
+        },
+        {
+            "codeapogee": "UE-IUA2421P",
+            "label": "E1 Suivi de projet et gestion d'équipe"
+        },
+        {
+            "codeapogee": "UE-IUA2422P",
+            "label": "E1 Législation de la sécurité des systèmes"
+        },
+        {
+            "codeapogee": "UE-IUA2423P",
+            "label": "E1 Anglais"
+        },
+        {
+            "codeapogee": "UE-IUA2424P",
+            "label": "E1 Communication"
+        },
+        {
+            "codeapogee": "UE-IUA2425P",
+            "label": "E4 Projet tuteuré"
+        },
+        {
+            "codeapogee": "UE-IUA2426P",
+            "label": "E5 Alternance"
+        }
+    ]
+}

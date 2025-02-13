@@ -8,16 +8,17 @@ import * as puppeteer from 'puppeteer';
 export class NoteService {
     constructor(private prisma: PrismaService) {}
 
-    async createNote(data: CreateNoteDto, semestre: string): Promise<Note> {
+    async createNote(data: CreateNoteDto): Promise<Note> {
         data = this.refactorCreateDto(data);
       const group = this.prisma.group.findUnique({
           where: {
               id: data.groupId
           }
       })
+      const semester = (await group).semester.valueOf();
       var datetest = new Date(data.testDateTime)
-      const anneeSemestre = this.getSchoolYearPart(datetest, semestre);
-      data.linkTomuss = await this.generateLink(`${anneeSemestre}/${semestre}`, (await group).name, data.subject);
+      const anneeSemestre = this.getSchoolYearPart(datetest, semester.charAt(0).toUpperCase() + semester.slice(1).toLowerCase());
+      data.linkTomuss = await this.generateLink(`${anneeSemestre}/${semester.charAt(0).toUpperCase() + semester.slice(1).toLowerCase()}`, (await group).name, data.subject);
       return this.prisma.note.create({
           data,
           include: this.getIncludes()
@@ -144,7 +145,7 @@ export class NoteService {
     private getSchoolYearPart(date: Date, semestre: string): number {
         const year = date.getFullYear();
         const month = date.getMonth(); // Les mois sont indexés de 0 (janvier) à 11 (décembre)
-        if (semestre == "Automne") {
+        if (semestre == "AUTOMNE") {
             // Automne : toujours l'année actuelle si après août
             return month >= 8 ? year : year - 1;
         } else {

@@ -8,8 +8,8 @@ export class InitController {
   @Post()
   async init() {
     try {
-      await this.initService.init();
-      return { message: 'Données initialisées avec succès' };
+      return await this.initService.init();
+      //return { message: 'Données initialisées avec succès' };
     } catch (error: any) {
       throw new Error(error);
     }

@@ -13,7 +13,7 @@ import { UserService } from '../user/user.service';
 import { AuthBlockGuard } from '../common/guards/auth.block.guard';
 
 @Controller('groupe')
-@UseGuards(AuthBlockGuard)
+//@UseGuards(AuthBlockGuard)
 export class GroupeController {
 
   constructor(
@@ -94,5 +94,13 @@ export class GroupeController {
       throw new BadRequestException(`Invalid Group ID: ${id}`)
     }
     return this.groupeService.deleteGroupById(Number(id));
+  }
+
+  @Get(':id/courseName')
+  async getCourseByGroupId(
+    @Session() session: Record<string, any>,
+    @Param('id') id: string
+  ){
+    return this.groupeService.getCourseNamesByGroup(Number(id));
   }
 }
