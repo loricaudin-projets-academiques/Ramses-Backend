@@ -53,7 +53,7 @@ export class AdminController {
         if (!teacher) {
             throw new NotFoundException(`Le professeur ${createNoteDto.assignedTeacherId} est introuvable.`)
         }
-        return this.noteService.createNote(createNoteDto, String(group.semester).charAt(0).toUpperCase() + String(group.semester).slice(1))
+        return this.noteService.createNote(createNoteDto)
     }
     @Put('note/:id')
     async updateNote(
@@ -304,7 +304,7 @@ export class AdminController {
     }
 
     async checkPermission(user: User, rolesToIgnore:Role[] = []): Promise<void> {
-        if (!(user.role in rolesToIgnore)) {
+        if (!(rolesToIgnore.includes(user.role))) {
             this.userService.checkPermissions(user, [
                 {
                     roleToDenied:Role.STUDENT,

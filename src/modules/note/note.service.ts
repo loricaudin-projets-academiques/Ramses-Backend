@@ -7,15 +7,15 @@ import * as puppeteer from 'puppeteer';
 export class NoteService {
     constructor(private prisma: PrismaService) {}
 
-    async createNote(data: CreateNoteDto, semestre: string): Promise<Note> {
+    async createNote(data: CreateNoteDto): Promise<Note> {
         data = this.refactorCreateDto(data);
-      const group = this.prisma.group.findUnique({
+      const group = await this.prisma.group.findUnique({
           where: {
               id: parseInt(data.groupId.toString())
           }
       })
       var datetest = new Date(data.testDateTime)
-      const anneeSemestre = this.getSchoolYearPart(datetest, semestre);
+      const anneeSemestre = this.getSchoolYearPart(datetest, group.semester);
       // data.linkTomuss = await this.generateLink(`${anneeSemestre}/${semestre}`, (await group).name, data.subject);
       return this.prisma.note.create({
           data,
