@@ -10,17 +10,7 @@ export class UserService {
     async getAllStudentsWithRole(role: Role): Promise<User[] | null> {
         return this.prisma.user.findMany({
             where: { role },
-            include: {
-                absences: true,
-                schedules: true,
-                tutorStages: true,
-                studentStages: true,
-                sentMails: true,
-                receivedMails: true,
-                notes: true,
-                group: true,
-                secondRole: true,
-            }
+            include: this.getIncludes()
         });
     }
 
@@ -32,18 +22,8 @@ export class UserService {
      */
     async getUserById(id: number): Promise<User | null> {
         return this.prisma.user.findUnique({
-            where: { id },
-            include: {
-                absences: true,
-                schedules: true,
-                tutorStages: true,
-                studentStages: true,
-                sentMails: true,
-                receivedMails: true,
-                notes: true,
-                group: true,
-                secondRole: true,
-            }
+            where: { id: parseInt(id.toString()) },
+            include: this.getIncludes()
         });
     }
 
@@ -55,17 +35,7 @@ export class UserService {
     async getUserByCasId(casId: string): Promise<User | null> {
         return this.prisma.user.findUnique({
             where: { casId },
-            include: {
-                absences: true,
-                schedules: true,
-                tutorStages: true,
-                studentStages: true,
-                sentMails: true,
-                receivedMails: true,
-                notes: true,
-                group: true,
-                secondRole: true,
-            }
+            include: this.getIncludes()
         });
     }
 
@@ -75,27 +45,10 @@ export class UserService {
      * @returns L'utilisateur récemment créé.
      */
     async createUser(data: CreateUserDTO): Promise<User> {
+        data = this.refactorCreateDto(data);
         return this.prisma.user.create({
-            data: {
-                casId: data.casId,
-                firstName: data.firstName,
-                lastName: data.lastName,
-                email: data.email,
-                role: data.role,
-                groupId: data.groupId ? Number(data.groupId) : null,
-                secondRoleId: data.secondRoleId ? Number(data.secondRoleId) : null,
-            },
-            include: {
-                absences: true,
-                schedules: true,
-                tutorStages: true,
-                studentStages: true,
-                sentMails: true,
-                receivedMails: true,
-                notes: true,
-                group: true,
-                secondRole: true,
-            }
+            data: data,
+            include: this.getIncludes()
         });
     }
 
@@ -107,17 +60,7 @@ export class UserService {
     async getUsersInGroupById(groupId: number): Promise<User[] | null> {
         return this.prisma.user.findMany({
             where: { groupId },
-            include: {
-                absences: true,
-                schedules: true,
-                tutorStages: true,
-                studentStages: true,
-                sentMails: true,
-                receivedMails: true,
-                notes: true,
-                group: true,
-                secondRole: true,
-            }
+            include: this.getIncludes()
         })
     }
 
@@ -130,17 +73,7 @@ export class UserService {
         return this.prisma.user.findMany({
             where: filters,
             take,
-            include: {
-                absences: true,
-                schedules: true,
-                tutorStages: true,
-                studentStages: true,
-                sentMails: true,
-                receivedMails: true,
-                notes: true,
-                group: true,
-                secondRole: true,
-            }
+            include: this.getIncludes()
         });
     }
 
@@ -152,17 +85,7 @@ export class UserService {
             data: {
                 role: role
             },
-            include: {
-                absences: true,
-                schedules: true,
-                tutorStages: true,
-                studentStages: true,
-                sentMails: true,
-                receivedMails: true,
-                notes: true,
-                group: true,
-                secondRole: true,
-            }
+            include: this.getIncludes()
         });
     }
 
@@ -174,43 +97,16 @@ export class UserService {
                 data: {
                     groupId: groupId,
                 },
-                include: {
-                    absences: true,
-                    schedules: true,
-                    tutorStages: true,
-                    studentStages: true,
-                    sentMails: true,
-                    receivedMails: true,
-                    notes: true,
-                    group: true,
-                    secondRole: true,
-                }
+                include: this.getIncludes()
             });
     }
 
     async updateUserAdmin(id: number, data: CreateUserDTO): Promise<User> {
+        data = this.refactorCreateDto(data);
         return this.prisma.user.update({
             where: { id },
-            data: {
-                role: data.role,
-                casId: data.casId,
-                firstName: data.firstName,
-                lastName: data.lastName,
-                email: data.email,
-                groupId: data.groupId ? Number(data.groupId) : null,
-                secondRoleId: data.secondRoleId ? Number(data.secondRoleId) : null,
-            },
-            include: {
-                absences: true,
-                schedules: true,
-                tutorStages: true,
-                studentStages: true,
-                sentMails: true,
-                receivedMails: true,
-                notes: true,
-                group: true,
-                secondRole: true,
-            }
+            data: data,
+            include: this.getIncludes()
         })
     }
 
@@ -227,19 +123,10 @@ export class UserService {
         session.casId = undefined;
     }
 
-    async getAllUsers(): Promise<User[]> {
+    async getAllUsers(role?:Role): Promise<User[]> {
         return this.prisma.user.findMany({
-            include: {
-                absences: true,
-                schedules: true,
-                tutorStages: true,
-                studentStages: true,
-                sentMails: true,
-                receivedMails: true,
-                notes: true,
-                group: true,
-                secondRole: true,
-            }
+            where: role ? { role } : {},
+            include: this.getIncludes()
         })
     }
 
@@ -249,6 +136,26 @@ export class UserService {
         })
     }
 
+    async deleteAllDataUserByUserId(userId: number): Promise<void> {
+        await this.prisma.$transaction(async (prisma) => {
+          await prisma.absence.deleteMany({ where: { userId } });
+          await prisma.grade.deleteMany({ where: { studentId: userId } });
+          await prisma.availability.deleteMany({ where: { userId } });
+          await prisma.schedule.deleteMany({ where: { teacherId: userId } });
+          await prisma.mail.deleteMany({ where: { senderId: userId } });
+          await prisma.mail.deleteMany({ where: { recipientId: userId } });
+          await prisma.notification.deleteMany({ where: { userId } });
+          await prisma.rgpdLog.deleteMany({ where: { userId } });
+          await prisma.availability.deleteMany({ where: { userId } });
+          await prisma.oldPersonalData.deleteMany({ where: { userId } });
+          await prisma.consentLog.deleteMany({ where: { userId } });
+          await prisma.notificationRgpd.deleteMany({ where: { userId } });
+          await prisma.messageRgpd.deleteMany({ where: { senderId: userId } });
+          await prisma.messageRgpd.deleteMany({ where: { receiverId: userId } });
+
+          await prisma.user.delete({ where: { id: userId } });
+        });
+      }
 
     //################################## Methode pour le RGPD ##################################\\
     public async updateFirstName(userId: number, firstName: string): Promise<any> {
@@ -297,16 +204,22 @@ export class UserService {
     //################################## Methode pour le RGPD ##################################\\
 
 
-    async addManyUsers(users: CreateUserDTO[]) {
+    async addManyUsersCSV(users: CreateUserDTO[]) {
         try {
-            const cleanObject = (obj: Record<string, any>) =>
-                Object.fromEntries(Object.entries(obj).filter(([_, v]) => v !== null));
+            const cleanObject = (obj: CreateUserDTO) =>
+                Object.fromEntries(Object.entries(obj).filter(([k, v]) => v !== null));
 
             // @ts-ignore
             const formattedUsers: CreateUserDTO[] = users.map(cleanObject);
 
-            return await this.prisma.user.createMany({
+            await this.prisma.user.createMany({
                 data: formattedUsers
+            });
+            return await this.prisma.user.findMany({
+                where: {
+                    email: {in: formattedUsers.map(u => u.email)}
+                },
+                include: this.getIncludes()
             });
         } catch (error) {
             const message = `Erreur venant de la colonne ${error.meta.field_name} : `;
@@ -343,6 +256,60 @@ export class UserService {
                 }
             }
         })
+    }
+
+    getIncludes() {
+        return {
+            absences: true,
+            schedules: true,
+            tutorStages: true,
+            studentStages: true,
+            sentMails: true,
+            receivedMails: true,
+            notes: true,
+            group: true,
+            secondRole: true,
+            affectations: true,
+            consent: true,
+            availabilities: true,
+            competences: true,
+            grades: true,
+            documents:true,
+            disponibilites: true,
+            notificationRgpd: true,
+            notifications: true,
+            OldPersonalData: true,
+            rgpdLogs: true,
+            receivedMessages: true,
+            sentMessages: true,
+        }
+    }
+
+    refactorCreateDto(data: CreateUserDTO) {
+        // @ts-ignore
+        if (data.dateBorn === '') {
+            const { dateBorn, ...rest } = data;
+            data = rest;
+        }
+        if (!data.groupId) {
+            const { groupId, ...rest } = data;
+            data = rest;
+        } else {
+            data.groupId = Number(data.groupId);
+        }
+        if (!data.secondRoleId) {
+            const { secondRoleId, ...rest } = data;
+            data = rest;
+        } else {
+            data.secondRoleId = Number(data.secondRoleId);
+        }
+        if (!data.resourceCode) {
+            const { resourceCode, ...rest } = data;
+            data = rest;
+        } else {
+            data.resourceCode = Number(data.resourceCode);
+        }
+        return data
     }
 
 

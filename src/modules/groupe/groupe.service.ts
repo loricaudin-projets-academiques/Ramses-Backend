@@ -4,6 +4,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { CreateGroupeDto } from './dto/create-groupe-dto';
 import { UpdateGroupeDto } from './dto/update-groupe-dto';
 import { UserService } from '../user/user.service';
+import {CreateUserDTO} from "../user/dto/create-user-dto";
 
 @Injectable()
 export class GroupeService {
@@ -15,26 +16,30 @@ export class GroupeService {
   async getGroupeById(id: number): Promise<Group> {
       return this.prisma.group.findUnique({
         where: { id },
+        include: this.getIncludes()
     })
   }
 
   async getAllGroupes(): Promise<Group[]> {
-    return this.prisma.group.findMany({})
+    return this.prisma.group.findMany({
+        include: this.getIncludes()
+    })
   }
 
   async createGroupe(data: CreateGroupeDto): Promise<Group> {
-    return this.prisma.group.create({
-      data,
-    });
+      data = this.refactorCreateDto(data);
+      return this.prisma.group.create({
+          data,
+          include: this.getIncludes()
+      });
   }
 
-  async updateGroupeById(id:number, data: UpdateGroupeDto): Promise<Group> {
+  async updateGroupeById(id:number, data: CreateGroupeDto): Promise<Group> {
+    data = this.refactorCreateDto(data);
     return this.prisma.group.update({
         where : {id},
-        data: {
-            name: data.name,
-            semester: data.semester,
-        }
+        data,
+        include: this.getIncludes()
     })
   }
 
@@ -91,4 +96,20 @@ export class GroupeService {
       }
     ]);
   }
+
+  getIncludes() {
+      return {
+          students: true,
+          notes: true,
+          schedules: true,
+      }
+  }
+
+    refactorCreateDto(data: CreateGroupeDto) {
+        if (!data.resourceCode) {
+            const { resourceCode, ...rest } = data;
+            data = rest;
+        }
+        return data
+    }
 }

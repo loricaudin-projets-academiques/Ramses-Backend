@@ -8,7 +8,7 @@ import {
     Post,
     Session,
     UseGuards, HttpException, Put, BadRequestException,
-    Logger
+    Logger, NotFoundException
 } from '@nestjs/common';
 import {NoteService} from './note.service';
 import {AuthRedirectGuard} from "../common/guards/auth.redirect.guard";
@@ -68,15 +68,25 @@ export class NoteController {
     ) {
         const user = await this.userService.getUserWithSession(session);
 
-        this.userService.checkPermissions(user, [{
-            roleToDenied:Role.STUDENT,
-            httpException: UnauthorizedException,
-            message: "Un étudiant n'a pas accès aux notes."
-        }]);
+        this.userService.checkPermissions(user, [
+            {
+                roleToDenied:Role.STUDENT,
+                httpException: UnauthorizedException,
+                message: "Un étudiant n'a pas accès aux notes."
+            },
+            {
+                roleToDenied:Role.STAFF,
+                httpException: UnauthorizedException,
+                message: "Un membre du staff n'a pas accès aux notes."
+            },
+        ]);
         if (!Number(id)) {
             throw new BadRequestException(`Invalid Note ID: ${id}`)
         }
         const note = await this.noteService.getNoteById(Number(id));
+        if (!note) {
+            throw new NotFoundException(`Note ${id} introuvable`);
+        }
         this.userService.checkPermissions(user, [
         {
             roleToDenied: Role.TEACHER,

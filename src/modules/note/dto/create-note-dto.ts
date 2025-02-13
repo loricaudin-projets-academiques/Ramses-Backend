@@ -1,9 +1,10 @@
 export class CreateNoteDto {
-    readonly assignedTeacherId: number;
-    readonly groupId: number;
+    assignedTeacherId: number;
+    groupId: number;
+    isDeposited?:boolean
     readonly subject: string;
-    readonly testDateTime: Date;
-    readonly depositDateTime: Date;
+    testDateTime: Date;
+    depositDateTime: Date;
     linkTomuss?: string;
     readonly description?: string;
 }

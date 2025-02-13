@@ -5,7 +5,6 @@ import { PrismaModule } from './prisma/prisma.module';
 import { UserModule } from './modules/user/user.module';
 import { ConfigModule } from '@nestjs/config';
 import { NoteModule } from './modules/note/note.module';
-import { Module } from '@nestjs/common';
 import { GroupeModule } from './modules/groupe/groupe.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { RgpdModule } from './rgpd/rgpd.module';
@@ -13,9 +12,18 @@ import { SecondRoleService } from './modules/second-role/second-role.service';
 import { SecondRoleModule } from './modules/second-role/second-role.module';
 import { EdtModule } from './edt/edt.module';
 import { InitModule } from './init/init.module';
+import { Module } from '@nestjs/common';
+import { MaquetteModule } from './modules/re/maquette/maquette.module';
+import { PlanificationModule } from './modules/re/plannification/planification.module';
+import { RessourceModule } from './modules/re/ressource/ressource.module';
+import { OfferModule } from './modules/offer/offer.module';
+
+import { ConsentModule } from './rgpd/consent/consent.module';
+import { OldPersonalDataModule } from './rgpd/old-personal-data/old-personal-data.module';
+
 import { AbsenceModule } from './absence/absence.module';
 @Module({
-  imports: [PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), GroupeModule, NoteModule, AdminModule, RgpdModule, SecondRoleModule, EdtModule, InitModule, AbsenceModule],
+  imports: [RessourceModule, PlanificationModule, MaquetteModule, OldPersonalDataModule, ConsentModule , PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), GroupeModule, NoteModule, AdminModule, RgpdModule, SecondRoleModule, OfferModule, EdtModule, InitModule, AbsenceModule],
   controllers: [AppController],
   providers: [AppService, PrismaService, SecondRoleService],
 })

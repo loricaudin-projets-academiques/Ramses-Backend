@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { Note, Prisma } from '@prisma/client';
-import {UpdateNoteDTO} from "./dto/update-note-dto";
+import { Note } from '@prisma/client';
 import {CreateNoteDto} from "./dto/create-note-dto";
 import * as puppeteer from 'puppeteer';
 @Injectable()
@@ -9,46 +8,33 @@ export class NoteService {
     constructor(private prisma: PrismaService) {}
 
     async createNote(data: CreateNoteDto, semestre: string): Promise<Note> {
-
+        data = this.refactorCreateDto(data);
       const group = this.prisma.group.findUnique({
           where: {
-              id: data.groupId
+              id: parseInt(data.groupId.toString())
           }
       })
       var datetest = new Date(data.testDateTime)
       const anneeSemestre = this.getSchoolYearPart(datetest, semestre);
-      data.linkTomuss = await this.generateLink(`${anneeSemestre}/${semestre}`, (await group).name, data.subject);
+      // data.linkTomuss = await this.generateLink(`${anneeSemestre}/${semestre}`, (await group).name, data.subject);
       return this.prisma.note.create({
-          data: {
-            assignedTeacherId: data.assignedTeacherId,
-            groupId: data.groupId,
-            subject: data.subject,
-            testDateTime: data.testDateTime,
-            depositDateTime: data.depositDateTime,
-            linkTomuss: data.linkTomuss,
-            description: data.description,
-          }
+          data,
+          include: this.getIncludes()
       });
     }
 
     async updateNote(
         id: number,
-        data: UpdateNoteDTO
+        data: CreateNoteDto
     ): Promise<Note> {
+        data = this.refactorCreateDto(data);
         return this.prisma.note.update({
             where: {
                 id: id,
-                assignedTeacherId: data.assignedTeacherId
+                assignedTeacherId: parseInt(data.assignedTeacherId.toString())
             },
-            data: {
-                subject: data.subject,
-                testDateTime: data.testDateTime,
-                depositDateTime: data.depositDateTime,
-                linkTomuss: data.linkTomuss,
-                isDeposited: data.isDeposited,
-                description: data.description,
-                groupId: data.groupId,
-            },
+            data,
+            include: this.getIncludes()
         });
     }
 
@@ -57,20 +43,14 @@ export class NoteService {
             where: {
                 assignedTeacherId: teacherId,
             },
-            include: {
-                assignedTeacher: true,
-                group: true,
-            },
+            include: this.getIncludes()
         });
     }
 
     async getNoteById(id: number): Promise<Note | null> {
         return this.prisma.note.findUnique({
             where: { id },
-            include: {
-                assignedTeacher: true,
-                group: true,
-            },
+            include: this.getIncludes()
         });
     }
 
@@ -81,10 +61,10 @@ export class NoteService {
     }
 
     async getAllNotes(): Promise<Note[]> {
-        return this.prisma.note.findMany();
+        return this.prisma.note.findMany({
+            include: this.getIncludes()
+        });
     }
-
-
 
     async generateLink(semestre: string, groupe: string, module: string): Promise<string> {
         if (!semestre || !groupe || !module) {
@@ -169,6 +149,23 @@ export class NoteService {
         } else {
             // Printemps : toujours l'année suivante si après août
             return month >= 8 ? year + 1 : year;
+        }
+    }
+    refactorCreateDto(data: CreateNoteDto) {
+        // @ts-ignore
+        if (data.isDeposited === '') {
+            data.isDeposited = false
+        }
+        data.assignedTeacherId = parseInt(data.assignedTeacherId.toString())
+        data.groupId = parseInt(data.groupId.toString())
+        data.depositDateTime = new Date(data.depositDateTime)
+        data.testDateTime = new Date(data.testDateTime)
+        return data
+    }
+    getIncludes() {
+        return {
+            assignedTeacher: true,
+            group: true,
         }
     }
 }
