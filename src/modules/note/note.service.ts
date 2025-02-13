@@ -91,16 +91,49 @@ export class NoteService {
             throw new NotFoundException(`Le groupe ${groupId} est introuvable.`)
         }
       const groupName = (await group).name
-      let identifiantgroup = "";
-      if(/G\d+/.test(groupName)){
-        identifiantgroup = "@_" + groupName.charAt(1);
-      } else if (/RA\d+/.test(groupName)){
-        identifiantgroup = "@_" + groupName.slice(-1)
-      } else if(/AGED/.test(groupName)){
-        identifiantgroup = "@_4"
-      }
 
-      return  "https://tomuss.univ-lyon1.fr/" + semestre + "/" + ressource.codeApogee + identifiantgroup
+      let identifiantgroup = "";
+      let anneeSemestre = semestre
+
+      if(group.semester == "ANNEE"){ // Force au Suivi de promo
+        anneeSemestre = semestre.substring(0,5) + "Automne"
+      }
+      console.log(ressource.label)
+      if ((ressource.codeApogee).startsWith("UE")){
+        if(/G\d+/.test(groupName)){
+          identifiantgroup = "@_" + groupName.charAt(1);
+        } else if (/RA\d+/.test(groupName)){
+          if(/RA\d+[AB]/.test(groupName))
+            identifiantgroup = "@_" + groupName.slice(-2, -1)
+          else
+            identifiantgroup = "@_" + groupName.slice(-1)
+        } else if(/AGED/.test(groupName)){
+          identifiantgroup = "@_4"
+        }
+
+        if (/ASPE.*/.test(groupName)){
+          if (Number(ressource.label.charAt(2))%2 ===0){
+            anneeSemestre = semestre.substring(0,5) + "Printemps"
+          } else {
+            anneeSemestre = semestre.substring(0,5) + "Automne"
+          }
+        } else {
+          if (Number(ressource.label.charAt(1))%2 ===0){
+            anneeSemestre = semestre.substring(0,5) + "Printemps"
+          } else {
+            anneeSemestre = semestre.substring(0,5) + "Automne"
+          }
+        }
+
+
+      }
+      console.log(anneeSemestre)
+      if (group.semester === Semester.ANNEE && anneeSemestre.substring(5) === "Printemps") {
+        
+        anneeSemestre = (Number(anneeSemestre.substring(0,4)) +1).toString() + anneeSemestre.substring(4)
+      } 
+
+      return  "https://tomuss.univ-lyon1.fr/" + anneeSemestre + "/" + ressource.codeApogee + identifiantgroup
     }
 
     private getSchoolYearPart(date: Date, semestre: string): number {
