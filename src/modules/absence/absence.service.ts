@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
+import { PrismaService } from '../../prisma/prisma.service';
 import { Absence } from '@prisma/client';
 import { AbsenceStatus } from '@prisma/client';
 import { AbsenceStats } from './absence.interface';
@@ -9,8 +9,14 @@ export class AbsenceService {
   constructor(private prisma: PrismaService) {}
 
   async createAbsence(absence: Omit<Absence, 'id'>): Promise<Absence> {
-    return this.prisma.absence.create({ data: absence });
+    try {
+      return await this.prisma.absence.create({ data: absence });
+    } catch (error) {
+      console.error('Erreur lors de la création d\'une absence :', error);
+      throw new Error('Impossible de créer l\'absence.');
+    }
   }
+  
 
   async getAllAbsences(): Promise<Absence[]> {
     return this.prisma.absence.findMany({
