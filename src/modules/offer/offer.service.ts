@@ -1,3 +1,15 @@
+import {
+  BadRequestException,
+  Body,
+  Controller, Delete,
+  Get,
+  Param,
+  Post,
+  Put,
+  Session,
+  UnauthorizedException,
+} from '@nestjs/common';
+import {UserService} from "../user/user.service";
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { Offer } from '@prisma/client';
@@ -8,7 +20,7 @@ import { CreateOfferDto } from './dto/create-offer.dto';
 @Injectable()
 export class OfferService {
 
-  constructor(private prisma: PrismaService) { }
+  constructor(private prisma: PrismaService, private userService: UserService) { }
 
 
 
@@ -25,19 +37,23 @@ export class OfferService {
   }
 
 
+  async getOffersByStudent(@Session() session: Record<string, any>): Promise<Offer[]> {
+    const user = await this.userService.getUserById(session.userId);
+    if (!user) {
+      throw new UnauthorizedException('Utilisateur non autorisé');
+    }
+    return this.prisma.offer.findMany({
+      where: { studentId: user.id },
+    });
+  }
+
 
   async getOfferById(id: number): Promise<Offer> {
     const offer = await this.prisma.offer.findUnique({
-      where: { id },
+      where: { id: id },
     });
-
-    if (!offer) {
-      throw new NotFoundException(`L'offre avec l'ID ${id} n'existe pas !`);
-    }
-
     return offer;
   }
-
 
 
   async updateOffer(id: number, offerData: UpdateOfferDto): Promise<Offer> {
