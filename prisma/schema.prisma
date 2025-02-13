@@ -199,6 +199,12 @@ model Group {
   notes        Note[]     @relation("GroupNotes")
 }
 
+model resourceApogee {
+  id           Int        @id @default(autoincrement())
+  codeApogee   String
+  label        String
+}
+
 model Note {
   id                Int      @id @default(autoincrement())
   subject           String

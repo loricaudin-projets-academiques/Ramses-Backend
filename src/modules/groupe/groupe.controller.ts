@@ -95,4 +95,12 @@ export class GroupeController {
     }
     return this.groupeService.deleteGroupById(Number(id));
   }
+
+  @Get(':id/courseName')
+  async getCourseByGroupId(
+    @Session() session: Record<string, any>,
+    @Param('id') id: string
+  ){
+    return this.groupeService.getCourseNamesByGroup(Number(id));
+  }
 }

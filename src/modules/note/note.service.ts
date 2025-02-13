@@ -1,22 +1,26 @@
-import { Injectable } from '@nestjs/common';
+import {Injectable, NotFoundException} from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { Note } from '@prisma/client';
+import {Note, Semester} from '@prisma/client';
 import {CreateNoteDto} from "./dto/create-note-dto";
 import * as puppeteer from 'puppeteer';
 @Injectable()
 export class NoteService {
     constructor(private prisma: PrismaService) {}
 
-    async createNote(data: CreateNoteDto, semestre: string): Promise<Note> {
+    async createNote(data: CreateNoteDto): Promise<Note> {
         data = this.refactorCreateDto(data);
-      const group = this.prisma.group.findUnique({
+      const group = await this.prisma.group.findUnique({
           where: {
               id: parseInt(data.groupId.toString())
           }
       })
+        if (!group) {
+            throw new NotFoundException(`Le groupe ${data.groupId} est introuvable.`)
+        }
+      const semester = group.semester.valueOf();
       var datetest = new Date(data.testDateTime)
-      const anneeSemestre = this.getSchoolYearPart(datetest, semestre);
-      // data.linkTomuss = await this.generateLink(`${anneeSemestre}/${semestre}`, (await group).name, data.subject);
+      const anneeSemestre = this.getSchoolYearPart(datetest, semester.charAt(0).toUpperCase() + semester.slice(1).toLowerCase());
+      data.linkTomuss = await this.generateLink(`${anneeSemestre}/${semester.charAt(0).toUpperCase() + semester.slice(1).toLowerCase()}`, group.name, data.subject);
       return this.prisma.note.create({
           data,
           include: this.getIncludes()
@@ -143,7 +147,7 @@ export class NoteService {
     private getSchoolYearPart(date: Date, semestre: string): number {
         const year = date.getFullYear();
         const month = date.getMonth(); // Les mois sont indexés de 0 (janvier) à 11 (décembre)
-        if (semestre == "Automne") {
+        if (semestre == Semester.AUTOMNE) {
             // Automne : toujours l'année actuelle si après août
             return month >= 8 ? year : year - 1;
         } else {

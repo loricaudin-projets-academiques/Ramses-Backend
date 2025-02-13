@@ -1,184 +1,324 @@
 {
     "groups": [
         {
+            "name": "G1S1",
+            "resourceCode": 12094,
+            "semestre": "AUTOMNE"
+        },
+        {
             "name": "G1S1A",
-            "resourceCode": 12096
+            "resourceCode": 12096,
+            "semestre": "AUTOMNE"
         },
         {
             "name": "G1S1B",
-            "resourceCode": 12102
+            "resourceCode": 12102,
+            "semestre": "AUTOMNE"
+        },
+        {
+            "name": "G2S1",
+            "resourceCode": 12372,
+            "semestre": "AUTOMNE"
         },
         {
             "name": "G2S1A",
-            "resourceCode": 12403
+            "resourceCode": 12403,
+            "semestre": "AUTOMNE"
         },
         {
             "name": "G2S1B",
-            "resourceCode": 12406
+            "resourceCode": 12406,
+            "semestre": "AUTOMNE"
+        },
+        {
+            "name": "G3S1",
+            "resourceCode": 12408,
+            "semestre": "AUTOMNE"
         },
         {
             "name": "G3S1A",
-            "resourceCode": 12419
+            "resourceCode": 12419,
+            "semestre": "AUTOMNE"
         },
         {
             "name": "G3S1B",
-            "resourceCode": 12425
+            "resourceCode": 12425,
+            "semestre": "AUTOMNE"
+        },
+        {
+            "name": "G4S1",
+            "resourceCode": 12417,
+            "semestre": "AUTOMNE"
         },
         {
             "name": "G4S1A",
-            "resourceCode": 12424
+            "resourceCode": 12424,
+            "semestre": "AUTOMNE"
         },
         {
             "name": "G4S1B",
-            "resourceCode": 12444
+            "resourceCode": 12444,
+            "semestre": "AUTOMNE"
+        },
+        {
+            "name": "G5S1",
+            "resourceCode": 12449,
+            "semestre": "AUTOMNE"
         },
         {
             "name": "G5S1A",
-            "resourceCode": 12460
+            "resourceCode": 12460,
+            "semestre": "AUTOMNE"
         },
         {
             "name": "G5S1B",
-            "resourceCode": 12461
+            "resourceCode": 12461,
+            "semestre": "AUTOMNE"
+        },
+        {
+            "name": "G1S3",
+            "resourceCode": 35704,
+            "semestre": "AUTOMNE"
         },
         {
             "name": "G1S3A",
-            "resourceCode": 35708
+            "resourceCode": 35708,
+            "semestre": "AUTOMNE"
         },
         {
             "name": "G1S3B",
-            "resourceCode": 35709
+            "resourceCode": 35709,
+            "semestre": "AUTOMNE"
+        },
+        {
+            "name": "G2S3",
+            "resourceCode": 35705,
+            "semestre": "AUTOMNE"
         },
         {
             "name": "G2S3A",
-            "resourceCode": 35710
+            "resourceCode": 35710,
+            "semestre": "AUTOMNE"
         },
         {
             "name": "G2S3B",
-            "resourceCode": 35713
+            "resourceCode": 35713,
+            "semestre": "AUTOMNE"
         },
         {
             "name": "G3S3S4",
-            "resourceCode": 35714
+            "resourceCode": 35714,
+            "semestre": "ANNEE"
+        },
+        {
+            "name": "G4S3",
+            "resourceCode": 35707,
+            "semestre": "AUTOMNE"
         },
         {
             "name": "G4S3A",
-            "resourceCode": 35717
+            "resourceCode": 35717,
+            "semestre": "AUTOMNE"
         },
         {
             "name": "G4S3B",
-            "resourceCode": 35718
+            "resourceCode": 35718,
+            "semestre": "AUTOMNE"
         },
         {
             "name": "ASPE_A",
-            "resourceCode": 9272
+            "resourceCode": 9272,
+            "semestre": "ANNEE"
         },
         {
             "name": "ASPE_B",
-            "resourceCode": 18783
+            "resourceCode": 18783,
+            "semestre": "ANNEE"
+        },
+        {
+            "name": "G1S2",
+            "resourceCode": 51541,
+            "semestre": "PRINTEMPS"
         },
         {
             "name": "G1S2A",
-            "resourceCode": 51542
+            "resourceCode": 51542,
+            "semestre": "PRINTEMPS"
         },
         {
             "name": "G1S2B",
-            "resourceCode": 51543
+            "resourceCode": 51543,
+            "semestre": "PRINTEMPS"
+        },
+        {
+            "name": "G2S2",
+            "resourceCode": 51544,
+            "semestre": "PRINTEMPS"
         },
         {
             "name": "G2S2A",
-            "resourceCode": 51545
+            "resourceCode": 51545,
+            "semestre": "PRINTEMPS"
         },
         {
             "name": "G2S2B",
-            "resourceCode": 51546
+            "resourceCode": 51546,
+            "semestre": "PRINTEMPS"
+        },
+        {
+            "name": "G3S2",
+            "resourceCode": 51547,
+            "semestre": "PRINTEMPS"
         },
         {
             "name": "G3S2A",
-            "resourceCode": 51548
+            "resourceCode": 51548,
+            "semestre": "PRINTEMPS"
         },
         {
             "name": "G3S2B",
-            "resourceCode": 51549
+            "resourceCode": 51549,
+            "semestre": "PRINTEMPS"
+        },
+        {
+            "name": "G4S2",
+            "resourceCode": 51550,
+            "semestre": "PRINTEMPS"
         },
         {
             "name": "G4S2A",
-            "resourceCode": 51551
+            "resourceCode": 51551,
+            "semestre": "PRINTEMPS"
         },
         {
             "name": "G4S2B",
-            "resourceCode": 51552
+            "resourceCode": 51552,
+            "semestre": "PRINTEMPS"
+        },
+        {
+            "name": "G5S2",
+            "resourceCode": 51553,
+            "semestre": "PRINTEMPS"
         },
         {
             "name": "G5S2A",
-            "resourceCode": 51554
+            "resourceCode": 51554,
+            "semestre": "PRINTEMPS"
         },
         {
             "name": "G5S2B",
-            "resourceCode": 51555
+            "resourceCode": 51555,
+            "semestre": "PRINTEMPS"
+        },
+        {
+            "name": "G1S4",
+            "resourceCode": 10083,
+            "semestre": "PRINTEMPS"
         },
         {
             "name": "G1S4A",
-            "resourceCode": 85875
+            "resourceCode": 85875,
+            "semestre": "PRINTEMPS"
         },
         {
             "name": "G1S4B",
-            "resourceCode": 85876
+            "resourceCode": 85876,
+            "semestre": "PRINTEMPS"
+        },
+        {
+            "name": "G2S4",
+            "resourceCode": 51527,
+            "semestre": "PRINTEMPS"
         },
         {
             "name": "G2S4A",
-            "resourceCode": 85873
+            "resourceCode": 85873,
+            "semestre": "PRINTEMPS"
         },
         {
             "name": "G2S4B",
-            "resourceCode": 85874
+            "resourceCode": 85874,
+            "semestre": "PRINTEMPS"
+        },
+        {
+            "name": "G4S4",
+            "resourceCode": 85872,
+            "semestre": "PRINTEMPS"
         },
         {
             "name": "G4S4A",
-            "resourceCode": 85877
+            "resourceCode": 85877,
+            "semestre": "PRINTEMPS"
         },
         {
             "name": "G4S4B",
-            "resourceCode": 85878
+            "resourceCode": 85878,
+            "semestre": "PRINTEMPS"
+        },
+        {
+            "name": "BUT3 RA1",
+            "resourceCode": 6159,
+            "semestre": "ANNEE"
         },
         {
             "name": "BUT3 RA1A",
-            "resourceCode": 6161
+            "resourceCode": 6161,
+            "semestre": "ANNEE"
         },
         {
             "name": "BUT3 RA1B",
-            "resourceCode": 6163
+            "resourceCode": 6163,
+            "semestre": "ANNEE"
+        },
+        {
+            "name": "BUT3 RA2",
+            "resourceCode": 6160,
+            "semestre": "ANNEE"
         },
         {
             "name": "BUT3 RA2A",
-            "resourceCode": 6165
+            "resourceCode": 6165,
+            "semestre": "ANNEE"
         },
         {
             "name": "BUT3 RA2B",
-            "resourceCode": 6168
+            "resourceCode": 6168,
+            "semestre": "ANNEE"
+        },
+        {
+            "name": "BUT3 RA3",
+            "resourceCode": 14043,
+            "semestre": "ANNEE"
         },
         {
             "name": "BUT3 RA3A",
-            "resourceCode": 14059
+            "resourceCode": 14059,
+            "semestre": "ANNEE"
         },
         {
             "name": "BUT3 RA3B",
-            "resourceCode": 14064
+            "resourceCode": 14064,
+            "semestre": "ANNEE"
         },
         {
             "name": "BUT3 DACS",
-            "resourceCode": 6136
+            "resourceCode": 6136,
+            "semestre": "ANNEE"
         },
         {
             "name": "BUT3 AGED",
-            "resourceCode": 6048
+            "resourceCode": 6048,
+            "semestre": "ANNEE"
         },
         {
             "name": "LP DevOps",
-            "resourceCode": 9319
+            "resourceCode": 9319,
+            "semestre": "ANNEE"
         },
         {
             "name": "LPESSIR",
-            "resourceCode": 5700
+            "resourceCode": 5700,
+            "semestre": "ANNEE"
         }
     ]
 }
