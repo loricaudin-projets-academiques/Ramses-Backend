@@ -132,7 +132,7 @@ CREATE TABLE `ResourceApogee` (
 -- CreateTable
 CREATE TABLE `Note` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
-    `subject` VARCHAR(191) NOT NULL,
+    `subjectId` INTEGER NOT NULL,
     `testDateTime` DATETIME(3) NOT NULL,
     `depositDateTime` DATETIME(3) NOT NULL,
     `linkTomuss` VARCHAR(191) NULL,
@@ -410,6 +410,9 @@ ALTER TABLE `Schedule` ADD CONSTRAINT `Schedule_groupId_fkey` FOREIGN KEY (`grou
 
 -- AddForeignKey
 ALTER TABLE `Schedule` ADD CONSTRAINT `Schedule_courseId_fkey` FOREIGN KEY (`courseId`) REFERENCES `Course`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Note` ADD CONSTRAINT `Note_subjectId_fkey` FOREIGN KEY (`subjectId`) REFERENCES `ResourceApogee`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Note` ADD CONSTRAINT `Note_assignedTeacherId_fkey` FOREIGN KEY (`assignedTeacherId`) REFERENCES `User`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;

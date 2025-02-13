@@ -6,10 +6,11 @@ import {NoteService} from "../note/note.service";
 import {GroupeService} from "../groupe/groupe.service";
 import {PrismaModule} from "../../prisma/prisma.module";
 import {SecondRoleService} from "../second-role/second-role.service";
+import {ResourceApogeeService} from "../resource-apogee/resource-apogee.service";
 
 @Module({
   imports: [PrismaModule],
-  providers: [AdminService, UserService, NoteService, GroupeService, SecondRoleService],
+  providers: [AdminService, UserService, NoteService, GroupeService, SecondRoleService, ResourceApogeeService],
   controllers: [AdminController]
 })
 export class AdminModule {}

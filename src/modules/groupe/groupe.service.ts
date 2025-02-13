@@ -56,6 +56,7 @@ export class GroupeService {
           students: true,
           notes: true,
           schedules: true,
+          resourceModules: true
         }
       })
       if (!group) {
@@ -66,7 +67,7 @@ export class GroupeService {
       }[] = [];
       for (const note of group.notes) {
         res.push({
-            message: `Note => Id: ${note.id}, Sujet: ${note.subject}.`
+            message: `Note => Id: ${note.id}.`
         });
       }
       for (const schedule of group.schedules) {

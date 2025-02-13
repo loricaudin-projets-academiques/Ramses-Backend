@@ -2,7 +2,7 @@ export class CreateNoteDto {
     assignedTeacherId: number;
     groupId: number;
     isDeposited?:boolean
-    readonly subject: string;
+    subjectId: number;
     testDateTime: Date;
     depositDateTime: Date;
     linkTomuss?: string;

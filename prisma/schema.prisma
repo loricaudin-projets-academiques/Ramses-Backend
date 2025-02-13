@@ -205,19 +205,21 @@ model ResourceApogee {
   codeApogee String
   label      String
   groups     Group[]
+  notes      Note[]
 }
 
 model Note {
-  id                Int      @id @default(autoincrement())
-  subject           String
+  id                Int            @id @default(autoincrement())
+  subject           ResourceApogee @relation(fields: [subjectId], references: [id])
+  subjectId         Int
   testDateTime      DateTime
   depositDateTime   DateTime
   linkTomuss        String?
-  isDeposited       Boolean  @default(false)
+  isDeposited       Boolean        @default(false)
   description       String?
-  assignedTeacher   User     @relation("AssignedTeacher", fields: [assignedTeacherId], references: [id], onDelete: Cascade)
+  assignedTeacher   User           @relation("AssignedTeacher", fields: [assignedTeacherId], references: [id], onDelete: Cascade)
   assignedTeacherId Int
-  group             Group    @relation("GroupNotes", fields: [groupId], references: [id])
+  group             Group          @relation("GroupNotes", fields: [groupId], references: [id])
   groupId           Int
 }
 

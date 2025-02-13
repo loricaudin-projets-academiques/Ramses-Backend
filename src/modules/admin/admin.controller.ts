@@ -20,6 +20,7 @@ import {CreateSecondRoleDto} from "../second-role/dto/create-second-role-dto";
 import {SecondRoleService} from "../second-role/second-role.service";
 import {CreateNoteDto} from "../note/dto/create-note-dto";
 import {UpdateNoteDTO} from "../note/dto/update-note-dto";
+import {ResourceApogeeService} from "../resource-apogee/resource-apogee.service";
 
 @Controller('admin')
 export class AdminController {
@@ -29,6 +30,7 @@ export class AdminController {
         private readonly noteService: NoteService,
         private readonly groupeService: GroupeService,
         private readonly secondRoleService: SecondRoleService,
+        private readonly resourceApogeeService: ResourceApogeeService
     ) {}
 
     @Get('notes')
@@ -301,6 +303,15 @@ export class AdminController {
         const user = await this.userService.getUserWithSession(session);
         await this.checkPermission(user);
         return this.userService.addManyUsersCSV(users);
+    }
+
+    @Get('resource-apogees')
+    async getResourceApogees(
+        @Session() session: Record<string, any>,
+    ) {
+        const user = await this.userService.getUserWithSession(session);
+        await this.checkPermission(user);
+        return this.resourceApogeeService.getAllSecondRoles();
     }
 
     async checkPermission(user: User, rolesToIgnore:Role[] = []): Promise<void> {

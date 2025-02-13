@@ -8,19 +8,28 @@ export class NoteService {
     constructor(private prisma: PrismaService) {}
 
     async createNote(data: CreateNoteDto): Promise<Note> {
-        data = this.refactorCreateDto(data);
+      data = this.refactorCreateDto(data);
       const group = await this.prisma.group.findUnique({
           where: {
               id: parseInt(data.groupId.toString())
           }
       })
-        if (!group) {
-            throw new NotFoundException(`Le groupe ${data.groupId} est introuvable.`)
-        }
-      const semester = group.semester.valueOf();
+      if (!group) {
+          throw new NotFoundException(`Le groupe ${data.groupId} est introuvable.`)
+      }
+      const subject = await this.prisma.resourceApogee.findUnique({
+          where: {
+              id: parseInt(data.subjectId.toString())
+          },
+      })
+      if (!subject) {
+          throw new NotFoundException(`Le sujet ${data.subjectId} est introuvable.`)
+
+      }
+      const semester = group.semester;
       var datetest = new Date(data.testDateTime);
       const anneeSemestre = this.getSchoolYearPart(datetest, semester.charAt(0).toUpperCase() + semester.slice(1).toLowerCase());
-      data.linkTomuss = await this.generateLink(`${anneeSemestre}/${semester.charAt(0).toUpperCase() + semester.slice(1).toLowerCase()}`, group.name, data.subject);
+      // data.linkTomuss = await this.generateLink(`${anneeSemestre}/${semester.charAt(0).toUpperCase() + semester.slice(1).toLowerCase()}`, , subject.label);
       return this.prisma.note.create({
           data,
           include: this.getIncludes()
@@ -162,6 +171,7 @@ export class NoteService {
         }
         data.assignedTeacherId = parseInt(data.assignedTeacherId.toString())
         data.groupId = parseInt(data.groupId.toString())
+        data.subjectId = parseInt(data.subjectId.toString())
         data.depositDateTime = new Date(data.depositDateTime)
         data.testDateTime = new Date(data.testDateTime)
         return data
@@ -170,6 +180,7 @@ export class NoteService {
         return {
             assignedTeacher: true,
             group: true,
+            subject: true,
         }
     }
 }
