@@ -53,7 +53,7 @@ export class AdminController {
         if (!teacher) {
             throw new NotFoundException(`Le professeur ${createNoteDto.assignedTeacherId} est introuvable.`)
         }
-        return this.noteService.createNote(createNoteDto, group.semester)
+        return this.noteService.createNote(createNoteDto, String(group.semester).charAt(0).toUpperCase() + String(group.semester).slice(1))
     }
     @Put('note/:id')
     async updateNote(
