@@ -27,10 +27,11 @@ export class AbsenceController {
   }
 
   @Get('user/:userId')
-  async getAbsencesByUserId(@Param('userId') userId: number): Promise<Absence[]> {
-    return this.absenceService.getAbsencesByUserId(userId);
+  async getAbsencesByUserId(@Param('userId') userId: string): Promise<Absence[]> {
+    return this.absenceService.getAbsencesByUserId(+userId);
   }
 
+  
   @Put(':id')
   async updateAbsence(
     @Param('id') id: string,
