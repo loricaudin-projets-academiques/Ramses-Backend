@@ -144,7 +144,8 @@ enum AbsenceStatus {
 
 model Absence {
   id               Int           @id @default(autoincrement())
-  date             DateTime
+  dateDebut        DateTime
+  dateFin          DateTime
   justification    String?
   status           AbsenceStatus
   userId           Int

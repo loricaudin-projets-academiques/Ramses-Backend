@@ -14,7 +14,7 @@ export class AbsenceService {
 
   async getAllAbsences(): Promise<Absence[]> {
     return this.prisma.absence.findMany({
-      orderBy: { date: 'desc' },
+      orderBy: { dateDebut: 'desc' },
       include: { user: true },
     });
   }
@@ -29,7 +29,7 @@ export class AbsenceService {
   async getAbsencesByUserId(userId: number): Promise<Absence[]> {
     return this.prisma.absence.findMany({
       where: { userId },
-      orderBy: { date: 'desc' },
+      orderBy: { dateDebut: 'desc' },
       include: { user: true },
     });
   }
