@@ -5,6 +5,7 @@ import { MessageNotifModel } from './dto/message-notif.model';
 import { StateNotif } from '@prisma/client';
 import { OldPersonalDataService } from '../old-personal-data/old-personal-data.service';
 import { RgpdLogService } from '../rgpd-log/rgpd-log.service';
+import { UserService } from 'src/modules/user/user.service';
 
 @Injectable()
 export class NotificationRgpdService {
@@ -69,7 +70,8 @@ export class NotificationRgpdService {
 
     constructor(private prisma: PrismaService,
         private oldPersonalDataService: OldPersonalDataService,
-        private rgpdLogService: RgpdLogService
+        private rgpdLogService: RgpdLogService, 
+        private userService : UserService
     ) { }
 
     public async getAllNotificationRgpdForUser(userId: number): Promise<NotificationRgpd[]> {
@@ -219,9 +221,18 @@ export class NotificationRgpdService {
                 }
             });
             const newNotif = await this.createNotificationRgpd(userId, 'ADMIN', message, data, stateNotif);
+            if(state === 0) {
+                this.setActionUserDeleting(userId, notif.purpose); 
+            }
             return oldNotif;
         } else {
             return null;
+        }
+    }
+
+    setActionUserDeleting(userId : number, typeDeleting : TypeData) {
+        if(typeDeleting == 'DELETED_ALL') {
+            this.userService.deleteAllDataUserByUserId(userId); 
         }
     }
 

@@ -13,8 +13,11 @@ import { SecondRoleService } from './modules/second-role/second-role.service';
 import { SecondRoleModule } from './modules/second-role/second-role.module';
 import { EdtModule } from './edt/edt.module';
 import { InitModule } from './init/init.module';
+import { ConsentModule } from './rgpd/consent/consent.module';
+import { OldPersonalDataModule } from './rgpd/old-personal-data/old-personal-data.module';
+
 @Module({
-  imports: [PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), GroupeModule, NoteModule, AdminModule, RgpdModule, SecondRoleModule, EdtModule, InitModule],
+  imports: [PrismaModule, UserModule, OldPersonalDataModule, ConsentModule, ConfigModule.forRoot({ isGlobal: true }), GroupeModule, NoteModule, AdminModule, RgpdModule, SecondRoleModule, EdtModule, InitModule],
   controllers: [AppController],
   providers: [AppService, PrismaService, SecondRoleService],
 })

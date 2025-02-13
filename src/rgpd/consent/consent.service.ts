@@ -77,6 +77,8 @@ export class ConsentService {
         }
     ]
 
+
+
     private typeRgpdLog: number = 1;
     private actionNameRgpdLog: string = 'Consentement';
 
@@ -93,14 +95,14 @@ export class ConsentService {
             throw new Error(`User with ID ${userId} not found`);
         }
 
-        const existingConsent = await this.prisma.consentLog.findFirst({
+        const existingConsent = await this.prisma.consentLog.findMany({
             where: {
-                userId,
-                purposeId: data.purposeId,
+                userId : userId, 
+                purposeId: data.purposeId
             },
         });
 
-        if (!existingConsent) {
+        if (existingConsent.length === 0) {
             return await this.prisma.consentLog.create({
                 data: {
                     userId: userId,
@@ -113,6 +115,7 @@ export class ConsentService {
     }
 
     async getConsentByUserIdAndByPurpose(userId: number, typeConsent: number): Promise<ConsentLog> {
+        this.createAllConsent(userId); 
         return this.prisma.consentLog.findFirst({
             where: {
                 AND: [
