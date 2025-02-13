@@ -115,7 +115,7 @@ export class ConsentService {
     }
 
     async getConsentByUserIdAndByPurpose(userId: number, typeConsent: number): Promise<ConsentLog> {
-        this.createAllConsent(userId); 
+        await this.createAllConsent(userId);
         return this.prisma.consentLog.findFirst({
             where: {
                 AND: [
