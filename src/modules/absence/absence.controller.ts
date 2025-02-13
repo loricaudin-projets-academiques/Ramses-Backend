@@ -55,10 +55,11 @@ export class AbsenceController {
     return this.absenceService.updateAbsenceJustification(id, justificationURL);
   }
 
-  @Delete(':id')
-  async deleteAbsence(@Param('id') id: number): Promise<Absence> {
-    return this.absenceService.deleteAbsence(id);
-  }
+  @Delete('remove/:id')
+async deleteAbsence(@Param('id') id: string): Promise<Absence> {
+  return this.absenceService.deleteAbsence(+id);
+}
+
 
   @Get('stats')
   async getAbsenceStats(): Promise<AbsenceStats> {
