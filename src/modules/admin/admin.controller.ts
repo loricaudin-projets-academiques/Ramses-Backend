@@ -89,6 +89,19 @@ export class AdminController {
         }
         return this.noteService.getNoteById(Number(id));
     }
+    @Delete('note/:id')
+    async deleteNote(
+        @Session() session: Record<string, any>,
+        @Param('id') id: string
+    ) {
+        const user = await this.userService.getUserWithSession(session);
+        await this.checkPermission(user);
+        if (!Number(id)) {
+            throw new BadRequestException(`Invalid Note ID: ${id}`)
+        }
+        return this.noteService.deleteNoteById(Number(id))
+    }
+
     @Get('users')
     async getUsersAdmin(
         @Session() session: Record<string, any>,
