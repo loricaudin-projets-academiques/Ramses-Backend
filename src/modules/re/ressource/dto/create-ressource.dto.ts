@@ -28,4 +28,10 @@ export class CreateRessourceDto {
   @IsInt()
   @IsNotEmpty()
   maquetteId: number;
+
+  @IsInt()
+  @IsOptional()
+  teacherId?: number;
+
+
 }

@@ -87,6 +87,7 @@ model User {
   notifications   Notification[]
   candidatures    StageCandidature[]
   grades          Grade[]
+  ressource       Ressource[]
   documents       Document[]
   rgpdLogs        RgpdLog[]
   availabilities  Availability[]
@@ -169,7 +170,10 @@ model Schedule {
   group      Group?   @relation(fields: [groupId], references: [id])
   groupId    Int?
   courseId   Int?
+  ressource    Ressource? @relation(fields: [ressourceId], references: [id])
+  ressourceId  Int?
   course     Course?  @relation(fields: [courseId], references: [id])
+  validate    Boolean   @default(false)
 }
 
 model GradeType {
@@ -369,10 +373,13 @@ model Ressource {
   heuresCM        Int           // Volume horaire total CM
   heuresTD        Int           // Volume horaire total TD
   heuresTP        Int           // Volume horaire total TP
+  teacher         User?       @relation(fields: [teacherId], references: [id])
+  teacherId       Int?       
   maquette        Maquette      @relation(fields: [maquetteId], references: [id])
   maquetteId      Int
   affectations    Affectation[]
   planifications  Planification[]
+  schedule        Schedule[]
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 

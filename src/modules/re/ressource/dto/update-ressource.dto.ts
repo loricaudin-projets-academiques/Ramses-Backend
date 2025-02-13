@@ -31,5 +31,11 @@ export class UpdateRessourceDto {
     @IsOptional()
     @IsInt()
     maquetteId?: number;
+
+     
+     @IsOptional()
+     @IsInt()
+    teacherId?: number;
+    
   }
   

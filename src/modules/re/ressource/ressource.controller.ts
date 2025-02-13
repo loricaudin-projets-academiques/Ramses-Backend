@@ -31,4 +31,9 @@ export class RessourceController {
   remove(@Param('id') id: string) {
     return this.ressourceService.remove(+id);
   }
+
+  @Get('by-teacher/:teacherId')
+async getResourcesByTeacher(@Param('teacherId') teacherId: string) {
+  return await this.ressourceService.getResourcesByTeacher(+teacherId);
+}
 }
