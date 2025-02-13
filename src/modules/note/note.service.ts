@@ -1,6 +1,6 @@
 import {Injectable, NotFoundException} from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import {Note, Semester} from '@prisma/client';
+import {Group, Note, ResourceApogee, Semester} from '@prisma/client';
 import {CreateNoteDto} from "./dto/create-note-dto";
 import * as puppeteer from 'puppeteer';
 @Injectable()
@@ -29,6 +29,7 @@ export class NoteService {
       const semester = group.semester;
       var datetest = new Date(data.testDateTime);
       const anneeSemestre = this.getSchoolYearPart(datetest, semester.charAt(0).toUpperCase() + semester.slice(1).toLowerCase());
+      data.linkTomuss = await this.generateLink(group, `${anneeSemestre}/${semester.charAt(0).toUpperCase() + semester.slice(1).toLowerCase()}`, subject)
       // data.linkTomuss = await this.generateLink(`${anneeSemestre}/${semester.charAt(0).toUpperCase() + semester.slice(1).toLowerCase()}`, , subject.label);
       return this.prisma.note.create({
           data,
@@ -79,84 +80,54 @@ export class NoteService {
         });
     }
 
-    async generateLink(semestre: string, groupe: string, module: string): Promise<string> {
-        if (!semestre || !groupe || !module) {
-          throw new Error('Paramètres manquants : semestre, groupe, module');
+
+
+  async generateLink(group: Group, semestre: string, ressource: ResourceApogee): Promise<string> {
+      const groupName = group.name
+
+      let identifiantgroup = "";
+      let anneeSemestre = semestre
+
+      if(group.semester == "ANNEE"){
+        anneeSemestre = semestre.substring(0,5) + "Automne"
+      }
+      if ((ressource.codeApogee).startsWith("UE")){
+        if(/G\d+/.test(groupName)){
+          identifiantgroup = "@_" + groupName.charAt(1);
+        } else if (/RA\d+/.test(groupName)){
+          if(/RA\d+[AB]/.test(groupName))
+            identifiantgroup = "@_" + groupName.slice(-2, -1)
+          else
+            identifiantgroup = "@_" + groupName.slice(-1)
+        } else if(/AGED/.test(groupName)){
+          identifiantgroup = "@_4"
         }
-        
-        const browser = await puppeteer.launch({
-          headless: true, // Pas de fenêtre de navigateur
-        });
 
-        try {
-          const page = await browser.newPage();
-
-          // Accéder à la page du générateur
-          await page.goto('https://perso.liris.cnrs.fr/pierre-antoine.champin/enseignement/glt/', {
-            waitUntil: 'networkidle0',
-          });
-
-          // Sélectionner les options dans les menus déroulants
-          await page.select('#semestre', semestre);
-
-          // Utiliser la fonction findOptionInSelect pour trouver l'option du groupe
-          const groupeValue = await this.findOptionInSelect(page, '#groupe', groupe);
-          await page.select('#groupe', groupeValue);
-
-          // Utiliser la fonction findOptionInSelect pour trouver l'option du module
-          const moduleValue = await this.findOptionInSelect(page, '#module', module);
-          await page.select('#module', moduleValue);
-
-          // Attendre que le lien soit généré
-          await page.waitForSelector('#tomuss[href]');
-          const generatedLink = await page.$eval('#tomuss', (a: HTMLAnchorElement) => a.href);
-
-          return generatedLink;
-        } catch (error) {
-          console.error('Erreur lors de la génération du lien:', error);
-          throw new Error('Erreur lors de la génération du lien');
-        } finally {
-          await browser.close();
+        if (/ASPE.*/.test(groupName)){
+          if (Number(ressource.label.charAt(2))%2 ===0){
+            anneeSemestre = semestre.substring(0,5) + "Printemps"
+          } else {
+            anneeSemestre = semestre.substring(0,5) + "Automne"
+          }
+        } else {
+          if (Number(ressource.label.charAt(1))%2 ===0){
+            anneeSemestre = semestre.substring(0,5) + "Printemps"
+          } else {
+            anneeSemestre = semestre.substring(0,5) + "Automne"
+          }
         }
       }
+      if (group.semester === Semester.ANNEE && anneeSemestre.substring(5) === "Printemps") {
+        anneeSemestre = (Number(anneeSemestre.substring(0,4)) +1).toString() + anneeSemestre.substring(4)
+      }
 
-      // Trouver l'option dans un select, en tenant compte des optgroup
-      async findOptionInSelect(page: puppeteer.Page, selectId: string, searchValue: string): Promise<string> {
-        // Sélectionner l'élément select par son ID
-        const optionValue = await page.evaluate(
-          (selectId: string, searchValue: string) => {
-            const selectElement = document.querySelector(selectId) as HTMLSelectElement;
-            if (!selectElement) {
-              console.error(`Le select avec l'ID ${selectId} n'a pas été trouvé.`);
-              return null;
-            }
-
-            // Parcourir chaque optgroup
-            for (const optgroup of selectElement.getElementsByTagName('optgroup')) {
-              // Vérifier chaque option dans l'optgroup
-              for (const option of optgroup.getElementsByTagName('option')) {
-                // Chercher si la valeur ou le texte correspond à la recherche
-                if (option.value === searchValue || option.textContent?.trim() === searchValue) {
-                  return option.value; // Retourner la valeur de l'option trouvée
-                }
-              }
-            }
-            console.log("cest nul");
-            return null; // Si aucune option ne correspond
-          },
-          selectId,
-          searchValue
-        );
-        if (!optionValue) {
-          throw new Error(`Option "${searchValue}" non trouvée dans le menu ${selectId}`);
-        }
-        return optionValue;
+      return  "https://tomuss.univ-lyon1.fr/" + anneeSemestre + "/" + ressource.codeApogee + identifiantgroup
     }
 
     private getSchoolYearPart(date: Date, semestre: string): number {
         const year = date.getFullYear();
         const month = date.getMonth(); // Les mois sont indexés de 0 (janvier) à 11 (décembre)
-        if (semestre == Semester.AUTOMNE) {
+        if (semestre == Semester.AUTOMNE || Semester.ANNEE) {
             // Automne : toujours l'année actuelle si après août
             return month >= 8 ? year : year - 1;
         } else {
