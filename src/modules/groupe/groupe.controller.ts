@@ -13,7 +13,7 @@ import { UserService } from '../user/user.service';
 import { AuthBlockGuard } from '../common/guards/auth.block.guard';
 
 @Controller('groupe')
-//@UseGuards(AuthBlockGuard)
+@UseGuards(AuthBlockGuard)
 export class GroupeController {
 
   constructor(

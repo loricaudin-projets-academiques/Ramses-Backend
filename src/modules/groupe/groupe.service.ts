@@ -103,15 +103,12 @@ export class GroupeService {
       select: { courseName: true },
     });
     const liste_courseName = schedules.map(schedule => schedule.courseName);
-    console.log(liste_courseName)
     const liste_resources = []
     for (let i=0;i <liste_courseName.length; i++){
-      console.log(liste_courseName[i])
-      console.log(liste_courseName[i].substring(0,2))
       const resources = await this.prisma.resourceApogee.findMany({
         where: {
           label: {
-            startsWith: liste_courseName[i].substring(0,2)
+            startsWith: liste_courseName[i].substring(0,3)
           }
         }
       })

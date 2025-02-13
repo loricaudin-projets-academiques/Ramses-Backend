@@ -87,7 +87,7 @@ export class NoteController {
         return note;
     }
 
-    @Post(':semestre')
+    @Post('')
     async createNote(
         @Session() session: Record<string, any>,
         @Body() body: CreateNoteDto,
