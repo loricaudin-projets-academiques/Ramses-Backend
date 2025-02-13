@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import * as fs from 'fs/promises'; // Utilisation de la version asynchrone
 import { CalendarService } from 'src/edt/calendar/calendar.service';
+import { DateTime } from 'luxon';
 
 @Injectable()
 export class InitService {
@@ -15,15 +16,21 @@ export class InitService {
       const teachersData = JSON.parse(await fs.readFile('./src/init/teachers.json', 'utf-8')).teachers;
       const roomsData = JSON.parse(await fs.readFile('./src/init/room.json', 'utf-8')).rooms;
 
-      console.log(teachersData);
-
       for(const group of groupsData) {
-        await this.prisma.group.create({
-          data: {
+        await this.prisma.group.upsert({
+          where: {
+            resourceCode: group.resourceCode, // Assure-toi que resourceCode est unique dans la base
+          },
+          update: {
+            name: group.name,
+            semester: group.semester,
+          },
+          create: {
             resourceCode: group.resourceCode,
             name: group.name,
+            semester: group.semester,
           },
-        })
+        });        
       };
 
       for (const teacher of teachersData) {
@@ -32,8 +39,18 @@ export class InitService {
         });
       
         if (!existingUser) {
-          await this.prisma.user.create({
-            data: {
+          await this.prisma.user.upsert({
+            where: {
+              resourceCode: teacher.resourceCode, // Assurez-vous que resourceCode est unique dans la base
+            },
+            update: {
+              casId: null,
+              firstName: String(teacher.firstName),
+              lastName: String(teacher.lastName),
+              email: `${teacher.firstName.toLowerCase().replace(/ /g, '-').normalize("NFD").replace(/[\u0300-\u036f]/g, '')}.${teacher.lastName.toLowerCase().replace(/ /g, '-').normalize("NFD").replace(/[\u0300-\u036f]/g, '')}@univ-lyon1.fr`,
+              role: 'TEACHER',
+            },
+            create: {
               casId: null,
               resourceCode: teacher.resourceCode,
               firstName: String(teacher.firstName),
@@ -41,7 +58,8 @@ export class InitService {
               email: `${teacher.firstName.toLowerCase().replace(/ /g, '-').normalize("NFD").replace(/[\u0300-\u036f]/g, '')}.${teacher.lastName.toLowerCase().replace(/ /g, '-').normalize("NFD").replace(/[\u0300-\u036f]/g, '')}@univ-lyon1.fr`,
               role: 'TEACHER',
             },
-          })
+          });
+          
         } else {
           console.warn(`L'utilisateur avec l'email ${teacher.email} existe déjà.`);
         }
@@ -79,50 +97,118 @@ export class InitService {
       const tabSchedule = this.calendar.parseICS(icsData);
 
       for (const event of tabSchedule) {
-        event.location = event.location.split(',')[0];
+        const primaryRoom = event.location.split(/[,\s]+/)[0];
         const fullName = (event.description.split('\n')[1]) || (event.description.split('\n')[0]);
         const emailName = fullName.split(' ')[1] + '.' + fullName.split(' ')[0];
-        const groupName = (event.description.split(fullName)[0]).split('\n').join('');
+        const groupName = (event.description.split(fullName)[0]).split('\n').join('').toString();
 
         const group = await this.prisma.group.findMany({
-          where: { name: groupName.toString() },
+          where: { name: groupName },
         });
 
         const room = await this.prisma.room.findMany({
-          where: { name: event.location.toString() },
+          where: { name: primaryRoom },
         });
 
         const user = await this.prisma.user.findUnique({
           where: { email: `${emailName.toLowerCase().replace(/ /g, '-').normalize("NFD").replace(/[\u0300-\u036f]/g, '')}@univ-lyon1.fr` },
         });
 
+        const startTimeLocal = DateTime.fromISO(event.start, { zone: "utc" })
+        .setZone("Europe/Paris")
+        .toJSDate();
+        const endTimeLocal = DateTime.fromISO(event.end, { zone: "utc" })
+        .setZone("Europe/Paris")
+        .toJSDate();
+
         if(group[0] != undefined && room[0] !== undefined && user !== null) {
-          await this.prisma.schedule.create({
-            data: {
+          await this.prisma.schedule.upsert({
+            where: {
+              codeSchedule: `${event.title}-${startTimeLocal.getTime()}`, // Use a unique identifier
+            },
+            update: {
               teacher: {
                 connect: {
-                  id: user.id, // ID du User à connecter
+                  id: user.id,
                 },
               },
+              codeSchedule: `${event.title}-${startTimeLocal.getTime()}`,
               courseName: event.title,
-              startTime: new Date(event.start),
-              endTime: new Date(event.end),
+              startTime: startTimeLocal,
+              endTime: new Date(endTimeLocal),
               room: { connect: { id: Number(room[0].id) } },
               group: {
                 connect: {
-                  id: group[0].id, // ID du User à connecter
+                  id: group[0].id,
                 },
               },
             },
-          }); 
-        } else {
-          await this.prisma.schedule.create({
-            data: {
+            create: {
+              teacher: {
+                connect: {
+                  id: user.id,
+                },
+              },
               courseName: event.title,
-              startTime: new Date(event.start),
-              endTime: new Date(event.end),
+              codeSchedule: `${event.title}-${startTimeLocal.getTime()}`,
+              startTime: startTimeLocal,
+              endTime: new Date(endTimeLocal),
+              room: { connect: { id: Number(room[0].id) } },
+              group: {
+                connect: {
+                  id: group[0].id,
+                },
+              },
             },
-          }); 
+          });   
+        } else {
+          if(room[0] !== undefined && group[0] != undefined) {
+            await this.prisma.schedule.upsert({
+              where: {
+                codeSchedule: `${event.title}-${startTimeLocal.getTime()}`, // Clé unique pour identifier l'entrée
+              },
+              update: {
+                courseName: event.title,
+                startTime: startTimeLocal,
+                endTime: new Date(endTimeLocal),
+                group: {
+                  connect: {
+                    id: group[0].id,
+                  },
+                },
+                room: { connect: { id: Number(room[0].id) } },
+              },
+              create: {
+                courseName: event.title,
+                codeSchedule: `${event.title}-${startTimeLocal.getTime()}`,
+                startTime: startTimeLocal,
+                endTime: new Date(endTimeLocal),
+                group: {
+                  connect: {
+                    id: group[0].id,
+                  },
+                },
+                room: { connect: { id: Number(room[0].id) } },
+              },
+            });
+          } else {
+            await this.prisma.schedule.upsert({
+              where: {
+                codeSchedule: `${event.title}-${startTimeLocal.getTime()}`, // Clé unique pour identifier l'entrée
+              },
+              update: {
+                courseName: event.title,
+                startTime: startTimeLocal,
+                endTime: new Date(endTimeLocal),
+              },
+              create: {
+                courseName: event.title,
+                codeSchedule: `${event.title}-${startTimeLocal.getTime()}`,
+                startTime: startTimeLocal,
+                endTime: new Date(endTimeLocal),
+              },
+            });
+          }       
         }
       }
     }

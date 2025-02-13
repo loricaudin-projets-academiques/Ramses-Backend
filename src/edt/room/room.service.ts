@@ -56,6 +56,11 @@ export class RoomService {
             where : {
               roomId : roomId
             },
+            include: {
+              teacher: true, // Récupère les infos du prof
+              room: true,  // Récupère les infos de la salle
+              group: true // Récupère les infos du groupe
+            },
             orderBy: {
                 startTime: 'asc'
             }
@@ -65,7 +70,7 @@ export class RoomService {
           const end = new Date(event.endTime);
           const duration = (end.getTime() - start.getTime()) / (1000 * 60 * 60);
           
-          const dayKey = start.toISOString().split('T')[0];  
+          const dayKey = start.toISOString().split(' ')[0];  
           if (!this.hoursByDay[dayKey]) {
             this.hoursByDay[dayKey] = { occupied: 0, free: this.hoursPerDay };
           }
