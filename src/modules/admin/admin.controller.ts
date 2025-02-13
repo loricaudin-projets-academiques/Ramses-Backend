@@ -2,10 +2,10 @@ import {
     BadRequestException,
     Body,
     Controller, Delete,
-    Get,
+    Get, NotFoundException,
     Param,
     Post,
-    Put,
+    Put, Query,
     Session,
     UnauthorizedException,
 } from '@nestjs/common';
@@ -18,6 +18,8 @@ import { UpdateGroupeDto } from '../groupe/dto/update-groupe-dto';
 import {CreateUserDTO} from "../user/dto/create-user-dto";
 import {CreateSecondRoleDto} from "../second-role/dto/create-second-role-dto";
 import {SecondRoleService} from "../second-role/second-role.service";
+import {CreateNoteDto} from "../note/dto/create-note-dto";
+import {UpdateNoteDTO} from "../note/dto/update-note-dto";
 
 @Controller('admin')
 export class AdminController {
@@ -36,12 +38,67 @@ export class AdminController {
         return this.noteService.getAllNotes();
     }
 
-    @Get('users')
-    async getUsersAdmin(@Session() session: Record<string, any>,) {
+    @Post('note')
+    async createNote(
+        @Session() session: Record<string, any>,
+        @Body() createNoteDto: CreateNoteDto,
+    ) {
         const user = await this.userService.getUserWithSession(session);
         await this.checkPermission(user);
-        return this.userService.getAllUsers();
+        const group = await this.groupeService.getGroupeById(createNoteDto.groupId);
+        if (!group) {
+            throw new NotFoundException(`Le groupe ${createNoteDto.groupId} est introuvable.`)
+        }
+        const teacher = await this.userService.getUserById(createNoteDto.assignedTeacherId);
+        if (!teacher) {
+            throw new NotFoundException(`Le professeur ${createNoteDto.assignedTeacherId} est introuvable.`)
+        }
+        return this.noteService.createNote(createNoteDto, group.semester)
     }
+    @Put('note/:id')
+    async updateNote(
+        @Session() session: Record<string, any>,
+        @Param('id') id: string,
+        @Body() updateNoteDTO: UpdateNoteDTO,
+    ) {
+        const user = await this.userService.getUserWithSession(session);
+        await this.checkPermission(user);
+        if (!Number(id)) {
+            throw new BadRequestException(`Invalid Note ID: ${id}`)
+        }
+        const group = await this.groupeService.getGroupeById(updateNoteDTO.groupId);
+        if (!group) {
+            throw new NotFoundException(`Le groupe ${updateNoteDTO.groupId} est introuvable.`)
+        }
+        const teacher = await this.userService.getUserById(updateNoteDTO.assignedTeacherId);
+        if (!teacher) {
+            throw new NotFoundException(`Le professeur ${updateNoteDTO.assignedTeacherId} est introuvable.`)
+        }
+        return this.noteService.updateNote(Number(id), updateNoteDTO);
+    }
+
+    @Get('note/:id')
+    async getNoteById(
+        @Session() session: Record<string, any>,
+        @Param('id') id: string
+    ) {
+        const user = await this.userService.getUserWithSession(session);
+        await this.checkPermission(user);
+        if (!Number(id)) {
+            throw new BadRequestException(`Invalid User ID: ${id}`)
+        }
+        return this.noteService.getNoteById(Number(id));
+    }
+    @Get('users')
+    async getUsersAdmin(
+        @Session() session: Record<string, any>,
+        @Query('role') role?: Role,
+    ) {
+        const user = await this.userService.getUserWithSession(session);
+        await this.checkPermission(user);
+        return this.userService.getAllUsers(role);
+    }
+
 
     @Get('user/:id')
     async getUserByIdAdmin(
@@ -252,4 +309,6 @@ export class AdminController {
             }
         ]);
     }
+
+
 }

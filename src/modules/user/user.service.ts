@@ -123,8 +123,9 @@ export class UserService {
         session.casId = undefined;
     }
 
-    async getAllUsers(): Promise<User[]> {
+    async getAllUsers(role?:Role): Promise<User[]> {
         return this.prisma.user.findMany({
+            where: role ? { role } : {},
             include: this.getIncludes()
         })
     }
