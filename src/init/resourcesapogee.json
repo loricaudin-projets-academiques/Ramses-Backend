@@ -983,6 +983,10 @@
         {
             "codeapogee": "UE-IUA2426P",
             "label": "E5 Alternance"
+        },
+        {
+            "codeapogee": "UE-A6RT6031",
+            "label": "R6.A.07 Cloud computing"
         }
     ]
 }

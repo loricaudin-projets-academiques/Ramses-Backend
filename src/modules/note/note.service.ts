@@ -18,7 +18,7 @@ export class NoteService {
             throw new NotFoundException(`Le groupe ${data.groupId} est introuvable.`)
         }
       const semester = group.semester.valueOf();
-      var datetest = new Date(data.testDateTime)
+      var datetest = new Date(data.testDateTime);
       const anneeSemestre = this.getSchoolYearPart(datetest, semester.charAt(0).toUpperCase() + semester.slice(1).toLowerCase());
       data.linkTomuss = await this.generateLink(`${anneeSemestre}/${semester.charAt(0).toUpperCase() + semester.slice(1).toLowerCase()}`, group.name, data.subject);
       return this.prisma.note.create({

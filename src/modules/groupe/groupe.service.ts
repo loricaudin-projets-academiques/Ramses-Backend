@@ -130,6 +130,7 @@ export class GroupeService {
           students: true,
           notes: true,
           schedules: true,
+          resourceModules: true
       }
   }
 

@@ -33,10 +33,13 @@ export class InitService {
           data: {
             resourceCode: group.resourceCode,
             name: group.name,
-            semester: group.semestre
+            semester: group.semestre,
+            resourceModules: {
+              connect: group.resourceModules.map((id) => ({ id })),
+            },
           },
         })
-      };
+      }
 
       for (const teacher of teachersData) {
         const existingUser = await this.prisma.user.findUnique({
