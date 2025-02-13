@@ -14,14 +14,26 @@ export class InitService {
       const groupsData = JSON.parse(await fs.readFile('./src/init/groups.json', 'utf-8')).groups;
       const teachersData = JSON.parse(await fs.readFile('./src/init/teachers.json', 'utf-8')).teachers;
       const roomsData = JSON.parse(await fs.readFile('./src/init/room.json', 'utf-8')).rooms;
-
-      console.log(teachersData);
+      const resourcesData = JSON.parse(await fs.readFile('./src/init/resourcesapogee.json', 'utf-8')).resources;
+      //console.log(test)
+     
+      for(const resource of resourcesData){
+        await this.prisma.resourceApogee.create({
+          data: {
+            codeApogee: resource.codeapogee,
+            label: resource.label
+          }
+        })
+      }
+      
+      
 
       for(const group of groupsData) {
         await this.prisma.group.create({
           data: {
             resourceCode: group.resourceCode,
             name: group.name,
+            semester: group.semestre
           },
         })
       };
@@ -83,7 +95,7 @@ export class InitService {
         const fullName = (event.description.split('\n')[1]) || (event.description.split('\n')[0]);
         const emailName = fullName.split(' ')[1] + '.' + fullName.split(' ')[0];
         const groupName = (event.description.split(fullName)[0]).split('\n').join('');
-
+        
         const group = await this.prisma.group.findMany({
           where: { name: groupName.toString() },
         });
@@ -95,7 +107,7 @@ export class InitService {
         const user = await this.prisma.user.findUnique({
           where: { email: `${emailName.toLowerCase().replace(/ /g, '-').normalize("NFD").replace(/[\u0300-\u036f]/g, '')}@univ-lyon1.fr` },
         });
-
+       
         if(group[0] != undefined && room[0] !== undefined && user !== null) {
           await this.prisma.schedule.create({
             data: {
