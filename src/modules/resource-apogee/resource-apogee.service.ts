@@ -7,7 +7,7 @@ export class ResourceApogeeService {
         private prisma: PrismaService,
     ) {}
 
-    async getAllSecondRoles() {
+    async getAll() {
         return this.prisma.resourceApogee.findMany({
             include: this.getIncludes()
         })

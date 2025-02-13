@@ -2,10 +2,14 @@ import {Injectable, NotFoundException} from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import {Group, Note, ResourceApogee, Semester} from '@prisma/client';
 import {CreateNoteDto} from "./dto/create-note-dto";
-import * as puppeteer from 'puppeteer';
+import {GroupeService} from "../groupe/groupe.service";
+
 @Injectable()
 export class NoteService {
-    constructor(private prisma: PrismaService) {}
+    constructor(
+        private prisma: PrismaService,
+        private groupeService: GroupeService
+    ) {}
 
     async createNote(data: CreateNoteDto): Promise<Note> {
       data = this.refactorCreateDto(data);
@@ -150,7 +154,9 @@ export class NoteService {
     getIncludes() {
         return {
             assignedTeacher: true,
-            group: true,
+            group: {
+                include: this.groupeService.getIncludes()
+            },
             subject: true,
         }
     }

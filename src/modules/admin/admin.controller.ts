@@ -310,8 +310,8 @@ export class AdminController {
         @Session() session: Record<string, any>,
     ) {
         const user = await this.userService.getUserWithSession(session);
-        await this.checkPermission(user);
-        return this.resourceApogeeService.getAllSecondRoles();
+        await this.checkPermission(user, [Role.TEACHER]);
+        return this.resourceApogeeService.getAll();
     }
 
     async checkPermission(user: User, rolesToIgnore:Role[] = []): Promise<void> {
