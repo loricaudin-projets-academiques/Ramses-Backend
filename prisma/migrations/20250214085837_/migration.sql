@@ -23,10 +23,12 @@ CREATE TABLE `User` (
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
     `groupId` INTEGER NULL,
+    `demiGroupId` INTEGER NULL,
     `profileDescription` VARCHAR(191) NULL,
 
     UNIQUE INDEX `User_casId_key`(`casId`),
     UNIQUE INDEX `User_email_key`(`email`),
+    UNIQUE INDEX `User_resourceCode_key`(`resourceCode`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -93,11 +95,29 @@ CREATE TABLE `Schedule` (
     `courseName` VARCHAR(191) NOT NULL,
     `startTime` DATETIME(3) NOT NULL,
     `endTime` DATETIME(3) NOT NULL,
+    `codeSchedule` VARCHAR(191) NOT NULL,
     `roomId` INTEGER NULL,
     `teacherId` INTEGER NULL,
     `groupId` INTEGER NULL,
     `courseId` INTEGER NULL,
 
+    UNIQUE INDEX `Schedule_codeSchedule_key`(`codeSchedule`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `ScheduleModificationRequest` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `type` ENUM('MOVE', 'CHANGE', 'DELETE') NOT NULL,
+    `scheduleId` INTEGER NOT NULL,
+    `userId` INTEGER NOT NULL,
+    `status` VARCHAR(191) NOT NULL DEFAULT 'pending',
+    `roomId` INTEGER NULL,
+    `startTime` DATETIME(3) NULL,
+    `endTime` DATETIME(3) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    UNIQUE INDEX `ScheduleModificationRequest_scheduleId_key`(`scheduleId`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -119,6 +139,7 @@ CREATE TABLE `Group` (
     `status` VARCHAR(191) NULL DEFAULT 'active',
     `resourceCode` INTEGER NULL,
 
+    UNIQUE INDEX `Group_resourceCode_key`(`resourceCode`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -387,6 +408,9 @@ ALTER TABLE `User` ADD CONSTRAINT `User_secondRoleId_fkey` FOREIGN KEY (`secondR
 ALTER TABLE `User` ADD CONSTRAINT `User_groupId_fkey` FOREIGN KEY (`groupId`) REFERENCES `Group`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE `User` ADD CONSTRAINT `User_demiGroupId_fkey` FOREIGN KEY (`demiGroupId`) REFERENCES `Group`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE `Grade` ADD CONSTRAINT `Grade_studentId_fkey` FOREIGN KEY (`studentId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -412,6 +436,15 @@ ALTER TABLE `Schedule` ADD CONSTRAINT `Schedule_groupId_fkey` FOREIGN KEY (`grou
 
 -- AddForeignKey
 ALTER TABLE `Schedule` ADD CONSTRAINT `Schedule_courseId_fkey` FOREIGN KEY (`courseId`) REFERENCES `Course`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `ScheduleModificationRequest` ADD CONSTRAINT `ScheduleModificationRequest_scheduleId_fkey` FOREIGN KEY (`scheduleId`) REFERENCES `Schedule`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `ScheduleModificationRequest` ADD CONSTRAINT `ScheduleModificationRequest_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `ScheduleModificationRequest` ADD CONSTRAINT `ScheduleModificationRequest_roomId_fkey` FOREIGN KEY (`roomId`) REFERENCES `Room`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Note` ADD CONSTRAINT `Note_subjectId_fkey` FOREIGN KEY (`subjectId`) REFERENCES `ResourceApogee`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;

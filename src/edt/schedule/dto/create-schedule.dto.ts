@@ -6,4 +6,5 @@ export class CreateScheduleDto {
     teacherId: number;
     groupId: number; // Ensure this matches the Prisma schema type
     courseId: number;
+    codeSchedule: string;
 }
