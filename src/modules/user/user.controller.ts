@@ -7,25 +7,26 @@ import {
     NotFoundException,
     Param,
     Post,
+    Put,
     Query,
     Req,
     Session,
     UnauthorizedException,
     UseGuards,
 } from '@nestjs/common';
-import {UserService} from "./user.service";
-import {Role, User} from "@prisma/client";
+import { Role, User } from "@prisma/client";
+import { AuthBlockGuard } from '../common/guards/auth.block.guard';
+import { UpdateGroupeDto } from "../groupe/dto/update-groupe-dto";
 import { CreateUserDTO } from './dto/create-user-dto';
 import { EditUserDTO } from './dto/update-user-dto';
-import { AuthBlockGuard } from '../common/guards/auth.block.guard';
-import {UpdateGroupeDto} from "../groupe/dto/update-groupe-dto";
+import { UserService } from "./user.service";
 
 @Controller('user')
 export class UserController {
     constructor(private readonly userService: UserService) {}
 
     /**
-     * Permet d'obtenir une liste d'utilisateurs selon plusieurs paramètres: 
+     * Permet d'obtenir une liste d'utilisateurs selon plusieurs paramètres:
      * Groupe, Role, et quantité à récupérer
      * @param query La liste des paramètres
      * @param {string} query.role - (Optional) Le rôle de l'utilisateur (TEACHER, STUDENT, etc...)
@@ -64,11 +65,11 @@ export class UserController {
     @Get(':id/show')
     async getUserById(@Param('id') id: string) {
         const convertedId = Number(id);
-        
+
         if (!convertedId) {
             throw new BadRequestException(`Invalid User ID: ${convertedId}`)
         }
-        
+
         const result = await this.userService.getUserById(Number(id));
 
         if(!result) {
@@ -141,5 +142,13 @@ export class UserController {
         @Session() session: Record<string, any>
     ) {
         await this.userService.removeUserSession(session)
+    }
+
+
+    @Put(':id')
+    async updateUserProfileDescription(@Param('id') id: string, @Body() updateUserDto: EditUserDTO): Promise<User>{
+        const user = this.userService.updateUserProfileDescription(Number(id), updateUserDto.profileDescription)
+
+        return user;
     }
 }

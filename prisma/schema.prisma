@@ -101,6 +101,7 @@ model User {
   notificationRgpd NotificationRgpd[]
   sentMessages     MessageRgpd[]      @relation("SentMessages")
   receivedMessages MessageRgpd[]      @relation("ReceivedMessages")
+  profileDescription String?
 }
 
 model Course {
