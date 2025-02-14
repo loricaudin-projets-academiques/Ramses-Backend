@@ -34,10 +34,14 @@ export class AdminController {
     ) {}
 
     @Get('notes')
-    async getNotesAdmin(@Session() session: Record<string, any>,) {
+    async getNotesAdmin(
+        @Session() session: Record<string, any>,
+        @Query('count') count?: string | boolean,
+    ) {
         const user = await this.userService.getUserWithSession(session);
         await this.checkPermission(user);
-        return this.noteService.getAllNotes();
+        count = !(count == "false" || count == undefined);
+        return this.noteService.getAllNotes(count);
     }
 
     @Post('note')

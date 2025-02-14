@@ -56,13 +56,19 @@ export class NoteService {
         });
     }
 
-    async getNotesOfTeacher(teacherId: number): Promise<Note[]> {
-        return this.prisma.note.findMany({
+    async getNotesOfTeacher(teacherId: number, count?:boolean): Promise<Note[] | number> {
+
+        const notes = await this.prisma.note.findMany({
             where: {
                 assignedTeacherId: teacherId,
             },
             include: this.getIncludes()
         });
+        if (count) {
+            return notes.length
+        }
+
+        return notes
     }
 
     async getNoteById(id: number): Promise<Note | null> {
@@ -78,10 +84,14 @@ export class NoteService {
         });
     }
 
-    async getAllNotes(): Promise<Note[]> {
-        return this.prisma.note.findMany({
+    async getAllNotes(count?:boolean): Promise<Note[] | number> {
+        const notes = await this.prisma.note.findMany({
             include: this.getIncludes()
         });
+        if (count) {
+            return notes.length
+        }
+        return notes
     }
 
 

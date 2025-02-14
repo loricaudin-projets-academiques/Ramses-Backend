@@ -11,6 +11,7 @@ import { CreateGroupeDto } from './dto/create-groupe-dto';
 import { UpdateGroupeDto } from './dto/update-groupe-dto';
 import { UserService } from '../user/user.service';
 import { AuthBlockGuard } from '../common/guards/auth.block.guard';
+import {Role} from "@prisma/client";
 
 @Controller('groupe')
 @UseGuards(AuthBlockGuard)
@@ -30,7 +31,13 @@ export class GroupeController {
     if (!user) {
       return null;
     }
-    await this.groupeService.checkPermission(user);
+    this.userService.checkPermissions(user, [
+      {
+        roleToDenied: Role.STUDENT,
+        httpException: UnauthorizedException,
+        message: "Un étudiant n'a pas accès aux groupes."
+      }
+    ]);
     if (!Number(id)) {
       throw new BadRequestException(`Invalid Group ID: ${id}`)
     }

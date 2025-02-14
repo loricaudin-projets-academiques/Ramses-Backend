@@ -8,7 +8,7 @@ import {
     Post,
     Session,
     UseGuards, HttpException, Put, BadRequestException,
-    Logger, NotFoundException
+    Logger, NotFoundException, Query
 } from '@nestjs/common';
 import {NoteService} from './note.service';
 import {AuthRedirectGuard} from "../common/guards/auth.redirect.guard";
@@ -28,7 +28,8 @@ export class NoteController {
     @Get('teacher/:teacherId')
     async getNotesOfTeacher(
         @Session() session: Record<string, any>,
-        @Param('teacherId') teacherId: string
+        @Param('teacherId') teacherId: string,
+        @Query('count') count?: boolean | string,
     ){
         const user = await this.userService.getUserWithSession(session);
         if (!Number(teacherId)) {
@@ -45,12 +46,13 @@ export class NoteController {
             httpException: UnauthorizedException,
             message: "Vous n'avez pas accès à cette ressource."
         }]);
-
-        return this.noteService.getNotesOfTeacher(Number(teacherId));
+        count = !(count == "false" || count == undefined);
+        return this.noteService.getNotesOfTeacher(Number(teacherId), count);
     }
     @Get('teacher')
     async getMyNotes(
         @Session() session: Record<string, any>,
+        @Query('count') count?: boolean | string,
     ){
         const user = await this.userService.getUserWithSession(session);
         this.userService.checkPermissions(user, [{
@@ -58,8 +60,9 @@ export class NoteController {
             httpException: UnauthorizedException,
             message: "Un étudiant n'a pas accès aux notes."
         }]);
+        count = !(count == "false" || count == undefined);
 
-        return this.noteService.getNotesOfTeacher(user.id);
+        return this.noteService.getNotesOfTeacher(user.id, count);
     }
     @Get(':id/details')
     async getNoteById(
