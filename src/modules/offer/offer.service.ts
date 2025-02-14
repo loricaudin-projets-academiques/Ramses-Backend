@@ -1,21 +1,9 @@
-import {
-  BadRequestException,
-  Body,
-  Controller, Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Session,
-  UnauthorizedException,
-} from '@nestjs/common';
+import {Injectable, NotFoundException, Session, UnauthorizedException,} from '@nestjs/common';
 import {UserService} from "../user/user.service";
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { Offer } from '@prisma/client';
-import { OfferContractType } from '@prisma/client';
-import { UpdateOfferDto } from './dto/update-offer.dto';
-import { CreateOfferDto } from './dto/create-offer.dto';
+import {PrismaService} from 'src/prisma/prisma.service';
+import {Offer, OfferContractType} from '@prisma/client';
+import {UpdateOfferDto} from './dto/update-offer.dto';
+import {CreateOfferDto} from './dto/create-offer.dto';
 
 @Injectable()
 export class OfferService {
@@ -42,13 +30,13 @@ export class OfferService {
 
 
   async getOffersByStudent(@Session() session: Record<string, any>): Promise<Offer[]> {
-    const user = await this.userService.getUserById(session.userId);
+    const user = await this.userService.getUserWithSession(session);
     if (!user) {
       throw new UnauthorizedException('Utilisateur non autorisé');
     }
-    return this.prisma.offer.findMany({
-      where: { studentId: user.id },
-    });
+    return await this.prisma.offer.findMany({
+      where: {studentId: user.id},
+    })
   }
 
 

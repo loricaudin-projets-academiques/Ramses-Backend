@@ -30,15 +30,8 @@ export class CalendarService {
                 console.warn("Événement sans dates trouvées :", vevent);
                 return;
             }
-            let start = startProp;
-            let end = endProp;
-
-            if (!startProp) {
-                start = new Date()
-            }
-            if (!endProp) {
-                end = new Date()
-            }
+            let start = startProp.toString();
+            let end = endProp.toString();
 
             const summary = vevent.getFirstPropertyValue('summary') || 'No title';
             const location = vevent.getFirstPropertyValue('location') || 'No location';
@@ -47,8 +40,8 @@ export class CalendarService {
 
             events.push({
                 title: summary,
-                start: start.toJSDate(),
-                end: end.toJSDate(),
+                start: start.toString(),
+                end: end.toString(),
                 location,
                 description: cleanDescription,
             });

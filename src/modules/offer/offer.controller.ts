@@ -25,7 +25,7 @@ export class OfferController {
     return offers;
   }
 
-  @Get(':id')
+  @Get(':id/details')
   async getOfferById(@Param('id') id: number ) {
     const offer = await this.offerService.getOfferById(Number(id));
     return offer;
@@ -38,7 +38,8 @@ export class OfferController {
   }
 
   @Get('student')
-  async getOffersByStudent(@Session() session: Record<string, any>) {    
+  async getOffersByStudent(@Session() session: Record<string, any>) {
+
     const offers = await this.offerService.getOffersByStudent(session);
     return offers;
   }
