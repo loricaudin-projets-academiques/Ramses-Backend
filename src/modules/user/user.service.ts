@@ -1,7 +1,7 @@
-import {ConflictException, Injectable, NotFoundException, UnauthorizedException} from '@nestjs/common';
-import {PrismaService} from '../../prisma/prisma.service';
-import { Note, Role, User} from '@prisma/client';
-import {CreateUserDTO} from "./dto/create-user-dto";
+import { ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { Note, Role, User } from '@prisma/client';
+import { PrismaService } from '../../prisma/prisma.service';
+import { CreateUserDTO } from "./dto/create-user-dto";
 
 @Injectable()
 export class UserService {
@@ -343,6 +343,20 @@ export class UserService {
                 }
             }
         })
+    }
+
+
+    async updateUserProfileDescription(id: number, newDescription: string): Promise<User> {
+        const user = await this.prisma.user.findUnique({ where: { id } });
+
+        if (!user) {
+        throw new NotFoundException(`L'utilisateur avec l'ID ${id} n'existe pas !`);
+        }
+
+        return this.prisma.user.update({
+            where: { id },
+            data: { profileDescription: newDescription },
+        });
     }
 
 
