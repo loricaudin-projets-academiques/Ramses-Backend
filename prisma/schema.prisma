@@ -90,6 +90,7 @@ model User {
   groupId          Int?
   demiGroup        Group?             @relation("DemiGroupStudents", fields: [demiGroupId], references: [id])
   demiGroupId      Int?
+  ressource        Ressource[]
   notifications    Notification[]
   grades           Grade[]
   documents        Document[]
@@ -179,8 +180,10 @@ model Schedule {
   group      Group?   @relation(fields: [groupId], references: [id])
   groupId    Int?
   courseId   Int?
+  ressource    Ressource? @relation(fields: [ressourceId], references: [id])
+  ressourceId  Int?
   course     Course?  @relation(fields: [courseId], references: [id])
-
+  validate    Boolean   @default(false)
   ScheduleModificationRequest ScheduleModificationRequest[]
 }
 
@@ -432,8 +435,11 @@ model Ressource {
   heuresTP       Int // Volume horaire total TP
   maquette       Maquette        @relation(fields: [maquetteId], references: [id])
   maquetteId     Int
+  teacher         User?       @relation(fields: [teacherId], references: [id])
+  teacherId       Int?
   affectations   Affectation[]
   planifications Planification[]
+  schedule        Schedule[]
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 

@@ -62,6 +62,15 @@ export class UserController {
         return this.userService.getUsersFilter(role, groupId, take)
     }
 
+    @Get(':role')
+    async getUsers(@Param('role') role: Role): Promise<User[]> {
+      if (role) {
+        return this.userService.getUsersByRole(role);
+      }
+      return this.userService.getAllUsers();
+    }
+  
+
     @Get(':id/show')
     async getUserById(@Param('id') id: string) {
         const convertedId = Number(id);

@@ -100,6 +100,8 @@ CREATE TABLE `Schedule` (
     `teacherId` INTEGER NULL,
     `groupId` INTEGER NULL,
     `courseId` INTEGER NULL,
+    `ressourceId` INTEGER NULL,
+    `validate` BOOLEAN NOT NULL DEFAULT false,
 
     UNIQUE INDEX `Schedule_codeSchedule_key`(`codeSchedule`),
     PRIMARY KEY (`id`)
@@ -330,6 +332,7 @@ CREATE TABLE `Ressource` (
     `heuresTD` INTEGER NOT NULL,
     `heuresTP` INTEGER NOT NULL,
     `maquetteId` INTEGER NOT NULL,
+    `teacherId` INTEGER NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
 
@@ -435,6 +438,9 @@ ALTER TABLE `Schedule` ADD CONSTRAINT `Schedule_teacherId_fkey` FOREIGN KEY (`te
 ALTER TABLE `Schedule` ADD CONSTRAINT `Schedule_groupId_fkey` FOREIGN KEY (`groupId`) REFERENCES `Group`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE `Schedule` ADD CONSTRAINT `Schedule_ressourceId_fkey` FOREIGN KEY (`ressourceId`) REFERENCES `Ressource`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE `Schedule` ADD CONSTRAINT `Schedule_courseId_fkey` FOREIGN KEY (`courseId`) REFERENCES `Course`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -499,6 +505,9 @@ ALTER TABLE `NotificationRgpd` ADD CONSTRAINT `NotificationRgpd_userId_fkey` FOR
 
 -- AddForeignKey
 ALTER TABLE `Ressource` ADD CONSTRAINT `Ressource_maquetteId_fkey` FOREIGN KEY (`maquetteId`) REFERENCES `Maquette`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Ressource` ADD CONSTRAINT `Ressource_teacherId_fkey` FOREIGN KEY (`teacherId`) REFERENCES `User`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Affectation` ADD CONSTRAINT `Affectation_ressourceId_fkey` FOREIGN KEY (`ressourceId`) REFERENCES `Ressource`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;

@@ -24,7 +24,9 @@ export class RessourceService {
         include: {
           maquette: true,
           affectations: true,
-          planifications: true
+          planifications: true,
+          teacher: true,
+         
         }
       });
     } catch (error) {
@@ -41,6 +43,7 @@ export class RessourceService {
       where,
       include: {
         maquette: true,
+        teacher: true,
         affectations: {
           include: {
             enseignant: true
@@ -56,6 +59,7 @@ export class RessourceService {
       where: { id },
       include: {
         maquette: true,
+        teacher: true,
         affectations: {
           include: {
             enseignant: true
@@ -80,7 +84,9 @@ export class RessourceService {
         include: {
           maquette: true,
           affectations: true,
-          planifications: true
+          planifications: true,
+          teacher : true,
+         
         }
       });
     } catch (error) {
@@ -103,4 +109,22 @@ export class RessourceService {
       throw error;
     }
   }
+  async getResourcesByTeacher(teacherId: number) {
+    return await this.prisma.ressource.findMany({
+      where: {
+        teacherId: teacherId, // Filtre sur le champ teacherId directement
+      },
+      include: {
+        maquette: true,
+        teacher: true, // Inclut la relation teacher pour pouvoir afficher ses informations (firstName, lastName, etc.)
+        affectations: {
+          include: {
+            enseignant: true,
+          },
+        },
+        planifications: true,
+      },
+    });
+  }
+  
 }
