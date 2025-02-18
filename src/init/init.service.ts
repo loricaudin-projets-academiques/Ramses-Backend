@@ -2,7 +2,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import * as fs from 'fs/promises'; // Utilisation de la version asynchrone
-import { CalendarService } from 'src/edt/calendar/calendar.service';
+import { CalendarService } from 'src/modules/edt/calendar/calendar.service';
 import { DateTime } from 'luxon';
 
 @Injectable()

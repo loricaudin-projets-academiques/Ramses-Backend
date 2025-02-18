@@ -12,9 +12,9 @@ import {
 import { Role, User } from '@prisma/client';
 import {UserService} from "../user/user.service";
 import {NoteService} from "../note/note.service";
-import { GroupeService } from '../groupe/groupe.service';
-import { CreateGroupeDto } from '../groupe/dto/create-groupe-dto';
-import { UpdateGroupeDto } from '../groupe/dto/update-groupe-dto';
+import { GroupeService } from '../group/groupe.service';
+import { CreateGroupeDto } from '../group/dto/create-groupe-dto';
+import { UpdateGroupeDto } from '../group/dto/update-groupe-dto';
 import {CreateUserDTO} from "../user/dto/create-user-dto";
 import {CreateSecondRoleDto} from "../second-role/dto/create-second-role-dto";
 import {SecondRoleService} from "../second-role/second-role.service";

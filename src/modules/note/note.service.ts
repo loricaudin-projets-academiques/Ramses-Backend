@@ -2,7 +2,7 @@ import {Injectable, NotFoundException} from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import {Group, Note, ResourceApogee, Semester} from '@prisma/client';
 import {CreateNoteDto} from "./dto/create-note-dto";
-import {GroupeService} from "../groupe/groupe.service";
+import {GroupeService} from "../group/groupe.service";
 
 @Injectable()
 export class NoteService {

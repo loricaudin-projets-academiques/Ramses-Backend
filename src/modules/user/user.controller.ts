@@ -16,7 +16,7 @@ import {
 } from '@nestjs/common';
 import { Role, User } from "@prisma/client";
 import { AuthBlockGuard } from '../common/guards/auth.block.guard';
-import { UpdateGroupeDto } from "../groupe/dto/update-groupe-dto";
+import { UpdateGroupeDto } from "../group/dto/update-groupe-dto";
 import { CreateUserDTO } from './dto/create-user-dto';
 import { EditUserDTO } from './dto/update-user-dto';
 import { UserService } from "./user.service";
