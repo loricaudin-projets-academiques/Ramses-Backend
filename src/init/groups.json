@@ -1,0 +1,628 @@
+{
+    "groups": [
+        {
+            "name": "G1S1",
+            "resourceCode": 12094,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                1, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30
+            ]
+        },
+        {
+            "name": "G1S1A",
+            "resourceCode": 12096,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                1, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30
+            ]
+        },
+        {
+            "name": "G1S1B",
+            "resourceCode": 12102,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                1, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30
+            ]
+        },
+        {
+            "name": "G2S1",
+            "resourceCode": 12372,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                1, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30
+            ]
+        },
+        {
+            "name": "G2S1A",
+            "resourceCode": 12403,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                1, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30
+            ]
+        },
+        {
+            "name": "G2S1B",
+            "resourceCode": 12406,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                1, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30
+            ]
+        },
+        {
+            "name": "G3S1",
+            "resourceCode": 12408,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                1, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30
+            ]
+        },
+        {
+            "name": "G3S1A",
+            "resourceCode": 12419,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                1, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30
+            ]
+        },
+        {
+            "name": "G3S1B",
+            "resourceCode": 12425,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                1, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30
+            ]
+        },
+        {
+            "name": "G4S1",
+            "resourceCode": 12417,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                1, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30
+            ]
+        },
+        {
+            "name": "G4S1A",
+            "resourceCode": 12424,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                1, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30
+            ]
+        },
+        {
+            "name": "G4S1B",
+            "resourceCode": 12444,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                1, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30
+            ]
+        },
+        {
+            "name": "G5S1",
+            "resourceCode": 12449,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                1, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30
+            ]
+        },
+        {
+            "name": "G5S1A",
+            "resourceCode": 12460,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                1, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30
+            ]
+        },
+        {
+            "name": "G5S1B",
+            "resourceCode": 12461,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                1, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30
+            ]
+        },
+        {
+            "name": "G1S3",
+            "resourceCode": 35704,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                3, 5, 55, 56, 57, 58, 59, 60, 61, 62, 63, 71, 72, 73, 74, 75, 76, 77, 78
+            ]
+        },
+        {
+            "name": "G1S3A",
+            "resourceCode": 35708,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                3, 5, 55, 56, 57, 58, 59, 60, 61, 62, 63, 71, 72, 73, 74, 75, 76, 77, 78
+            ]
+        },
+        {
+            "name": "G1S3B",
+            "resourceCode": 35709,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                3, 5, 55, 56, 57, 58, 59, 60, 61, 62, 63, 71, 72, 73, 74, 75, 76, 77, 78
+            ]
+        },
+        {
+            "name": "G2S3",
+            "resourceCode": 35705,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                3, 5, 55, 56, 57, 58, 59, 60, 61, 62, 63, 71, 72, 73, 74, 75, 76, 77, 78
+            ]
+        },
+        {
+            "name": "G2S3A",
+            "resourceCode": 35710,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                3, 5, 55, 56, 57, 58, 59, 60, 61, 62, 63, 71, 72, 73, 74, 75, 76, 77, 78
+            ]
+        },
+        {
+            "name": "G2S3B",
+            "resourceCode": 35713,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                3, 5, 55, 56, 57, 58, 59, 60, 61, 62, 63, 71, 72, 73, 74, 75, 76, 77, 78
+            ]
+        },
+        {
+            "name": "G3S3S4",
+            "resourceCode": 35714,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                4, 55, 56, 57, 58, 59, 60, 61, 62, 63, 71, 72, 73, 74, 68, 69, 70
+            ]
+        },
+        {
+            "name": "G3S3S4",
+            "resourceCode": 35714,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                4, 55, 56, 57, 58, 59, 60, 61, 62, 63, 71, 72, 73, 74, 68, 69, 70
+            ]
+        },
+        {
+            "name": "G4S3",
+            "resourceCode": 35707,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                3, 5, 55, 56, 57, 58, 59, 60, 61, 62, 63, 71, 72, 73, 74, 75, 76, 77, 78
+            ]
+        },
+        {
+            "name": "G4S3A",
+            "resourceCode": 35717,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                3, 5, 55, 56, 57, 58, 59, 60, 61, 62, 63, 71, 72, 73, 74, 75, 76, 77, 78
+            ]
+        },
+        {
+            "name": "G4S3B",
+            "resourceCode": 35718,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                3, 5, 55, 56, 57, 58, 59, 60, 61, 62, 63, 71, 72, 73, 74, 75, 76, 77, 78
+            ]
+        },
+        {
+            "name": "ASPE_A",
+            "resourceCode": 9272,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                2, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123
+            ]
+        },
+        {
+            "name": "ASPE_B",
+            "resourceCode": 18783,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                2, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123
+            ]
+        },
+        {
+            "name": "G1S2",
+            "resourceCode": 51541,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                1, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54
+            ]
+        },
+        {
+            "name": "G1S2A",
+            "resourceCode": 51542,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                1, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54
+            ]
+        },
+        {
+            "name": "G1S2B",
+            "resourceCode": 51543,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                1, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54
+            ]
+        },
+        {
+            "name": "G2S2",
+            "resourceCode": 51544,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                1, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54
+            ]
+        },
+        {
+            "name": "G2S2A",
+            "resourceCode": 51545,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                1, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54
+            ]
+        },
+        {
+            "name": "G2S2B",
+            "resourceCode": 51546,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                1, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54
+            ]
+        },
+        {
+            "name": "G3S2",
+            "resourceCode": 51547,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                1, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54
+            ]
+        },
+        {
+            "name": "G3S2A",
+            "resourceCode": 51548,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                1, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54
+            ]
+        },
+        {
+            "name": "G3S2B",
+            "resourceCode": 51549,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                1, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54
+            ]
+        },
+        {
+            "name": "G4S2",
+            "resourceCode": 51550,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                1, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54
+            ]
+        },
+        {
+            "name": "G4S2A",
+            "resourceCode": 51551,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                1, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54
+            ]
+        },
+        {
+            "name": "G4S2B",
+            "resourceCode": 51552,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                1, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54
+            ]
+        },
+        {
+            "name": "G5S2",
+            "resourceCode": 51553,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                1, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54
+            ]
+        },
+        {
+            "name": "G5S2A",
+            "resourceCode": 51554,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                1, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54
+            ]
+        },
+        {
+            "name": "G5S2B",
+            "resourceCode": 51555,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                1, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54
+            ]
+        },
+        {
+            "name": "G1S4",
+            "resourceCode": 10083,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                3, 79, 80, 81, 82, 83, 84, 85, 86, 95, 98, 99, 100, 96, 97
+            ]
+        },
+        {
+            "name": "G1S4A",
+            "resourceCode": 85875,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                3, 79, 80, 81, 82, 83, 84, 85, 86, 95, 98, 99, 100, 96, 97
+            ]
+        },
+        {
+            "name": "G1S4B",
+            "resourceCode": 85876,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                3, 79, 80, 81, 82, 83, 84, 85, 86, 95, 98, 99, 100, 96, 97
+            ]
+        },
+        {
+            "name": "G2S4",
+            "resourceCode": 51527,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                3, 79, 80, 81, 82, 83, 84, 85, 86, 95, 98, 99, 100, 96, 97
+            ]
+        },
+        {
+            "name": "G2S4A",
+            "resourceCode": 85873,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                3, 79, 80, 81, 82, 83, 84, 85, 86, 95, 98, 99, 100, 96, 97
+            ]
+        },
+        {
+            "name": "G2S4B",
+            "resourceCode": 85874,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                3, 79, 80, 81, 82, 83, 84, 85, 86, 95, 98, 99, 100, 96, 97
+            ]
+        },
+        {
+            "name": "G4S4",
+            "resourceCode": 85872,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                5, 79, 80, 81, 82, 83, 84, 85, 86, 93, 94, 95, 101, 102, 96, 97
+            ]
+        },
+        {
+            "name": "G4S4A",
+            "resourceCode": 85877,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                5, 79, 80, 81, 82, 83, 84, 85, 86, 93, 94, 95, 101, 102, 96, 97
+            ]
+        },
+        {
+            "name": "G4S4B",
+            "resourceCode": 85878,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                5, 79, 80, 81, 82, 83, 84, 85, 86, 93, 94, 95, 101, 102, 96, 97
+            ]
+        },
+        {
+            "name": "BUT3 RA1",
+            "resourceCode": 6159,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                6, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163
+            ]
+        },
+        {
+            "name": "BUT3 RA1A",
+            "resourceCode": 6161,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                6, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163
+            ]
+        },
+        {
+            "name": "BUT3 RA1B",
+            "resourceCode": 6163,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                6, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163
+            ]
+        },
+        {
+            "name": "BUT3 RA2",
+            "resourceCode": 6160,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                6, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163
+            ]
+        },
+        {
+            "name": "BUT3 RA2A",
+            "resourceCode": 6165,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                6, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163
+            ]
+        },
+        {
+            "name": "BUT3 RA2B",
+            "resourceCode": 6168,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                6, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163
+            ]
+        },
+        {
+            "name": "BUT3 RA3",
+            "resourceCode": 14043,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                6, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163
+            ]
+        },
+        {
+            "name": "BUT3 RA3A",
+            "resourceCode": 14059,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                6, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163
+            ]
+        },
+        {
+            "name": "BUT3 RA3B",
+            "resourceCode": 14064,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                6, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163
+            ]
+        },
+        {
+            "name": "BUT3 RA1",
+            "resourceCode": 6159,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                6, 189, 190, 191, 192, 193, 194, 195, 196, 199, 247
+            ]
+        },
+        {
+            "name": "BUT3 RA1A",
+            "resourceCode": 6161,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                6, 189, 190, 191, 192, 193, 194, 195, 196, 199, 247
+            ]
+        },
+        {
+            "name": "BUT3 RA1B",
+            "resourceCode": 6163,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                6, 189, 190, 191, 192, 193, 194, 195, 196, 199, 247
+            ]
+        },
+        {
+            "name": "BUT3 RA2",
+            "resourceCode": 6160,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                6, 189, 190, 191, 192, 193, 194, 195, 196, 199, 247
+            ]
+        },
+        {
+            "name": "BUT3 RA2A",
+            "resourceCode": 6165,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                6, 189, 190, 191, 192, 193, 194, 195, 196, 199, 247
+            ]
+        },
+        {
+            "name": "BUT3 RA2B",
+            "resourceCode": 6168,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                6, 189, 190, 191, 192, 193, 194, 195, 196, 199, 247
+            ]
+        },
+        {
+            "name": "BUT3 RA3",
+            "resourceCode": 14043,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                6, 189, 190, 191, 192, 193, 194, 195, 196, 199, 247
+            ]
+        },
+        {
+            "name": "BUT3 RA3A",
+            "resourceCode": 14059,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                6, 189, 190, 191, 192, 193, 194, 195, 196, 199, 247
+            ]
+        },
+        {
+            "name": "BUT3 RA3B",
+            "resourceCode": 14064,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                6, 189, 190, 191, 192, 193, 194, 195, 196, 199, 247
+            ]
+        },
+        {
+            "name": "BUT3 DACS",
+            "resourceCode": 6136,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                7, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175
+            ]
+        },
+        {
+            "name": "BUT3 AGED",
+            "resourceCode": 6048,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                8, 146, 147, 148, 149, 150, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188
+            ]
+        },
+        {
+            "name": "BUT3 DACS",
+            "resourceCode": 6136,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                7, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210
+            ]
+        },
+        {
+            "name": "BUT3 AGED",
+            "resourceCode": 6048,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                8, 189, 190, 191, 192, 193, 194, 211, 212, 213
+            ]
+        },
+        {
+            "name": "LP DevOps",
+            "resourceCode": 9319,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                9, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231
+            ]
+        },
+        {
+            "name": "LP DevOps",
+            "resourceCode": 9319,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                9, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231
+            ]
+        },
+        {
+            "name": "LPESSIR",
+            "resourceCode": 5700,
+            "semestre": "AUTOMNE",
+            "resourceModules": [
+                10, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246
+            ]
+        },
+        {
+            "name": "LPESSIR",
+            "resourceCode": 5700,
+            "semestre": "PRINTEMPS",
+            "resourceModules": [
+                10, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246
+            ]
+        }
+    ]
+}

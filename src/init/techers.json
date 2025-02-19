@@ -1,0 +1,46 @@
+{
+    "teachers": [
+        {
+            "firstName": "Gisèle",
+            "lastName": "Abauzit Dufaud",
+            "resourceCode": 2649,
+            "email": "gisele.abauzit-dufaud@univ-lyon1.fr"
+        },
+        {
+            "firstName": "Nicolas",
+            "lastName": "Adellan",
+            "resourceCode": 7569,
+            "email": "nicolas.adellan@univ-lyon1.fr"
+        },
+        {
+            "firstName": "Osman",
+            "lastName": "Aïdel",
+            "resourceCode": 5931,
+            "email": "osman.aidel@univ-lyon1.fr"
+        },
+        {
+            "firstName": "Massinissa",
+            "lastName": "Ait Aba",
+            "resourceCode": 75768,
+            "email": "massinissa.ait-aba@univ-lyon1.fr"
+        },
+        {
+            "firstName": "Clément",
+            "lastName": "Aralou",
+            "resourceCode": 9489,
+            "email": "clement.aralou@univ-lyon1.fr"
+        },
+        {
+            "firstName": "Jahson",
+            "lastName": "Babel",
+            "resourceCode": 62522,
+            "email": "jahson.babel@univ-lyon1.fr"
+        },
+        {
+            "firstName": "Jean-Marc",
+            "lastName": "Bailleux",
+            "resourceCode": 12747,
+            "email": "jean-marc.bailleux@univ-lyon1.fr"
+        }
+    ]
+}
