@@ -31,7 +31,7 @@ services:
 
   mysql:
     image: mysql:latest
-    container_name: mysql-ramses
+    container_name: mysql
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: ramses
@@ -54,7 +54,7 @@ services:
     image: phpmyadmin/phpmyadmin:latest
     container_name: phpmyadmin_ramses
     environment:
-      PMA_HOST: mysql-ramses
+      PMA_HOST: mysql
       PMA_PORT: 3306
       MYSQL_ROOT_PASSWORD: root
     ports:
@@ -70,4 +70,3 @@ volumes:
 networks:
   ramses-network:
     driver: bridge
-    external: true
