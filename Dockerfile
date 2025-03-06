@@ -16,10 +16,8 @@ RUN npm install -g prisma
 
 COPY . .
 
-RUN npx prisma db push
-
 RUN npx prisma generate
 
-EXPOSE 4200
+EXPOSE 3000
 
 CMD ["npm", "run", "start:dev"]
