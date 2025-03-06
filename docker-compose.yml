@@ -1,8 +1,36 @@
-version: '3.8'
 services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    command: npm run db:push && npm run start:dev 
+    environment:
+      DATABASE_URL: "mysql://root:root@mysql:3306/ramses"
+      SESSION_SECRET: "un truc secret"
+      CAS_URL: "https://cas.univ-lyon1.fr/cas"
+    networks:
+      - ramses-network
+    depends_on:
+      mysql:
+        condition: service_healthy
+    develop:
+      watch:
+        - action: sync
+          path: ./src
+          target: /app/src
+          ignore:
+            - node_modules/
+        - action: rebuild
+          path: package.json
+    volumes:
+      - .:/app
+      - /app/node_modules
+
   mysql:
     image: mysql:latest
-    container_name: mysql-ramses
+    container_name: mysql
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: ramses
@@ -12,18 +40,32 @@ services:
       - "3306:3306"
     volumes:
       - mysql_data_ramses:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - ramses-network
 
   phpmyadmin:
     image: phpmyadmin/phpmyadmin:latest
     container_name: phpmyadmin_ramses
     environment:
-      PMA_HOST: mysql-ramses
+      PMA_HOST: mysql
       PMA_PORT: 3306
       MYSQL_ROOT_PASSWORD: root
     ports:
       - "8080:80"
     depends_on:
       - mysql
+    networks:
+      - ramses-network
 
 volumes:
   mysql_data_ramses:
+
+networks:
+  ramses-network:
+    driver: bridge
