@@ -259,4 +259,40 @@ export class InitService {
       throw new Error('Échec de l\'insertion des offres');
     }
   }
+
+  async insertUsers() {
+    try {
+      const usersData = JSON.parse(await fs.readFile('./src/init/users.json', 'utf-8'));
+      
+      for (const user of usersData) {
+        await this.prisma.user.create({
+          data: {
+            firstName: user.firstName,
+            lastName: user.lastName,
+            email: user.email,
+            role: user.role,
+            casId: user.casId || null,
+            dateBorn: user.dateBorn || new Date(),
+            resourceCode: user.resourceCode || null,
+            isVacataire: user.isVacataire || false,
+            status: user.status || "active",
+            profileDescription: user.profileDescription || null,
+            secondRole: user.secondRoleId 
+              ? { connect: { id: user.secondRoleId } }
+              : undefined,
+            group: user.groupId 
+              ? { connect: { id: user.groupId } }
+              : undefined,
+            demiGroup: user.demiGroupId 
+              ? { connect: { id: user.demiGroupId } }
+              : undefined
+          }
+        });
+      }
+      console.log(`${usersData.length} utilisateurs insérés avec succès`);
+    } catch (error) {
+      console.error('Erreur lors de l\'insertion des utilisateurs :', error);
+      throw new Error('Échec de l\'insertion des utilisateurs');
+    }
+  }
 }
