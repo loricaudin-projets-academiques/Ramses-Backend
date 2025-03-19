@@ -91,7 +91,7 @@ export class CalendarService {
     let events = [];
     if(role === 'TEACHER') {
       events = await this.prisma.schedule.findMany({
-        where: { teacherId: Number(userId) },
+        where: { teacherId: userId },
         select: {
           id: true,
           courseName: true,
@@ -106,7 +106,7 @@ export class CalendarService {
       });
     } else {
       const user = await this.prisma.user.findUnique({
-        where: { id: Number(userId) },
+        where: { id: userId },
         select: {
           id: true,
           firstName: true,
@@ -227,7 +227,7 @@ export class CalendarService {
           room: { connect: { id: Number(room[0].id) } },
         },
         create: {
-          user: { connect: { id: Number(userId) } },
+          user: { connect: { id: userId } },
           schedule: { connect: { id: Number(schedule[0].id) } },
           type: type,
           startTime: new Date(startTime),
@@ -246,7 +246,7 @@ export class CalendarService {
           room: { connect: { id: Number(room[0].id) } },
         },
         create: {
-          user: { connect: { id: Number(userId) } },
+          user: { connect: { id: userId } },
           schedule: { connect: { id: Number(schedule[0].id) } },
           type: type,
           startTime: new Date(startTime),

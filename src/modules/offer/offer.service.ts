@@ -76,7 +76,7 @@ export class OfferService {
 
   async createOffer(offerData: CreateOfferDto): Promise<Offer> {
     return this.prisma.offer.create({
-      data: offerData,
+      data: offerData
     });
   }
 

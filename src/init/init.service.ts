@@ -247,8 +247,8 @@ export class InitService {
             startDate: offer.startDate ? new Date(offer.startDate) : new Date(),
             duration: offer.duration || 0,
             status: offer.status || 'OPEN',
-            tutorId: offer.tutorId || null,
-            studentId: offer.studentId || null
+            tutorId: offer.tutorId as string || null,
+            studentId: offer.studentId as string || null
           }
         });
       }
