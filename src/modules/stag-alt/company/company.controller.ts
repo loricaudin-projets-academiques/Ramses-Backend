@@ -6,7 +6,7 @@ import { CreateCompanyDto } from './company.dto';
 @Controller('companies')
 @UseGuards(AuthBlockGuard)
 export class CompanyController {
-  constructor(private readonly companyService: CompanyService) {}
+  constructor(private readonly companyService: CompanyService) { }
 
   @Post()
   async createCompany(@Body() companyData: CreateCompanyDto) {
