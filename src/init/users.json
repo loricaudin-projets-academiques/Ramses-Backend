@@ -1,6 +1,6 @@
 [
     {
-        "id": 1,
+        "id": "550e8400-e29b-41d4-a716-446655440001",
         "casId": "p1234567",
         "firstName": "Jean",
         "lastName": "Dupont",
@@ -18,7 +18,7 @@
         "profileDescription": "Enseignant en informatique spécialisé en bases de données et développement web."
     },
     {
-        "id": 2,
+        "id": "660e8400-e29b-41d4-a716-556655440001",
         "casId": "s9876543",
         "firstName": "Marie",
         "lastName": "Martin",
