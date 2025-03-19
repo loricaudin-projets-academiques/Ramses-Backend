@@ -1,5 +1,5 @@
 export class CreateAvailabilityDto {
-    userId: number;          // ID du professeur
+    userId: string;          // ID du professeur
     subject: string;         // Matière enseignée
     day: string;             // Jour de disponibilité
     startTime: Date;         // Heure de début

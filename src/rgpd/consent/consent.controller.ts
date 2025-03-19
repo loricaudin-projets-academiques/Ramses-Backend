@@ -9,12 +9,12 @@ export class ConsentController {
     constructor(private consentService: ConsentService) { }
 
     @Get(':userId')
-    async getByUser(@Param('userId', ParseIntPipe) userId: number) {
+    async getByUser(@Param('userId', ParseIntPipe) userId: string) {
         return await this.consentService.getAllConsentByUser(userId);
     }
 
     @Get('get-consent-by-purpose/:userId/:typeConsent')
-    async getConsentByPurpose(@Param('userId', ParseIntPipe) userId: number, @Param('typeConsent', ParseIntPipe) typeConsent: number): Promise<ConsentLog> {
+    async getConsentByPurpose(@Param('userId', ParseIntPipe) userId: string, @Param('typeConsent', ParseIntPipe) typeConsent: number): Promise<ConsentLog> {
         return await this.consentService.getConsentByUserIdAndByPurpose(userId, typeConsent);
     }
 
@@ -32,7 +32,7 @@ export class ConsentController {
     }
 
     @Post('update-one-consent/:userId/:purposeId/:consented')
-    async updateConsentByPurposeId(@Param('userId', ParseIntPipe) userId: number, @Param('purposeId', ParseIntPipe) purposeId: number, @Param('consented', ParseIntPipe) consented: number) {
+    async updateConsentByPurposeId(@Param('userId', ParseIntPipe) userId: string, @Param('purposeId', ParseIntPipe) purposeId: number, @Param('consented', ParseIntPipe) consented: number) {
         return this.consentService.updateConsentByPurposeId(userId, purposeId, consented);
     }
 }

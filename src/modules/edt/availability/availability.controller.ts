@@ -25,8 +25,8 @@ export class AvailabilityController {
   }
 
   @Get('teacher/:userId')
-  getByTeacher(@Param('userId') userId: number) {
-    return this.availabilityService.getAvailabilitiesByTeacher(+userId);
+  getByTeacher(@Param('userId') userId: string) {
+    return this.availabilityService.getAvailabilitiesByTeacher(userId);
   }
 
   @Put(':id')
