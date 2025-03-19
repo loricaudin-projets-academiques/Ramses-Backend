@@ -293,7 +293,7 @@ model Company {
 
   job_offers    Offer[]
   contact_employes      ContactEmployee[]
-
+  company_comment CompanyComment[]
 }
 
 model ContactEmployee {
@@ -311,8 +311,9 @@ model ContactEmployee {
 model CompanyComment{
   id String @id @default(uuid())
   author_id String
+  company_id String
   
-  
+  company Company @relation(references: [id_company], fields: [company_id])
   author User @relation(references: [id], fields: [author_id])
 
 }
