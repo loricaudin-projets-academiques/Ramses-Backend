@@ -38,7 +38,7 @@ export class ScheduleController {
     @Param('teacherId') teacherId: string,
     @Param('resourceId') resourceId: string,
   ) {
-    const hours = await this.scheduleService.getValidatedHoursForResource(+teacherId, +resourceId);
+    const hours = await this.scheduleService.getValidatedHoursForResource(teacherId, +resourceId);
     return hours;
   }
 
@@ -47,7 +47,7 @@ export class ScheduleController {
   async getValidatedHoursForAllResources(
     @Param('teacherId') teacherId: string,
   ) {
-    return await this.scheduleService.getValidatedHoursForAllResources(+teacherId);
+    return await this.scheduleService.getValidatedHoursForAllResources(teacherId);
   }
 
   // Endpoint pour récupérer les sessions en attente de validation pour un professeur
@@ -55,7 +55,7 @@ export class ScheduleController {
 async getPendingSessions(
   @Param('teacherId') teacherId: string,
 ) {
-  return await this.scheduleService.getPendingSessionsForProfessor(+teacherId);
+  return await this.scheduleService.getPendingSessionsForProfessor(teacherId);
 }
 
   // Endpoint pour valider une ou plusieurs sessions (accessible par l'admin)

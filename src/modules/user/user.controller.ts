@@ -79,7 +79,7 @@ export class UserController {
             throw new BadRequestException(`Invalid User ID: ${convertedId}`)
         }
 
-        const result = await this.userService.getUserById(Number(id));
+        const result = await this.userService.getUserById(id);
 
         if(!result) {
             throw new NotFoundException(`User not found. ID: ${id}`);
@@ -108,14 +108,14 @@ export class UserController {
             message: "Un professeur ne peut pas modifier un user."
         }]);
         if (updateUserDTO.groupId !== undefined) {
-            await this.userService.editUserGroup(Number(id), updateUserDTO.groupId)
+            await this.userService.editUserGroup(id, updateUserDTO.groupId)
         }
 
         if (updateUserDTO.role !== undefined) {
             // Hack de merde, censé être un rôle dans le DTO sauf que le body le passe en string car c'est du JSON
             const remapped = this.userService.getRoleFromAffiliation(updateUserDTO.role);
             if (remapped !== undefined) {
-                await this.userService.editUserRole(Number(id), remapped);
+                await this.userService.editUserRole(id, remapped);
             }
         }
     }
@@ -156,7 +156,7 @@ export class UserController {
 
     @Put(':id')
     async updateUserProfileDescription(@Param('id') id: string, @Body() updateUserDto: EditUserDTO): Promise<User>{
-        const user = this.userService.updateUserProfileDescription(Number(id), updateUserDto.profileDescription)
+        const user = this.userService.updateUserProfileDescription(id, updateUserDto.profileDescription)
 
         return user;
     }

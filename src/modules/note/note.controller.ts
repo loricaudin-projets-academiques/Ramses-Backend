@@ -42,12 +42,12 @@ export class NoteController {
         },
         {
             roleToDenied: Role.TEACHER,
-            idToCheck: Number(teacherId),
+            idToCheck: teacherId,
             httpException: UnauthorizedException,
             message: "Vous n'avez pas accès à cette ressource."
         }]);
         count = !(count == "false" || count == undefined);
-        return this.noteService.getNotesOfTeacher(Number(teacherId), count);
+        return this.noteService.getNotesOfTeacher(teacherId, count);
     }
     @Get('teacher')
     async getMyNotes(

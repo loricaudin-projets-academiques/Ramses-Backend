@@ -18,7 +18,7 @@ export class AffectationController {
     @Query('ressourceId') ressourceId?: string
   ) {
     return this.affectationService.findAll(
-      enseignantId ? +enseignantId : undefined,
+      enseignantId ? enseignantId : undefined,
       ressourceId ? +ressourceId : undefined
     );
   }

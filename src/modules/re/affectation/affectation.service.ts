@@ -43,7 +43,7 @@ export class AffectationService {
     }
   }
 
-  async findAll(enseignantId?: number, ressourceId?: number) {
+  async findAll(enseignantId?: string, ressourceId?: number) {
     const where: Prisma.AffectationWhereInput = {};
     
     if (enseignantId) {

@@ -3,7 +3,7 @@ export class CreateScheduleDto {
     startTime: Date;
     endTime: Date;
     roomId: number;
-    teacherId: number;
+    teacherId: string;
     groupId: number; // Ensure this matches the Prisma schema type
     courseId: number;
     codeSchedule: string;
