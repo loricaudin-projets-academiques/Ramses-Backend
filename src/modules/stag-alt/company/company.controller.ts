@@ -1,7 +1,8 @@
-import { Controller, Post, Body, Get, Param, UseGuards } from '@nestjs/common';
+import { Controller, Post, Body, Get, Param, UseGuards, Delete } from '@nestjs/common';
 import { CompanyService } from './company.service';
 import { AuthBlockGuard } from 'src/modules/common/guards/auth.block.guard';
 import { CreateCompanyDto } from './company.dto';
+import { CreateContactsDto, DeleteContactsDto } from './contact.dto';
 
 @Controller('companies')
 @UseGuards(AuthBlockGuard)
@@ -21,5 +22,21 @@ export class CompanyController {
   @Get(':id')
   async getCompanyById(@Param('id') id: string) {
     return this.companyService.getCompanyById(id);
+  }
+
+  @Post(':id/contacts')
+  async createCompanyContacts(
+    @Param('id') companyId: string,
+    @Body() contactsData: CreateContactsDto
+  ) {
+    return this.companyService.createContacts(companyId, contactsData);
+  }
+
+  @Delete(':id/contacts')
+  async deleteCompanyContacts(
+    @Param('id') companyId: string,
+    @Body() deleteContactsDto: DeleteContactsDto
+  ) {
+    return this.companyService.deleteContacts(companyId, deleteContactsDto);
   }
 }

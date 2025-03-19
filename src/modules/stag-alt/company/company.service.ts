@@ -1,11 +1,12 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { Company } from '@prisma/client';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { Company, ContactEmployee } from '@prisma/client';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateCompanyDto } from './company.dto';
+import { CreateContactsDto, DeleteContactsDto } from './contact.dto';
 
 @Injectable()
 export class CompanyService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) { }
 
   async createCompany(data: CreateCompanyDto): Promise<Company> {
     return this.prisma.company.create({
@@ -26,7 +27,7 @@ export class CompanyService {
       },
     });
   }
-  
+
   async getCompanyById(id: string): Promise<Company> {
     const company = await this.prisma.company.findUnique({
       where: { id_company: id },
@@ -35,11 +36,76 @@ export class CompanyService {
         contact_employes: true
       }
     });
-    
+
     if (!company) {
       throw new NotFoundException(`L'entreprise avec l'ID ${id} n'existe pas.`);
     }
-    
+
     return company;
+  }
+
+  async createContacts(companyId: string, contactsDto: CreateContactsDto): Promise<ContactEmployee[]> {
+    // Vérifier si l'entreprise existe
+    const company = await this.prisma.company.findUnique({
+      where: { id_company: companyId }
+    });
+
+    if (!company) {
+      throw new NotFoundException(`L'entreprise avec l'ID ${companyId} n'existe pas.`);
+    }
+
+    if (!contactsDto.contacts || contactsDto.contacts.length === 0) {
+      throw new BadRequestException('Aucun contact fourni pour création');
+    }
+
+    // Créer tous les contacts en une transaction
+    const createdContacts = await this.prisma.$transaction(
+      contactsDto.contacts.map(contactData =>
+        this.prisma.contactEmployee.create({
+          data: {
+            ...contactData,
+            company_id: companyId, // Assurer que le company_id est correct
+          }
+        })
+      )
+    );
+
+    return createdContacts;
+  }
+
+  async deleteContacts(companyId: string, deleteContactsDto: DeleteContactsDto): Promise<{ count: number }> {
+    // Vérifier si l'entreprise existe
+    const company = await this.prisma.company.findUnique({
+      where: { id_company: companyId }
+    });
+
+    if (!company) {
+      throw new NotFoundException(`L'entreprise avec l'ID ${companyId} n'existe pas.`);
+    }
+
+    if (!deleteContactsDto.contact_ids || deleteContactsDto.contact_ids.length === 0) {
+      throw new BadRequestException('Aucun ID de contact fourni pour suppression');
+    }
+
+    // Vérifier si tous les contacts appartiennent à cette entreprise
+    const contactsToDelete = await this.prisma.contactEmployee.findMany({
+      where: {
+        contact_id: { in: deleteContactsDto.contact_ids },
+      }
+    });
+
+    if (contactsToDelete.some(contact => contact.company_id !== companyId)) {
+      throw new BadRequestException('Certains contacts n\'appartiennent pas à cette entreprise');
+    }
+
+    // Supprimer les contacts
+    const result = await this.prisma.contactEmployee.deleteMany({
+      where: {
+        contact_id: { in: deleteContactsDto.contact_ids },
+        company_id: companyId
+      }
+    });
+
+    return { count: result.count };
   }
 }
