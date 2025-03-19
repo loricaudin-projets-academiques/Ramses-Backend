@@ -21,6 +21,7 @@
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "init-data": "curl -X POST http://localhost:3000/init -H \"Content-Type: application/json\" ",
     "clear-data": "curl -X DELETE http://localhost:3000/init -H \"Content-Type: application/json\" ",
+    "db:reset": "npx prisma migrate reset --force",
     "db:insert" : "npm run init-data && npm run clear-data"
   },
   "dependencies": {
