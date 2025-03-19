@@ -239,9 +239,9 @@ export class InitService {
       for (const offer of offersData) {
         await this.prisma.offer.create({
           data: {
-            title: offer.title,
-            description: offer.description,
-            company: offer.company || 'Non spécifié',
+            title: offer.title as string,
+            description: offer.description as string,
+            company_id: offer.company ,
             location: offer.location || 'Non spécifié',
             contractType: offer.contractType || 'INTERNSHIP', // Valeur par défaut
             startDate: offer.startDate ? new Date(offer.startDate) : new Date(),

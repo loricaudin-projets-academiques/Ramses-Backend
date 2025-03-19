@@ -275,9 +275,9 @@ model Offer {
   studentId    String?
   createdAt    DateTime          @default(now())
 
-  company_id String
+  company_id String?
 
-  company Company @relation(fields: [company_id], references: [id_company])
+  company Company? @relation(fields: [company_id], references: [id_company])
 }
 
 model Company {
