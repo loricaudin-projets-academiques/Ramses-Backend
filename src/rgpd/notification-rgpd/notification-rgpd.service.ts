@@ -74,7 +74,7 @@ export class NotificationRgpdService {
         private userService : UserService
     ) { }
 
-    public async getAllNotificationRgpdForUser(userId: number): Promise<NotificationRgpd[]> {
+    public async getAllNotificationRgpdForUser(userId: string): Promise<NotificationRgpd[]> {
         try {
             const notifs: NotificationRgpd[] = await this.prisma.notificationRgpd.findMany({
                 where: {
@@ -91,7 +91,7 @@ export class NotificationRgpdService {
         }
     }
 
-    public async getAllNotificationRgpdForAdmin(userId: number): Promise<NotificationRgpd[]> {
+    public async getAllNotificationRgpdForAdmin(userId: string): Promise<NotificationRgpd[]> {
         try {
             const notifs: NotificationRgpd[] = await this.prisma.notificationRgpd.findMany({
                 where: {
@@ -109,7 +109,7 @@ export class NotificationRgpdService {
     }
 
 
-    public async getNbNotificationNotViewByUser(userId: number): Promise<{ nbNotif: number }> {
+    public async getNbNotificationNotViewByUser(userId: string): Promise<{ nbNotif: number }> {
         try {
             const notifs: NotificationRgpd[] = await this.prisma.notificationRgpd.findMany({
                 where: {
@@ -128,7 +128,7 @@ export class NotificationRgpdService {
         }
     }
 
-    public async getNbNotificationNotViewByAdmin(userId: number): Promise<{ nbNotif: number }> {
+    public async getNbNotificationNotViewByAdmin(userId: string): Promise<{ nbNotif: number }> {
         try {
             let notifs: NotificationRgpd[] = [];
             notifs = await this.prisma.notificationRgpd.findMany({
@@ -148,7 +148,7 @@ export class NotificationRgpdService {
         }
     }
 
-    public async sendNotifFromUser(userId: number, typeData: number): Promise<NotificationRgpd> {
+    public async sendNotifFromUser(userId: string, typeData: number): Promise<NotificationRgpd> {
         try {
             const type: number = this.typeData.findIndex(t => t.id === typeData);
 
@@ -177,7 +177,7 @@ export class NotificationRgpdService {
         }
     }
 
-    public async sendNotifFromAdmin(userId: number, idNotif: number, state: number): Promise<NotificationRgpd> {
+    public async sendNotifFromAdmin(userId: string, idNotif: number, state: number): Promise<NotificationRgpd> {
         let message: string = '';
         let stateNotif !: StateNotif;
 
@@ -230,13 +230,13 @@ export class NotificationRgpdService {
         }
     }
 
-    setActionUserDeleting(userId : number, typeDeleting : TypeData) {
+    setActionUserDeleting(userId : string, typeDeleting : TypeData) {
         if(typeDeleting == 'DELETED_ALL') {
             this.userService.deleteAllDataUserByUserId(userId); 
         }
     }
 
-    public async createNotificationRgpd(userId: number, sendByWho: RoleMessageRgpd, message: string, purpose: TypeData, stateNotif: StateNotif): Promise<NotificationRgpd> {
+    public async createNotificationRgpd(userId: string, sendByWho: RoleMessageRgpd, message: string, purpose: TypeData, stateNotif: StateNotif): Promise<NotificationRgpd> {
         const newNotif = await this.prisma.notificationRgpd.create({
             data: {
                 userId: userId,
@@ -257,7 +257,7 @@ export class NotificationRgpdService {
         })
     }
 
-    public async resetNotifNotViewByAdmin(userId: number): Promise<any> {
+    public async resetNotifNotViewByAdmin(userId: string): Promise<any> {
         return await this.prisma.notificationRgpd.updateMany({
             where: {
                 AND: [
@@ -272,7 +272,7 @@ export class NotificationRgpdService {
         })
     }
 
-    public async resetNotifNotViewByUser(userId: number): Promise<any> {
+    public async resetNotifNotViewByUser(userId: string): Promise<any> {
         return await this.prisma.notificationRgpd.updateMany({
             where: {
                 AND: [

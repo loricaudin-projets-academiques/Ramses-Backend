@@ -27,7 +27,7 @@ export class MessageRgpdService {
         }
     ];
 
-    public async sendMessageNotByAdmin(userId: number, message: string): Promise<RetourMessageModel> {
+    public async sendMessageNotByAdmin(userId: string, message: string): Promise<RetourMessageModel> {
         const resultat: RetourMessageModel = {
             state: false,
             message: "erreur lors de l'envoie du message",
@@ -46,7 +46,7 @@ export class MessageRgpdService {
         return resultat;
     }
 
-    public async getAllMessageByUserId(userId: number): Promise<RetourMessageModel> {
+    public async getAllMessageByUserId(userId: string): Promise<RetourMessageModel> {
         const resultat: RetourMessageModel = {
             state: false,
             message: "erreur lors de l'envoie du message",
@@ -82,7 +82,7 @@ export class MessageRgpdService {
                 newAdminMessage.push({
                     id: newMessageAdmin.id,
                     message: newMessageAdmin.message,
-                    senderId: 0,
+                    senderId: "",
                     receiverId: newMessageAdmin.receiverId,
                     view: newMessageAdmin.view,
                     sendByWho: newMessageAdmin.sendByWho,
@@ -109,7 +109,7 @@ export class MessageRgpdService {
         }
     }
 
-    private async sendFirstMessageIntroductionToUser(userId: number): Promise<MessageRgpd[]> {
+    private async sendFirstMessageIntroductionToUser(userId: string): Promise<MessageRgpd[]> {
         const userAdmin: User[] = await this.userService.getAllUserAdmin();
         const adminId = userAdmin[0].id;
         let messageTab: MessageRgpd[] = [];
@@ -120,7 +120,7 @@ export class MessageRgpdService {
         return messageTab;
     }
 
-    public async sendMessageByAdmin(adminId: number, userId: number, message: string): Promise<RetourMessageModel> {
+    public async sendMessageByAdmin(adminId: string, userId: string, message: string): Promise<RetourMessageModel> {
         try {
             const newMessage = await this.createMessage(message, adminId, userId, 'ADMIN');
             const retour: RetourMessageModel = {
@@ -139,7 +139,7 @@ export class MessageRgpdService {
         }
     }
 
-    public async createMessage(message: string, senderId: number, receiverId: number, sendByWho: RoleMessageRgpd): Promise<MessageRgpd> {
+    public async createMessage(message: string, senderId: string, receiverId: string, sendByWho: RoleMessageRgpd): Promise<MessageRgpd> {
         return this.prismaService.messageRgpd.create({
             data: {
                 message,
@@ -150,7 +150,7 @@ export class MessageRgpdService {
         });
     }
 
-    public async getHowManyMessageNotReadForUser(userId: number): Promise<{ notif: number }> {
+    public async getHowManyMessageNotReadForUser(userId: string): Promise<{ notif: number }> {
         const notif = { notif: 0 }
         const message = await this.prismaService.messageRgpd.findMany({
             where: {
@@ -165,7 +165,7 @@ export class MessageRgpdService {
         return notif;
     }
 
-    public async getHowManyMessageNotReadForAdmin(userId: number): Promise<{ notif: number }> {
+    public async getHowManyMessageNotReadForAdmin(userId: string): Promise<{ notif: number }> {
         const notif = { notif: 0 }
         const message = await this.prismaService.messageRgpd.findMany({
             where: {
@@ -180,7 +180,7 @@ export class MessageRgpdService {
         return notif;
     }
 
-    public async resetNotifMessageForUser(userId: number): Promise<void> {
+    public async resetNotifMessageForUser(userId: string): Promise<void> {
         const messages = await this.prismaService.messageRgpd.findMany({
             where: {
                 AND: [
@@ -198,7 +198,7 @@ export class MessageRgpdService {
         }
     }
 
-    public async resetNotifMessageForAdmin(userId: number): Promise<void> {
+    public async resetNotifMessageForAdmin(userId: string): Promise<void> {
         const messages = await this.prismaService.messageRgpd.findMany({
             where: {
                 AND: [

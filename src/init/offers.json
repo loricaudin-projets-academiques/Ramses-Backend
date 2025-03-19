@@ -1,0 +1,44 @@
+[
+    {
+        "id": 1,
+        "title": "Développeur Web Full Stack Junior",
+        "description": "Rejoignez notre équipe dynamique de développement web et participez à la création de solutions innovantes. Vous travaillerez sur des projets stimulants utilisant les dernières technologies.",
+        "company": "TechInnovate Solutions",
+        "location": "Paris, France",
+        "contractType": "INTERNSHIP",
+        "startDate": "2024-07-01T09:00:00Z",
+        "duration": 12,
+        "status": "OPEN",
+        "tutor": {
+          "id": 42,
+          "firstName": "Marie",
+          "lastName": "Dupont",
+          "email": "marie.dupont@entreprise.com"
+        },
+        "tutorId": 42,
+        "student": null,
+        "studentId": null,
+        "createdAt": "2024-03-05T14:30:45Z"
+    },
+    {
+        "id": 2,
+        "title": "Développeur Web Full Stack Junior",
+        "description": "Rejoignez notre équipe dynamique de développement web et participez à la création de solutions innovantes. Vous travaillerez sur des projets stimulants utilisant les dernières technologies.",
+        "company": "TechInnovate Solutions",
+        "location": "Paris, France",
+        "contractType": "INTERNSHIP",
+        "startDate": "2024-07-01T09:00:00Z",
+        "duration": 12,
+        "status": "OPEN",
+        "tutor": {
+          "id": 42,
+          "firstName": "Marie",
+          "lastName": "Dupont",
+          "email": ""
+        },
+        "tutorId": 42,
+        "student": null,
+        "studentId": null,
+        "createdAt": "2024-03-05T14:30:45Z"
+    }
+]
