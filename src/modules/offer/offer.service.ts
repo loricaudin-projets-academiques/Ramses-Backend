@@ -99,4 +99,15 @@ export class OfferService {
       data: prismaData
     });
   }
+
+  getOffersByCompanyId(id: string): Promise<Offer[]> {
+    return this.prisma.offer.findMany({
+      where: {
+        company: {
+          id_company: id
+        }
+      }
+    });
+  }
+
 }

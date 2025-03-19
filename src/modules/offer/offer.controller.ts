@@ -61,4 +61,10 @@ export class OfferController {
     const offer = await this.offerService.deleteOffer(Number(id));
     return offer;
   }
+
+  @Get('company/:id')
+  async getOffersByCompany(@Param('id') id: string) {
+    const offers = await this.offerService.getOffersByCompanyId(id);
+    return offers;
+  }
 }
