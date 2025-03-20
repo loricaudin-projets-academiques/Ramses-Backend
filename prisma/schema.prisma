@@ -458,14 +458,17 @@ model NotificationRgpd {
 // Nos nouveaux modèles
 model Maquette {
   id         Int         @id @default(autoincrement())
-  annee      String // Ex: "2024-2025"
+  annee_id Int
+  annee      Years      @relation(fields: [annee_id], references: [id])
   formation  String // Ex: "BUT Info"
-  semestre   Int // Ex: 1, 2, 3, 4, 5, 6
+  semestre_id Int
+  semestre   SemesterNumber   @relation(fields: [semestre_id], references: [id])
   ressources Ressource[]
   createdAt  DateTime    @default(now())
   updatedAt  DateTime    @updatedAt
 
-  @@unique([annee, formation, semestre])
+  @@unique([annee_id, formation, semestre_id])
+
 }
 
 model Ressource {
@@ -543,4 +546,24 @@ enum StatusCompany {
   TUTOR
   DIRECTOR
   CTO
+}
+
+model Years {
+  id           Int      @id @default(autoincrement())
+  startYear   DateTime
+  endYear     DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  maquettes Maquette[] 
+}
+
+model SemesterNumber {
+  id           Int      @id @default(autoincrement())
+  semesterNumber  Int  
+ createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+
+  Maquette Maquette[]
 }
