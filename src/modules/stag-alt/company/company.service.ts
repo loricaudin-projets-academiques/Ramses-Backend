@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { Company, ContactEmployee } from '@prisma/client';
+import { Company, ContactEmployee, User } from '@prisma/client';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateCompanyDto } from './company.dto';
 import { CreateContactsDto, DeleteContactsDto } from './contact.dto';
@@ -107,5 +107,30 @@ export class CompanyService {
     });
 
     return { count: result.count };
+  }
+
+  async getTutors(companyId: string): Promise<User[]> {
+
+    var company = await this.prisma.company.findUnique({
+      where: {
+        id_company: companyId,
+      }
+    });
+
+    if(!company) {
+      throw new NotFoundException(`L'entreprise avec l'ID ${companyId} n'existe pas.`);
+    }
+
+    var offers = await this.prisma.offer.findMany({
+      where: {
+        company_id: companyId
+      },
+      include: {
+        tutor: true
+      }
+    });
+
+    var tutors = offers.map(offer => offer.tutor);
+    return tutors;
   }
 }

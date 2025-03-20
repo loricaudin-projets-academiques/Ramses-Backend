@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException, Session, UnauthorizedException } from '@nestjs/common';
-import { UserService } from "../user/user.service";
+import { UserService } from "../../user/user.service";
 import { PrismaService } from 'src/prisma/prisma.service';
 import { Offer, OfferContractType, Prisma } from '@prisma/client';
 import { UpdateOfferDto } from './dto/update-offer.dto';
