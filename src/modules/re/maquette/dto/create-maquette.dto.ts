@@ -3,7 +3,7 @@ import { IsString, IsInt, IsNotEmpty, Min, IsOptional } from 'class-validator';
 export class CreateMaquetteDto {
   @IsNotEmpty()
   @IsString()
-  annee: string;
+  annee_id: number;
 
   @IsNotEmpty()
   @IsString()
@@ -11,5 +11,5 @@ export class CreateMaquetteDto {
 
   @IsNotEmpty()
   @IsInt()
-  semestre: number;
+  semestre_id: number;
 }
