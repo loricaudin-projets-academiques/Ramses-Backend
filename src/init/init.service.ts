@@ -43,7 +43,7 @@ export class InitService {
             name: group.name,
             semester: group.semestre,
             resourceModules: {
-              connect: group.resourceModules.map((id) => ({ id })),
+              connect: group.resourceModules.map((codeApogee) => ({ codeApogee })),
             },
           },
         })
@@ -107,10 +107,11 @@ export class InitService {
   
     for (const group of groups) {
       const scheduleLinkApi = `https://adelb.univ-lyon1.fr/jsp/custom/modules/plannings/anonymous_cal.jsp?resources=${group.resourceCode}&projectId=0&calType=ical&firstDate=2024-08-19&lastDate=2025-08-01`;
-
       // Vérifier si parseICS nécessite une requête HTTP
       const icsData = await fetch(scheduleLinkApi).then((res) => res.text());
       const tabSchedule = this.calendar.parseICS(icsData);
+      // return tabSchedule
+
 
       for (const event of tabSchedule) {
         const primaryRoom = event.location.split(/[,\s]+/)[0];
@@ -229,4 +230,40 @@ export class InitService {
       }
     }
   }
+
+  async clearDatabase() {
+    await this.prisma.notificationRgpd.deleteMany();
+    await this.prisma.messageRgpd.deleteMany();
+    await this.prisma.rgpdLog.deleteMany();
+    await this.prisma.oldPersonalData.deleteMany();
+    await this.prisma.consentLog.deleteMany();
+    await this.prisma.document.deleteMany();
+    await this.prisma.notification.deleteMany();
+    await this.prisma.mail.deleteMany();
+    await this.prisma.availability.deleteMany();
+    await this.prisma.grade.deleteMany();
+    await this.prisma.scheduleModificationRequest.deleteMany();
+    await this.prisma.schedule.deleteMany();
+    await this.prisma.absence.deleteMany();
+    await this.prisma.note.deleteMany();
+    await this.prisma.affectation.deleteMany();
+    await this.prisma.planification.deleteMany();
+    await this.prisma.competence.deleteMany();
+    await this.prisma.disponibilite.deleteMany();
+    await this.prisma.ressource.deleteMany();
+    await this.prisma.maquette.deleteMany();
+    await this.prisma.offer.deleteMany();
+    await this.prisma.room.deleteMany();
+    await this.prisma.group.deleteMany();
+    await this.prisma.gradeType.deleteMany();
+    await this.prisma.course.deleteMany();
+    await this.prisma.user.deleteMany();
+    await this.prisma.secondRole.deleteMany();
+    await this.prisma.notificationType.deleteMany();
+    await this.prisma.resourceApogee.deleteMany();
+    
+  
+    console.log("Toutes les tables ont été vidées !");
+  }
+  
 }
