@@ -16,7 +16,7 @@ import { Module } from '@nestjs/common';
 import { MaquetteModule } from './modules/re/maquette/maquette.module';
 import { PlanificationModule } from './modules/re/plannification/planification.module';
 import { RessourceModule } from './modules/re/ressource/ressource.module';
-import { OfferModule } from './modules/offer/offer.module';
+import { OfferModule } from './modules/stag-alt/offer/offer.module';
 import { PDFMailerModule } from './pdf-mailer/pdf-mailer.module';
 
 import { ConsentModule } from './rgpd/consent/consent.module';
@@ -27,22 +27,22 @@ import { CompanyModule } from './modules/stag-alt/company/company.module';
 @Module({
   imports: [
     RessourceModule,
-    PlanificationModule, 
-    MaquetteModule, 
-    OldPersonalDataModule, 
-    ConsentModule , 
-    PrismaModule, 
-    UserModule, 
-    ConfigModule.forRoot({ isGlobal: true }), 
-    GroupeModule, 
-    NoteModule, 
-    AdminModule, 
-    RgpdModule, 
-    SecondRoleModule, 
-    OfferModule, 
-    EdtModule, 
-    InitModule, 
-    AbsenceModule, 
+    PlanificationModule,
+    MaquetteModule,
+    OldPersonalDataModule,
+    ConsentModule,
+    PrismaModule,
+    UserModule,
+    ConfigModule.forRoot({ isGlobal: true }),
+    GroupeModule,
+    NoteModule,
+    AdminModule,
+    RgpdModule,
+    SecondRoleModule,
+    OfferModule,
+    EdtModule,
+    InitModule,
+    AbsenceModule,
     PDFMailerModule,
     CompanyModule,
   ],

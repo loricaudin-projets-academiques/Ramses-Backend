@@ -39,4 +39,9 @@ export class CompanyController {
   ) {
     return this.companyService.deleteContacts(companyId, deleteContactsDto);
   }
+
+  @Get(':id/tutors')
+  async getTutors(@Param('id') companyId: string) {
+    return this.companyService.getTutors(companyId);
+  }
 }
