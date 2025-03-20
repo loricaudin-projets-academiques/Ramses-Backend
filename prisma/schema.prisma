@@ -65,7 +65,7 @@ model SecondRole {
 }
 
 model User {
-  id               String                @id @default(uuid())
+  id               String             @id @default(uuid())
   casId            String?            @unique
   firstName        String?
   lastName         String?
@@ -104,11 +104,11 @@ model User {
   notificationRgpd NotificationRgpd[]
   sentMessages     MessageRgpd[]      @relation("SentMessages")
   receivedMessages MessageRgpd[]      @relation("ReceivedMessages")
-  company_comment CompanyComment[]
+  company_comment  CompanyComment[]
+  jobs             Job[]
 
   ScheduleModificationRequest ScheduleModificationRequest[]
-  profileDescription String?
-
+  profileDescription          String?
 }
 
 model Course {
@@ -170,39 +170,39 @@ model Absence {
 }
 
 model Schedule {
-  id         Int      @id @default(autoincrement())
-  courseName String
-  startTime  DateTime
-  endTime    DateTime
-  codeSchedule String @unique
-  room       Room?    @relation(fields: [roomId], references: [id])
-  roomId     Int?
-  teacher    User?    @relation(fields: [teacherId], references: [id])
-  teacherId  String?
-  group      Group?   @relation(fields: [groupId], references: [id])
-  groupId    Int?
-  courseId   Int?
-  ressource    Ressource? @relation(fields: [ressourceId], references: [id])
-  ressourceId  Int?
-  course     Course?  @relation(fields: [courseId], references: [id])
-  validate    Boolean   @default(false)
+  id                          Int                           @id @default(autoincrement())
+  courseName                  String
+  startTime                   DateTime
+  endTime                     DateTime
+  codeSchedule                String                        @unique
+  room                        Room?                         @relation(fields: [roomId], references: [id])
+  roomId                      Int?
+  teacher                     User?                         @relation(fields: [teacherId], references: [id])
+  teacherId                   String?
+  group                       Group?                        @relation(fields: [groupId], references: [id])
+  groupId                     Int?
+  courseId                    Int?
+  ressource                   Ressource?                    @relation(fields: [ressourceId], references: [id])
+  ressourceId                 Int?
+  course                      Course?                       @relation(fields: [courseId], references: [id])
+  validate                    Boolean                       @default(false)
   ScheduleModificationRequest ScheduleModificationRequest[]
 }
 
 model ScheduleModificationRequest {
-  id         Int      @id @default(autoincrement())
+  id         Int                             @id @default(autoincrement())
   type       ScheduleModificationRequestType
-  scheduleId Int      @unique
-  schedule   Schedule @relation(fields: [scheduleId], references: [id])
+  scheduleId Int                             @unique
+  schedule   Schedule                        @relation(fields: [scheduleId], references: [id])
   userId     String
-  user       User     @relation(fields: [userId], references: [id])
-  status     String   @default("pending")
-  room       Room?    @relation(fields: [roomId], references: [id])
+  user       User                            @relation(fields: [userId], references: [id])
+  status     String                          @default("pending")
+  room       Room?                           @relation(fields: [roomId], references: [id])
   roomId     Int?
   startTime  DateTime?
   endTime    DateTime?
 
-  createdAt  DateTime @default(now())
+  createdAt DateTime @default(now())
 }
 
 enum ScheduleModificationRequestType {
@@ -234,7 +234,7 @@ model Group {
   resourceCode    Int?             @unique
   notes           Note[]           @relation("GroupNotes")
   resourceModules ResourceApogee[]
-  User User[]                      @relation("DemiGroupStudents")
+  User            User[]           @relation("DemiGroupStudents")
 }
 
 model ResourceApogee {
@@ -281,19 +281,20 @@ model Offer {
 }
 
 model Company {
-  id_company       String  @id @default(uuid())
-  name             String
-  naf_code         String
-  address          String
-  blacklisted      Boolean @default(false)
-  validated Boolean
+  id_company  String  @id @default(uuid())
+  name        String
+  naf_code    String
+  address     String
+  blacklisted Boolean @default(false)
+  validated   Boolean
 
-  created_date       DateTime @default(now())
-  updated_date       DateTime @default(now())
+  created_date DateTime @default(now())
+  updated_date DateTime @default(now())
 
-  job_offers    Offer[]
-  contact_employes      ContactEmployee[]
-  company_comment CompanyComment[]
+  job_offers       Offer[]
+  contact_employes ContactEmployee[]
+  company_comment  CompanyComment[]
+  jobs             Job[]
 }
 
 model ContactEmployee {
@@ -306,16 +307,33 @@ model ContactEmployee {
   company_id String
 
   company Company @relation(fields: [company_id], references: [id_company])
+  tutored Job[]
 }
 
-model CompanyComment{
-  id String @id @default(uuid())
-  author_id String
-  company_id String
-  
-  company Company @relation(references: [id_company], fields: [company_id])
-  author User @relation(references: [id], fields: [author_id])
+model Job {
+  job_id     String   @id @default(uuid())
+  start_date DateTime
+  end_date   DateTime
 
+  student_id String
+  tutor_id   String
+  company_id String
+
+  company Company         @relation(fields: [company_id], references: [id_company])
+  student User            @relation(fields: [student_id], references: [id])
+  tutor   ContactEmployee @relation(fields: [tutor_id], references: [contact_id])
+}
+
+model CompanyComment {
+  id         String @id @default(uuid())
+  author_id  String
+  company_id String
+
+  content String @db.Text
+  created_at DateTime @default(now())
+
+  company Company @relation(references: [id_company], fields: [company_id])
+  author  User    @relation(references: [id], fields: [author_id])
 }
 
 model Room {
@@ -478,11 +496,11 @@ model Ressource {
   heuresTP       Int // Volume horaire total TP
   maquette       Maquette        @relation(fields: [maquetteId], references: [id])
   maquetteId     Int
-  teacher         User?       @relation(fields: [teacherId], references: [id])
-  teacherId       String?
+  teacher        User?           @relation(fields: [teacherId], references: [id])
+  teacherId      String?
   affectations   Affectation[]
   planifications Planification[]
-  schedule        Schedule[]
+  schedule       Schedule[]
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 
@@ -540,7 +558,6 @@ model Disponibilite {
 
 enum StatusCompany {
   RH
-  TUTOR
   DIRECTOR
   CTO
 }
