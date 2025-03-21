@@ -262,7 +262,6 @@ export class InitService {
             startDate: new Date(offer.startDate),
             duration: offer.duration,
             status: offer.status,
-            tutor: offer.tutorId ? { connect: { id: offer.tutorId } } : undefined,
             student: offer.studentId ? { connect: { id: offer.studentId } } : undefined,
             company: offer.company_id ? { connect: { id_company: offer.company_id } } : undefined,
           }
