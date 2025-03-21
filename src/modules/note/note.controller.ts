@@ -17,7 +17,8 @@ import {Role} from "@prisma/client";
 import {UpdateNoteDTO} from "./dto/update-note-dto";
 import {CreateNoteDto} from "./dto/create-note-dto";
 import { AuthBlockGuard } from '../common/guards/auth.block.guard';
-import {StudentData} from "../../types/studyReportTypes";
+import {StudyReportService} from "./studyReport.service";
+import {StudentData} from "./dto/generate-study-report-dto";
 
 @Controller('notes')
 @UseGuards(AuthBlockGuard)
@@ -169,20 +170,11 @@ export class NoteController {
     @Post('studyrReport/generate')
     async generateStudyReport(
         @Body() fileData: StudentData[],
-        @Res() res: Response,
     ) {
         try {
-            const zipBuffer = await this.studyReportService.generateReports(fileData);
-
-            res.setHeader('Content-Type', 'application/zip');
-            res.setHeader('Content-Disposition', 'attachment; filename="reports.zip"');
-            res.send(zipBuffer);
+            return await StudyReportService.generateReports(fileData);
         } catch (error) {
-            console.error('Controller error:', error);
-            res.status(500).json({
-                message: 'Error generating reports',
-                error: error instanceof Error ? error.message : 'Unknown error'
-            });
+            throw new Error('Error generating reports: ' + error.message);
         }
     }
 
