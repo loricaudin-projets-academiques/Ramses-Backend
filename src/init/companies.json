@@ -1,0 +1,33 @@
+[
+    {
+      "id": "b5a429d2-9e33-4b2b-826f-cf62d8b1e0a2",
+      "name": "Tech Innovators",
+      "naf_code": "6201Z",
+      "address": "123 Tech Street, Lyon, France",
+      "blacklisted": false,
+      "validated": true,
+      "created_date": "2023-01-15T09:00:00.000Z",
+      "updated_date": "2024-03-10T10:00:00.000Z"
+    },
+    {
+      "id": "d2f8f91c-78b3-4d56-92b5-e1f9b0e8c8a9",
+      "name": "Green Solutions",
+      "naf_code": "7022Z",
+      "address": "456 Green Avenue, Paris, France",
+      "blacklisted": false,
+      "validated": true,
+      "created_date": "2022-11-02T08:30:00.000Z",
+      "updated_date": "2024-01-01T12:00:00.000Z"
+    },
+    {
+      "id": "6a84b52c-15bc-4f8d-9834-b9c8bcab0b9f",
+      "name": "Foodies Ltd.",
+      "naf_code": "5610A",
+      "address": "789 Food Blvd, Marseille, France",
+      "blacklisted": false,
+      "validated": false,
+      "created_date": "2021-05-20T10:45:00.000Z",
+      "updated_date": "2023-07-10T14:30:00.000Z"
+    }
+  ]
+  

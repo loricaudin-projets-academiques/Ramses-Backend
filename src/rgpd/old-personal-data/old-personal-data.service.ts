@@ -90,7 +90,7 @@ export class OldPersonalDataService {
         return { message: message }
     }
 
-    public async createOldDataForDeletingSomething(userId: number, typeData: TypeData, message: string): Promise<OldPersonalDataModel> {
+    public async createOldDataForDeletingSomething(userId: string, typeData: TypeData, message: string): Promise<OldPersonalDataModel> {
         const oldDataPerso = await this.prismaService.oldPersonalData.findMany({
             where: {
                 userId: userId
@@ -127,7 +127,7 @@ export class OldPersonalDataService {
         });
     }
 
-    private async createOldPersonalData(userId: number, typeData: TypeData, values: string, idRgpdLog: number): Promise<any> {
+    private async createOldPersonalData(userId: string, typeData: TypeData, values: string, idRgpdLog: number): Promise<any> {
         return this.prismaService.oldPersonalData.create({
             data: {
                 userId: userId,
@@ -138,7 +138,7 @@ export class OldPersonalDataService {
         });
     }
 
-    private async createRgpdLogData(userId: number, state : boolean, action : string, detail: string, typeAction : number): Promise<RgpdLog> {
+    private async createRgpdLogData(userId: string, state : boolean, action : string, detail: string, typeAction : number): Promise<RgpdLog> {
         const newRgpLog: CreateRgpdLogModel = {
             userId: userId,
             action: action,
@@ -248,7 +248,7 @@ export class OldPersonalDataService {
     ]
 
 
-    public async sendNotificationFromUserByCancelingSuppress(userId: number, typeData: TypeData): Promise<NotificationRgpd> {
+    public async sendNotificationFromUserByCancelingSuppress(userId: string, typeData: TypeData): Promise<NotificationRgpd> {
         const type: number = this.typeData.findIndex(t => t.data === typeData);
         
         const data: TypeData = this.typeData[type].cancelData;
@@ -257,7 +257,7 @@ export class OldPersonalDataService {
         return newNotif;
     }
 
-    public async createNotificationRgpd(userId: number, sendByWho: RoleMessageRgpd, message: string, purpose: TypeData, stateNotif: StateNotif): Promise<NotificationRgpd> {
+    public async createNotificationRgpd(userId: string, sendByWho: RoleMessageRgpd, message: string, purpose: TypeData, stateNotif: StateNotif): Promise<NotificationRgpd> {
         const newNotif = await this.prismaService.notificationRgpd.create({
             data: {
                 userId: userId,

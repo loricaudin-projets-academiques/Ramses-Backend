@@ -55,7 +55,7 @@ export class AdminController {
         if (!group) {
             throw new NotFoundException(`Le groupe ${createNoteDto.groupId} est introuvable.`)
         }
-        const teacher = await this.userService.getUserById(Number(createNoteDto.assignedTeacherId));
+        const teacher = await this.userService.getUserById(createNoteDto.assignedTeacherId);
         if (!teacher) {
             throw new NotFoundException(`Le professeur ${createNoteDto.assignedTeacherId} est introuvable.`)
         }
@@ -129,7 +129,7 @@ export class AdminController {
         if (!Number(id)) {
             throw new BadRequestException(`Invalid User ID: ${id}`)
         }
-        return this.userService.getUserById(Number(id));
+        return this.userService.getUserById(id);
     }
 
     @Post('user')
@@ -153,7 +153,7 @@ export class AdminController {
         if (!Number(id)) {
             throw new BadRequestException(`Invalid User ID: ${id}`)
         }
-        return this.userService.updateUserAdmin(Number(id), updateUserDTO);
+        return this.userService.updateUserAdmin(id, updateUserDTO);
     }
 
     @Delete('user/:id')
@@ -166,7 +166,7 @@ export class AdminController {
         if (!Number(id)) {
             throw new BadRequestException(`Invalid User ID: ${id}`)
         }
-        return this.userService.deleteUserById(Number(id))
+        return this.userService.deleteUserById(id)
     }
 
     @Post('second-role')

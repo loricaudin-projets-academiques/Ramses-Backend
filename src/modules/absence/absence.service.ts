@@ -32,7 +32,7 @@ export class AbsenceService {
     });
   }
 
-  async getAbsencesByUserId(userId: number): Promise<Absence[]> {
+  async getAbsencesByUserId(userId: string): Promise<Absence[]> {
     return this.prisma.absence.findMany({
       where: { userId },
       orderBy: { dateDebut: 'desc' },

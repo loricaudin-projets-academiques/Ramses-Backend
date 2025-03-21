@@ -1,9 +1,9 @@
-import { Controller, Post } from "@nestjs/common";
+import { Controller, Delete, Get, Post } from "@nestjs/common";
 import { InitService } from "./init.service";
 
 @Controller('init')
 export class InitController {
-  constructor(private readonly initService: InitService) {}
+  constructor(private readonly initService: InitService) { }
 
   @Post()
   async init() {
@@ -12,6 +12,16 @@ export class InitController {
       return { message: 'Données initialisées avec succès' };
     } catch (error: any) {
       throw new Error(error);
+    }
+  }
+
+  @Delete()
+  async delete() {
+    try {
+      this.initService.delete();
+      return { message: 'Données supprimées avec succès' };
+    } catch (error: any) {
+      throw new Error
     }
   }
 }

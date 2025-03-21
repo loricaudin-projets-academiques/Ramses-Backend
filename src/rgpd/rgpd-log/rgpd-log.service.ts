@@ -26,7 +26,7 @@ export class RgpdLogService {
         }
     }
 
-    public async findAllLogByUserId(userId: number): Promise<RgpdLog[]> {
+    public async findAllLogByUserId(userId: string): Promise<RgpdLog[]> {
         return this.prisma.rgpdLog.findMany({
             where: {
                 userId: userId,
@@ -49,7 +49,7 @@ export class RgpdLogService {
 
     }
 
-    public async findRgpdLogWhereStateIsTrue(userId: number): Promise<RgpdLog[]> {
+    public async findRgpdLogWhereStateIsTrue(userId: string): Promise<RgpdLog[]> {
         return this.prisma.rgpdLog.findMany({
             where: {
                 userId: userId,

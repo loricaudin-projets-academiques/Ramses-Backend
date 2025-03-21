@@ -16,15 +16,40 @@ import { Module } from '@nestjs/common';
 import { MaquetteModule } from './modules/re/maquette/maquette.module';
 import { PlanificationModule } from './modules/re/plannification/planification.module';
 import { RessourceModule } from './modules/re/ressource/ressource.module';
-import { OfferModule } from './modules/offer/offer.module';
+import { OfferModule } from './modules/stag-alt/offer/offer.module';
 import { PDFMailerModule } from './pdf-mailer/pdf-mailer.module';
 
 import { ConsentModule } from './rgpd/consent/consent.module';
 import { OldPersonalDataModule } from './rgpd/old-personal-data/old-personal-data.module';
 
 import { AbsenceModule } from './modules/absence/absence.module';
+import { CompanyModule } from './modules/stag-alt/company/company.module';
+import { SemesterModule } from './modules/semester/semester.module';
+import { YearModule } from './modules/year/year.module';
 @Module({
-  imports: [RessourceModule, PlanificationModule, MaquetteModule, OldPersonalDataModule, ConsentModule , PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), GroupeModule, NoteModule, AdminModule, RgpdModule, SecondRoleModule, OfferModule, EdtModule, InitModule, AbsenceModule, PDFMailerModule],
+  imports: [
+    RessourceModule,
+    PlanificationModule,
+    MaquetteModule,
+    OldPersonalDataModule,
+    ConsentModule,
+    PrismaModule,
+    UserModule,
+    ConfigModule.forRoot({ isGlobal: true }),
+    GroupeModule,
+    NoteModule,
+    AdminModule,
+    RgpdModule,
+    SecondRoleModule,
+    OfferModule,
+    EdtModule,
+    InitModule,
+    AbsenceModule,
+    PDFMailerModule,
+    CompanyModule,
+    SemesterModule,
+    YearModule,
+  ],
   controllers: [AppController],
   providers: [AppService, PrismaService, SecondRoleService],
 })

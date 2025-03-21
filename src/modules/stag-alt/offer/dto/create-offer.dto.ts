@@ -28,10 +28,10 @@ export class CreateOfferDto {
     status?: OfferStatus = OfferStatus.OPEN; // Valeur par défaut
 
     @IsOptional()
-    @IsInt()
-    tutorId?: number;
+    @IsString()
+    tutorId?: string;
 
+    @IsString()
     @IsOptional()
-    @IsInt()
-    studentId?: number;
+    studentId?: string;
 }

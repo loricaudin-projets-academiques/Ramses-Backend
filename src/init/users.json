@@ -1,0 +1,38 @@
+[
+    {
+        "id": "550e8400-e29b-41d4-a716-446655440001",
+        "casId": "p1234567",
+        "firstName": "Jean",
+        "lastName": "Dupont",
+        "dateBorn": "1985-04-15T00:00:00.000Z",
+        "email": "jean.dupont@univ-lyon1.fr",
+        "role": "TEACHER",
+        "secondRoleId": 2,
+        "resourceCode": 42536,
+        "isVacataire": false,
+        "status": "active",
+        "createdAt": "2023-09-01T08:30:00.000Z",
+        "updatedAt": "2024-02-15T14:22:00.000Z",
+        "groupId": null,
+        "demiGroupId": null,
+        "profileDescription": "Enseignant en informatique spécialisé en bases de données et développement web."
+    },
+    {
+        "id": "660e8400-e29b-41d4-a716-556655440001",
+        "casId": "s9876543",
+        "firstName": "Marie",
+        "lastName": "Martin",
+        "dateBorn": "2000-07-22T00:00:00.000Z",
+        "email": "marie.martin@etu.univ-lyon1.fr",
+        "role": "STUDENT",
+        "secondRoleId": null,
+        "resourceCode": null,
+        "isVacataire": false,
+        "status": "active",
+        "createdAt": "2023-09-15T09:45:00.000Z",
+        "updatedAt": "2024-03-01T10:15:00.000Z",
+        "groupId": 3,
+        "demiGroupId": 5,
+        "profileDescription": "Étudiante en Master 1 Informatique, intéressée par la cybersécurité et l'intelligence artificielle."
+    }
+]
