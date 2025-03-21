@@ -3,6 +3,7 @@ import { CompanyService } from './company.service';
 import { AuthBlockGuard } from 'src/modules/common/guards/auth.block.guard';
 import { CreateCompanyDto } from './company.dto';
 import { CreateContactsDto, DeleteContactsDto } from './contact.dto';
+import { StatusCompany } from '@prisma/client';
 
 @Controller('companies')
 @UseGuards(AuthBlockGuard)
@@ -43,5 +44,15 @@ export class CompanyController {
   @Get(':id/tutors')
   async getTutors(@Param('id') companyId: string) {
     return this.companyService.getTutors(companyId);
+  }
+
+  @Post('/contact-employes/status')
+  async getContactEmployesStatus(@Body('id') companyId: string,@Body('status') status: StatusCompany) {
+    return this.companyService.setContactEmployeeStatus(companyId, status);
+  }
+
+  @Post('/blacklist')
+  async blacklistCompany(@Body('id') companyId: string, @Body('blacklisted') blacklisted: boolean) {
+    return this.companyService.setCompanyBlacklisted(companyId, blacklisted);
   }
 }
