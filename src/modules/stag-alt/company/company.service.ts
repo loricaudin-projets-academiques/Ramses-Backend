@@ -109,7 +109,7 @@ export class CompanyService {
     return { count: result.count };
   }
 
-  async getTutors(companyId: string): Promise<User[]> {
+  async getTutors(companyId: string): Promise<ContactEmployee[]> {
 
     var company = await this.prisma.company.findUnique({
       where: {
@@ -121,7 +121,7 @@ export class CompanyService {
       throw new NotFoundException(`L'entreprise avec l'ID ${companyId} n'existe pas.`);
     }
 
-    var offers = await this.prisma.offer.findMany({
+    var offers = await this.prisma.job.findMany({
       where: {
         company_id: companyId
       },
