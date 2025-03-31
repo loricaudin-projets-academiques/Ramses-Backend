@@ -22,7 +22,7 @@
     "init-data": "curl -X POST http://localhost:3000/init -H \"Content-Type: application/json\" ",
     "clear-data": "curl -X DELETE http://localhost:3000/init -H \"Content-Type: application/json\" ",
     "db:reset": "npx prisma migrate reset --force",
-    "db:insert" : "npm run init-data && npm run clear-data"
+    "db:insert" : " npm run clear-data && npm run init-data"
   },
   "dependencies": {
     "@angular/core": "^19.1.5",
