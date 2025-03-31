@@ -239,6 +239,7 @@ export class UserService {
                 return Role.ADMIN;
             case 'professeur':
             case 'teacher':
+            case 'employee':
                 return Role.TEACHER;
             case 'etudiant':
             case 'student':
