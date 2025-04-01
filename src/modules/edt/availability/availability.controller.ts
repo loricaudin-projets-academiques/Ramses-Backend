@@ -2,14 +2,16 @@ import { Controller, Post, Get, Param, Body, Put, Query } from '@nestjs/common';
 import { AvailabilityService } from './availability.service';
 import { CreateAvailabilityDto } from './dto/create-availability.dto';
 import { UpdateAvailabilityDto } from './dto/update-availability.dto';
+import { Availability, CreateAvailability } from './dto/availability';
 
 @Controller('availabilities')
 export class AvailabilityController {
   constructor(private readonly availabilityService: AvailabilityService) {}
 
   @Post()
-  create(@Body() dto: CreateAvailabilityDto) {
-    return this.availabilityService.createAvailability(dto);
+  create(@Body() availability: CreateAvailability) {
+    return this.availabilityService.createAvailability(availability);
+
   }
 
   @Get()

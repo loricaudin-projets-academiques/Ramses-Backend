@@ -3,12 +3,16 @@ import axios from 'axios';
 import { PrismaService } from 'src/prisma/prisma.service';
 import * as ical from 'ical.js';
 import { DateTime } from 'luxon';
+import { Prisma } from '@prisma/client';
+import { last } from 'rxjs';
+import e from 'express';
+import { addDays } from 'date-fns';
 
 @Injectable()
 export class CalendarService {
 
-  constructor(private readonly prisma: PrismaService) {}
-  
+  constructor(private readonly prisma: PrismaService) { }
+
   async fetchICSFile(url: string): Promise<any[]> {
     const { data } = await axios.get(url); // Récupère le fichier ICS
     const events = this.parseICS(data);
@@ -17,39 +21,39 @@ export class CalendarService {
 
   parseICS(icsData: string): any[] {
     try {
-        const jcalData = ical.parse(icsData);
-        const comp = new ical.Component(jcalData);
-        const vevents = comp.getAllSubcomponents('vevent');
-        const events: any[] = [];
+      const jcalData = ical.parse(icsData);
+      const comp = new ical.Component(jcalData);
+      const vevents = comp.getAllSubcomponents('vevent');
+      const events: any[] = [];
 
-        vevents.forEach((vevent) => {
-            const startProp = vevent.getFirstPropertyValue('dtstart');
-            const endProp = vevent.getFirstPropertyValue('dtend');
+      vevents.forEach((vevent) => {
+        const startProp = vevent.getFirstPropertyValue('dtstart');
+        const endProp = vevent.getFirstPropertyValue('dtend');
 
-            if (!startProp || !endProp) {
-                console.warn("Événement sans dates trouvées :", vevent);
-                return;
-            }
-            let start = startProp.toString();
-            let end = endProp.toString();
+        if (!startProp || !endProp) {
+          console.warn("Événement sans dates trouvées :", vevent);
+          return;
+        }
+        let start = startProp.toString();
+        let end = endProp.toString();
 
-            const summary = vevent.getFirstPropertyValue('summary') || 'No title';
-            const location = vevent.getFirstPropertyValue('location') || 'No location';
-            const description = vevent.getFirstPropertyValue('description') || 'No description';
-            const cleanDescription = this.extractDescription(description);
+        const summary = vevent.getFirstPropertyValue('summary') || 'No title';
+        const location = vevent.getFirstPropertyValue('location') || 'No location';
+        const description = vevent.getFirstPropertyValue('description') || 'No description';
+        const cleanDescription = this.extractDescription(description);
 
-            events.push({
-                title: summary,
-                start: start.toString(),
-                end: end.toString(),
-                location,
-                description: cleanDescription,
-            });
+        events.push({
+          title: summary,
+          start: start.toString(),
+          end: end.toString(),
+          location,
+          description: cleanDescription,
         });
-        return events;
+      });
+      return events;
     } catch (error) {
-        console.error("Erreur lors du parsing du fichier ICS :", error);
-        return [];
+      console.error("Erreur lors du parsing du fichier ICS :", error);
+      return [];
     }
   }
 
@@ -88,8 +92,9 @@ export class CalendarService {
   }
 
   async getEventWithUser(userId: any, role: any): Promise<any[]> {
+    console.log(userId)
     let events = [];
-    if(role === 'TEACHER') {
+    if (role === 'TEACHER') {
       events = await this.prisma.schedule.findMany({
         where: { teacherId: Number(userId) },
         select: {
@@ -119,16 +124,16 @@ export class CalendarService {
       });
 
       const group = await this.prisma.group.findMany({
-        where: { 
+        where: {
           OR: [
-        { id: user.groupId },
-        { id: user.demiGroupId }
+            { id: user.groupId },
+            { id: user.demiGroupId }
           ]
         },
       });
 
       events = await this.prisma.schedule.findMany({
-        where: { groupId: group[0].id },
+        where: { groupId:{ in: group.map(item=> {return item.id})}},
         select: {
           id: true,
           courseName: true,
@@ -142,67 +147,67 @@ export class CalendarService {
         orderBy: { startTime: 'asc' },
       });
     }
-    
-    return events;    
+
+    return events;
   }
 
   async getBestRoom(time: any): Promise<any> {
     const schedules = await this.prisma.schedule.findMany({
-        where: {
-            startTime: {
-                gte: new Date(new Date(time).setHours(7, 59, 59, 0)), // Début de la journée
-                lt: new Date(new Date(time).setHours(18, 0, 0, 1)), // Fin de la journée
-            },
+      where: {
+        startTime: {
+          gte: new Date(new Date(time).setHours(7, 59, 59, 0)), // Début de la journée
+          lt: new Date(new Date(time).setHours(18, 0, 0, 1)), // Fin de la journée
         },
-        select: {
-            room: true,
-            startTime: true,
-            endTime: true,
-        }
+      },
+      select: {
+        room: true,
+        startTime: true,
+        endTime: true,
+      }
     });
 
     const allRooms = await this.prisma.room.findMany({
-        select: {
-            name: true,
-        },
+      select: {
+        name: true,
+      },
     });
 
     let freeRoomsWithTime = [];
 
     freeRoomsWithTime = allRooms.map(room => {
-        const roomSchedules = schedules.filter(schedule => schedule.room && schedule.room.name === room.name);
-        const freeTimeSlots = [];
+      const roomSchedules = schedules.filter(schedule => schedule.room && schedule.room.name === room.name);
+      const freeTimeSlots = [];
 
-        let referenceDate = roomSchedules.length > 0 ? roomSchedules[0].startTime : time;
-        referenceDate = new Date(referenceDate).toISOString().replace('T', ' ').replace('Z', '');
+      let referenceDate = roomSchedules.length > 0 ? roomSchedules[0].startTime : time;
+      referenceDate = new Date(referenceDate).toISOString().replace('T', ' ').replace('Z', '');
 
-        let dateStr = referenceDate.substring(0,10)
+      let dateStr = referenceDate.substring(0, 10)
 
-        let lastEndTime = new Date(`${dateStr} 08:00:00.000`); // Début de la journée
+      let lastEndTime = new Date(`${dateStr} 08:00:00.000`); // Début de la journée
 
-        roomSchedules.forEach(schedule => {
-            if (lastEndTime < schedule.startTime) {
-                freeTimeSlots.push({
-                    start: new Date(lastEndTime).toISOString().replace('T', ' ').replace('Z', ''),
-                    end: new Date(schedule.startTime).toISOString().replace('T', ' ').replace('Z', ''),
-                });
-            }
-            lastEndTime = schedule.endTime;
-        });
-
-        // Ajouter le créneau final si disponible
-        let endOfDay = new Date(`${dateStr} 18:00:00.000`);
-        if (lastEndTime < endOfDay) {
-            freeTimeSlots.push({
-                start: new Date(lastEndTime).toISOString().replace('T', ' ').replace('Z', ''),
-                end: new Date(endOfDay).toISOString().replace('T', ' ').replace('Z', ''),
-            });
+      roomSchedules.forEach(schedule => {
+        if (lastEndTime < schedule.startTime) {
+          freeTimeSlots.push({
+            start: new Date(lastEndTime).toISOString().replace('T', ' ').replace('Z', ''),
+            end: new Date(schedule.startTime).toISOString().replace('T', ' ').replace('Z', ''),
+          });
         }
+        lastEndTime = schedule.endTime;
+      });
 
-        return {
-            room: room.name,
-            freeTimeSlots,
-        };
+      // Ajouter le créneau final si disponible
+      let endOfDay = new Date(`${dateStr} 18:00:00.000`);
+      if (lastEndTime < endOfDay) {
+        freeTimeSlots.push({
+          start: new Date(lastEndTime).toISOString().replace('T', ' ').replace('Z', ''),
+          end: new Date(endOfDay).toISOString().replace('T', ' ').replace('Z', ''),
+        });
+      }
+
+      return {
+        room: room.name,
+        freeTimeSlots,
+      };
     });
 
     return freeRoomsWithTime;
@@ -218,7 +223,7 @@ export class CalendarService {
       where: { courseName: scheduleName },
     });
 
-    if(type === 'CHANGE') {
+    if (type === 'CHANGE') {
       modif = await this.prisma.scheduleModificationRequest.upsert({
         where: {
           scheduleId: Number(schedule[0].id),
@@ -235,7 +240,7 @@ export class CalendarService {
           room: { connect: { id: Number(room[0].id) } },
         },
       });
-    } else if(type === 'MOVE') {
+    } else if (type === 'MOVE') {
       modif = await this.prisma.scheduleModificationRequest.upsert({
         where: {
           scheduleId: Number(schedule[0].id),
@@ -255,7 +260,123 @@ export class CalendarService {
         },
       });
     }
-    
-    return modif;   
+
+    return modif;
   }
+
+
+  //#region New
+
+  async getDisponibility(scheduleId: number, startDate: Date, endDate: Date) {
+    console.log(scheduleId)
+    const listSchedule = await this.prisma.schedule.findMany({
+      where: {
+        startTime: { gte: startDate, lte: endDate },
+        OR: [
+          {
+            teacherId: {
+              equals: (await this.prisma.schedule.findFirst({
+                where: { id: parseInt(scheduleId.toString()) },
+                select: { teacherId: true }
+              }))?.teacherId
+            }
+          },
+          {
+            groupId: {
+              equals: (await this.prisma.schedule.findFirst({
+                where: { id: parseInt(scheduleId.toString()) },
+                select: { groupId: true }
+              }))?.groupId
+            }
+          }
+        ],
+
+      },
+      select: {
+        id: true,
+        courseName: true,
+        startTime: true,
+        endTime: true,
+        codeSchedule: true,
+        room: { select: { name: true } },
+        group: { select: { name: true } },
+        teacher: { select: { firstName: true, lastName: true } },
+      },
+      orderBy: { startTime: 'asc' },
+    })
+
+    const listdisponibility: disponibility[] = this.initialiseDisponibility(startDate)
+    // console.log(listSchedule)
+    listSchedule.forEach(element => {
+      console.log(element)
+      listdisponibility.forEach(item => {
+        console.log(item)
+        console.log("item",item.startTime)
+        console.log("element", element.startTime)
+        if(element.startTime.toString()== item.startTime.toString()){
+          console.log("ezzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz")
+          listdisponibility.splice(listdisponibility.findIndex(it => item === it),1)
+          console.log(listdisponibility.length)
+        }
+        else{
+          if(element.startTime >= item.startTime){
+            return;
+          }
+        }
+        return;
+        
+      });
+    });
+    // console.log(listSchedule)
+    // console.log(listdisponibility)
+    return listdisponibility;
+  }
+
+  private initialiseDisponibility(startTime: Date): disponibility[] {
+    let listdisponibility: disponibility[] = [];
+  
+    for (let i = 0; i < 5; i++) {
+      let baseDate: Date = addDays(startTime, i);
+  
+      for (let y = 0; y < 4; y++) {
+        // Créez une NOUVELLE copie des dates pour chaque créneau
+        let sDate = new Date(baseDate); // Copie de baseDate
+        let eDate = new Date(baseDate);
+  
+        // Appliquez les heures initiales
+        sDate.setUTCHours(8 + 2 * y, 0, 0);
+        eDate.setUTCHours(10 + 2 * y, 0, 0);
+  
+        // Correction pour y >= 2
+        if (y >= 2) {
+          if (i < 3) {
+            sDate.setHours(sDate.getHours() + 2);
+            eDate.setHours(eDate.getHours() + 2);
+          } else {
+            sDate.setHours(sDate.getHours() + 1, 30, 0);
+            eDate.setHours(eDate.getHours() + 1, 30, 0);
+          }
+        }
+  
+        // Ajout de l'objet à la liste
+        const cours: disponibility = {
+          room: [],
+          startTime: sDate,
+          endTime: eDate
+        };
+  
+        // console.log(cours);
+        listdisponibility.push(cours);
+      }
+    }
+  
+    return listdisponibility;
+  }
+  
+  //#endregion
 }  
+export interface disponibility{
+  startTime: Date,
+  endTime: Date,
+  room: any[]
+}

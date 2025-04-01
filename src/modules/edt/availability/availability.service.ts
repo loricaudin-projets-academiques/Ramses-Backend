@@ -3,22 +3,21 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateAvailabilityDto } from './dto/create-availability.dto';
 import { UpdateAvailabilityDto } from './dto/update-availability.dto';
 import { Prisma } from '@prisma/client';
+import { Availability, CreateAvailability } from './dto/availability';
 
 @Injectable()
 export class AvailabilityService {
   constructor(private prisma: PrismaService) {}
 
   // **Créer une disponibilité**
-  async createAvailability(data: CreateAvailabilityDto) {
+  async createAvailability(data: CreateAvailability) {
     // Vérification préalable : l'utilisateur doit exister
     const user = await this.prisma.user.findUnique({ where: { id: data.userId } });
     if (!user) throw new NotFoundException(`User with ID ${data.userId} not found`);
 
     // Création de la disponibilité
-    return this.prisma.availability.create({
-      data: {
-        ...data,
-      } as Prisma.AvailabilityUncheckedCreateInput, // Utilisation de `Unchecked` si des relations ne sont pas strictement vérifiées
+    return this.prisma.availability.createMany({
+      data: data.availability as Prisma.AvailabilityUncheckedCreateInput[], // Utilisation de `Unchecked` si des relations ne sont pas strictement vérifiées
     });
   }
 
