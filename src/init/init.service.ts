@@ -27,25 +27,25 @@ export class InitService {
         })
       }
 
-      // for (const group of groupsData) {
-      //   await this.prisma.group.upsert({
-      //     where: {
-      //       resourceCode: group.resourceCode,
-      //     },
-      //     update: {
-      //       name: group.name,
-      //       semester: group.semester,
-      //     },
-      //     create: {
-      //       resourceCode: group.resourceCode,
-      //       name: group.name,
-      //       semester: group.semestre,
-      //       resourceModules: {
-      //         connect: group.resourceModules.map((id) => ({ id })),
-      //       },
-      //     },
-      //   })
-      // }
+      for (const group of groupsData) {
+        await this.prisma.group.upsert({
+          where: {
+            resourceCode: group.resourceCode,
+          },
+          update: {
+            name: group.name,
+            semester: group.semester,
+          },
+          create: {
+            resourceCode: group.resourceCode,
+            name: group.name,
+            semester: group.semestre,
+            resourceModules: {
+              connect: group.resourceModules.map((id) => ({ id })),
+            },
+          },
+        })
+      }
 
       for (const teacher of teachersData) {
         const existingUser = await this.prisma.user.findUnique({

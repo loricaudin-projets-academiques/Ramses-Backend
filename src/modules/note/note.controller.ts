@@ -25,7 +25,8 @@ import {StudentData} from "./dto/generate-study-report-dto";
 export class NoteController {
     constructor(
         private readonly noteService: NoteService,
-        private readonly userService: UserService
+        private readonly userService: UserService,
+        private readonly studyReportService: StudyReportService,
     ) {}
     @Get('teacher/:teacherId')
     async getNotesOfTeacher(
@@ -172,7 +173,7 @@ export class NoteController {
         @Body() fileData: StudentData[],
     ) {
         try {
-            return await StudyReportService.generateReports(fileData);
+            return await this.studyReportService.generateReports(fileData);
         } catch (error) {
             throw new Error('Error generating reports: ' + error.message);
         }

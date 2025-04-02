@@ -4,10 +4,11 @@ import { NoteController } from './note.controller';
 import {PrismaModule} from "../../prisma/prisma.module";
 import {UserService} from "../user/user.service";
 import {GroupeService} from "../group/groupe.service";
+import {StudyReportService} from "./studyReport.service";
 
 @Module({
   imports: [PrismaModule],
-  providers: [NoteService, UserService, GroupeService],
+  providers: [NoteService, UserService, GroupeService, StudyReportService],
   controllers: [NoteController]
 })
 export class NoteModule {}
