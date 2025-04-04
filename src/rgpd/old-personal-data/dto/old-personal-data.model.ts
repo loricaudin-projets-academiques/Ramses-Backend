@@ -1,5 +1,5 @@
 export interface OldPersonalDataModel {
-    userId: number,
+    userId: string,
     firstName?: string,
     lastName?: string,
     email?: string,

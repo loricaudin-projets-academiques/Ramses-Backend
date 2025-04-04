@@ -42,7 +42,7 @@ export class AvailabilityService {
   }
 
   // **Récupérer les disponibilités par professeur**
-  async getAvailabilitiesByTeacher(userId: number) {
+  async getAvailabilitiesByTeacher(userId: string) {
     // Vérification préalable : l'utilisateur doit exister
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundException(`User with ID ${userId} not found`);

@@ -86,7 +86,7 @@ export class ConsentService {
         private rgpdLogService: RgpdLogService
     ) { }
 
-    async createConsent(data: ConsentAvailable, userId: number): Promise<ConsentLog> {
+    async createConsent(data: ConsentAvailable, userId: string): Promise<ConsentLog> {
         const user = await this.prisma.user.findUnique({
             where: { id: userId },
         });
@@ -114,7 +114,7 @@ export class ConsentService {
         }
     }
 
-    async getConsentByUserIdAndByPurpose(userId: number, typeConsent: number): Promise<ConsentLog> {
+    async getConsentByUserIdAndByPurpose(userId: string, typeConsent: number): Promise<ConsentLog> {
         await this.createAllConsent(userId);
         return this.prisma.consentLog.findFirst({
             where: {
@@ -126,7 +126,7 @@ export class ConsentService {
         });
     }
 
-    public async createAllConsent(userId: number): Promise<ConsentLog[]> {
+    public async createAllConsent(userId: string): Promise<ConsentLog[]> {
         let consentList: ConsentLog[] = [];
         for (const consentAvailable of this.consentAvailableList) {
             const consent: ConsentLog = await this.createConsent(consentAvailable, userId);
@@ -135,12 +135,12 @@ export class ConsentService {
         return consentList;
     }
 
-    async getAllConsentByUser(userId: number) {
+    async getAllConsentByUser(userId: string) {
         await this.createAllConsent(userId);
         return this.prisma.consentLog.findMany({ where: { userId } });
     }
 
-    async updateConsentLog(consentId: number, consented: boolean, userId: number, purposeId: number): Promise<void> {
+    async updateConsentLog(consentId: number, consented: boolean, userId: string, purposeId: number): Promise<void> {
         try {
             const updatedConsent = await this.prisma.consentLog.updateMany({
                 where: {
@@ -160,7 +160,7 @@ export class ConsentService {
         }
     }
 
-    async createRgpLog(userId: number, purposeId: number, consented: boolean) {
+    async createRgpLog(userId: string, purposeId: number, consented: boolean) {
         const consent = this.consentAvailableList.find(consent => consent.purposeId === purposeId);
         let detail = `Consentement sur ${consent.prefix} ${consent.purpose}`;
         if (consented) {
@@ -179,7 +179,7 @@ export class ConsentService {
         await this.rgpdLogService.createRgpdLog(newRgpLog);
     }
 
-    async updateConsentByPurposeId(userId: number, purposeId: number, consented: number): Promise<any> {
+    async updateConsentByPurposeId(userId: string, purposeId: number, consented: number): Promise<any> {
         const consent: ConsentLog = await this.getConsentByUserIdAndByPurpose(userId, purposeId);
         let value !: boolean;
         if (consented === 0) {

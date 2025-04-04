@@ -5,7 +5,8 @@ services:
       dockerfile: Dockerfile
     ports:
       - "3000:3000"
-    command: sh -c "npm run db:push && npm run start:dev"
+      - "5555:5555"
+    command: npm run start:dev
     environment:
       DATABASE_URL: "mysql://root:root@mysql:3306/ramses"
       SESSION_SECRET: "un truc secret"

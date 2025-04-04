@@ -1,0 +1,17 @@
+[
+    {
+        "id": 1,
+        "mainRole": "TEACHER",
+        "name": "Assistant"
+    },
+    {
+        "id": 2,
+        "mainRole": "STUDENT",
+        "name": "Monitor"
+    },
+    {
+        "id": 3,
+        "mainRole": "TEACHER",
+        "name": "Lead Teacher"
+    }
+]

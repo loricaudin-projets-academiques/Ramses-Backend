@@ -1,0 +1,47 @@
+import { Controller, Post, Body, Get, Param, UseGuards, Delete } from '@nestjs/common';
+import { CompanyService } from './company.service';
+import { AuthBlockGuard } from 'src/modules/common/guards/auth.block.guard';
+import { CreateCompanyDto } from './company.dto';
+import { CreateContactsDto, DeleteContactsDto } from './contact.dto';
+
+@Controller('companies')
+@UseGuards(AuthBlockGuard)
+export class CompanyController {
+  constructor(private readonly companyService: CompanyService) { }
+
+  @Post()
+  async createCompany(@Body() companyData: CreateCompanyDto) {
+    return this.companyService.createCompany(companyData);
+  }
+
+  @Get()
+  async getAllCompanies() {
+    return this.companyService.getAllCompanies();
+  }
+
+  @Get(':id')
+  async getCompanyById(@Param('id') id: string) {
+    return this.companyService.getCompanyById(id);
+  }
+
+  @Post(':id/contacts')
+  async createCompanyContacts(
+    @Param('id') companyId: string,
+    @Body() contactsData: CreateContactsDto
+  ) {
+    return this.companyService.createContacts(companyId, contactsData);
+  }
+
+  @Delete(':id/contacts')
+  async deleteCompanyContacts(
+    @Param('id') companyId: string,
+    @Body() deleteContactsDto: DeleteContactsDto
+  ) {
+    return this.companyService.deleteContacts(companyId, deleteContactsDto);
+  }
+
+  @Get(':id/tutors')
+  async getTutors(@Param('id') companyId: string) {
+    return this.companyService.getTutors(companyId);
+  }
+}
