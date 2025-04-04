@@ -268,7 +268,6 @@ export class UserService {
         return {
             absences: true,
             schedules: true,
-            tutorStages: true,
             studentStages: true,
             sentMails: true,
             receivedMails: true,
