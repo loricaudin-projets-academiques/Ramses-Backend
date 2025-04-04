@@ -233,23 +233,6 @@ export class UserService {
         }
     }
 
-    getRoleFromAffiliation(affiliation: string): Role | null {
-        switch (affiliation.toLowerCase()) {
-            case 'admin':
-                return Role.ADMIN;
-            case 'professeur':
-            case 'teacher':
-                return Role.TEACHER;
-            case 'etudiant':
-            case 'student':
-                return Role.STUDENT;
-            case 'staff':
-                return Role.STAFF;
-            default:
-                return null;
-        }
-    }
-
     checkPermissions(user: User, rolesToDenied: { roleToDenied: Role, httpException: any, message?: string, idToCheck?: number }[]): void {
         rolesToDenied.forEach(roleToDenied => {
             if (user.role === roleToDenied.roleToDenied) {

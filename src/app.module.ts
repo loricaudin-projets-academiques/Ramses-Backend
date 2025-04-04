@@ -23,8 +23,10 @@ import { ConsentModule } from './rgpd/consent/consent.module';
 import { OldPersonalDataModule } from './rgpd/old-personal-data/old-personal-data.module';
 
 import { AbsenceModule } from './modules/absence/absence.module';
+import { RoleModule } from './modules/role/role.module';
+import { AccessModule } from './modules/access/access.module';
 @Module({
-  imports: [RessourceModule, PlanificationModule, MaquetteModule, OldPersonalDataModule, ConsentModule , PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), GroupeModule, NoteModule, AdminModule, RgpdModule, SecondRoleModule, OfferModule, EdtModule, InitModule, AbsenceModule, PDFMailerModule],
+  imports: [RessourceModule, PlanificationModule, MaquetteModule, OldPersonalDataModule, ConsentModule , PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), GroupeModule, NoteModule, AdminModule, RgpdModule, SecondRoleModule, OfferModule, EdtModule, InitModule, AbsenceModule, PDFMailerModule, RoleModule, AccessModule],
   controllers: [AppController],
   providers: [AppService, PrismaService, SecondRoleService],
 })

@@ -5,9 +5,8 @@ export class CreateUserDTO {
     readonly lastName: string;
     readonly firstName: string;
     readonly email: string;
-    readonly role: Role;
+    readonly role: Role[];
     groupId?:number;
-    secondRoleId?: number;
     readonly dateBorn?: Date;
     readonly status?: string;
     resourceCode?: number;
