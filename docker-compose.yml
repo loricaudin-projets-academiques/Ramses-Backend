@@ -8,7 +8,7 @@ services:
       - "5555:5555"
     command: npm run start:dev
     environment:
-      DATABASE_URL: "postgresql://postgres:root@db:5432/platine_db"
+      DATABASE_URL: "postgresql://postgres:root@db:5432/ramses_db"
       SESSION_SECRET: "un truc secret"
       CAS_URL: "https://cas.univ-lyon1.fr/cas"
     networks:
