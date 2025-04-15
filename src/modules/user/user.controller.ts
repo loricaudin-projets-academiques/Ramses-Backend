@@ -63,9 +63,10 @@ export class UserController {
     }
 
     @Get(':role')
-    async getUsers(@Param('role') role: Role): Promise<User[]> {
-      if (role) {
-        return this.userService.getUsersByRole(role);
+    async getUsers(@Param('role') role: String): Promise<User[]> {
+      console.log(role)
+        if (role) {
+        return this.userService.getUsersByRole(role as Role);
       }
       return this.userService.getAllUsers();
     }

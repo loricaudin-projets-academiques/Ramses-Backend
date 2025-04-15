@@ -1,11 +1,11 @@
-import { Controller, Post } from "@nestjs/common";
+import { Controller, Post, Get } from "@nestjs/common";
 import { InitService } from "./init.service";
 
 @Controller('init')
 export class InitController {
   constructor(private readonly initService: InitService) {}
 
-  @Post()
+  @Get()
   async init() {
     try {
       this.initService.init();
