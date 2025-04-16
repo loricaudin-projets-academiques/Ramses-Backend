@@ -25,6 +25,10 @@ export class CompanyService {
       orderBy: {
         created_date: 'desc',
       },
+      include: {
+        job_offers: true,
+        contact_employes: true
+      }
     });
   }
 
