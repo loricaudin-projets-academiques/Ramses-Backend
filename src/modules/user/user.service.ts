@@ -15,11 +15,10 @@ export class UserService {
     }
 
     async getUsersByRole(role: Role): Promise<User[]> {
-        return this.prisma.user.findMany({
-          where: { role: role },
-        });
-      }
-
+    return this.prisma.user.findMany({
+        where: { role: role },
+    });
+    }
 
     /**
      * Permet d'obtenir un utilisateur selon son identifiant interne
