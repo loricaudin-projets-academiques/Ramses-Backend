@@ -103,6 +103,25 @@ export class NoteController {
         return note;
     }
 
+    @Get('group/:groupId')
+    async getNotesOfGroup(
+        @Session() session: Record<string, any>,
+        @Param('groupId') groupId: number,
+        @Query('count') count?: boolean | string,
+    ){
+        const user = await this.userService.getUserWithSession(session);
+        if (!Number(groupId)) {
+            throw new BadRequestException(`Invalid Group ID: ${groupId}`)
+        }
+        /*this.userService.checkPermissions(user, [{
+            roleToDenied:Role.STUDENT,
+            httpException: UnauthorizedException,
+            message: "Un étudiant n'a pas accès aux notes."
+        }]);*/
+        count = !(count == "false" || count == undefined);
+        return this.noteService.getNotesOfGroup(groupId, count);
+    }
+
     @Post('')
     async createNote(
         @Session() session: Record<string, any>,

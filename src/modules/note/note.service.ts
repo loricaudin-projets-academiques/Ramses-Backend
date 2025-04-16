@@ -94,6 +94,19 @@ export class NoteService {
         return notes
     }
 
+    async getNotesOfGroup(groupId: number, count?:boolean): Promise<Note[] | number> {
+        const notes = await this.prisma.note.findMany({
+            where: {
+                groupId: parseInt(groupId.toString())
+            },
+            include: this.getIncludes()
+        });
+        if (count) {
+            return notes.length
+        }
+        return notes
+    }
+
 
 
   async generateLink(group: Group, semestre: string, ressource: ResourceApogee): Promise<string> {
