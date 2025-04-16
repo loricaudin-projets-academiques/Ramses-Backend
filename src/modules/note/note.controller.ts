@@ -187,7 +187,7 @@ export class NoteController {
         return this.noteService.deleteNoteById(Number(id));
     }
 
-    @Post('studyrReport/generate')
+    @Post('studyReport/generate')
     async generateStudyReport(
         @Body() fileData: StudentData[],
     ) {

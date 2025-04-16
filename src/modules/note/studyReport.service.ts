@@ -4,9 +4,9 @@ import * as pdfFonts from 'pdfmake/build/vfs_fonts';
 import * as AdmZip from 'adm-zip';
 import * as fs from 'fs';
 import * as path from 'path';
-import PdfPrinter from 'pdfmake/build/pdfmake';
 import { TDocumentDefinitions } from 'pdfmake/interfaces';
 import {lessonDescription, lessonsName, StudentData} from './dto/generate-study-report-dto';
+const PdfPrinter = require('pdfmake/build/pdfmake');
 
 const fonts = {
     Roboto: {
@@ -452,18 +452,19 @@ export class StudyReportService {
             }
         };
 
-        // const pdfDoc = printer.createPdfKitDocument(docDefinition);
+        const printer = new PdfPrinter(fonts)
+        const pdfDoc = printer.createPdfKitDocument(docDefinition);
         const chunks: Buffer[] = [];
 
         return new Promise((resolve, reject) => {
-            // pdfDoc.on('data', (chunk) => chunks.push(chunk));
-            // pdfDoc.on('end', () => {
-            //     const buffer = Buffer.concat(chunks);
-            //     zip.addFile(`fiche_poursuite_${data["ID"]}.pdf`, buffer);
-            //     resolve();
-            // });
-            // pdfDoc.on('error', reject);
-            // pdfDoc.end();
+            pdfDoc.on('data', (chunk) => chunks.push(chunk));
+            pdfDoc.on('end', () => {
+                const buffer = Buffer.concat(chunks);
+                zip.addFile(`fiche_poursuite_${data["ID"]}.pdf`, buffer);
+                resolve();
+            });
+            pdfDoc.on('error', reject);
+            pdfDoc.end();
         });
     }
 
