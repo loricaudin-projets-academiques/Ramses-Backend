@@ -4,6 +4,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import * as fs from 'fs/promises'; // Utilisation de la version asynchrone
 import { CalendarService } from 'src/modules/edt/calendar/calendar.service';
 import { DateTime } from 'luxon';
+import { User } from '@prisma/client';
 
 @Injectable()
 export class InitService {
@@ -47,7 +48,7 @@ export class InitService {
         })
       }
 
-      for (const teacher of teachersData) {
+      /* for (const teacher of teachersData) {
         const existingUser = await this.prisma.user.findUnique({
           where: { email: `${teacher.firstName.toLowerCase().replace(/ /g, '-').normalize("NFD").replace(/[\u0300-\u036f]/g, '')}.${teacher.lastName.toLowerCase().replace(/ /g, '-').normalize("NFD").replace(/[\u0300-\u036f]/g, '')}@univ-lyon1.fr` },
         });
@@ -77,7 +78,7 @@ export class InitService {
         } else {
           console.warn(`L'utilisateur avec l'email ${teacher.email} existe déjà.`);
         }
-      }
+      } */
 
       for (const room of roomsData) {
         await this.prisma.room.upsert({
@@ -280,25 +281,39 @@ export class InitService {
     try {
       const usersData = JSON.parse(await fs.readFile('./src/init/users.json', 'utf-8'));
 
-      for (const user of usersData) {
-        await this.prisma.user.create({
-          data: {
-            id: user.id,
-            firstName: user.firstName,
-            lastName: user.lastName,
-            email: user.email,
-            role: user.role,
-            casId: user.casId || null,
-            dateBorn: user.dateBorn || new Date(),
-            resourceCode: user.resourceCode || null,
-            isVacataire: user.isVacataire || false,
-            status: user.status || "active",
-            profileDescription: user.profileDescription || null,
-            secondRole: user.secondRoleId
-              ? { connect: { id: user.secondRoleId } }
-              : undefined,
+      // Vérification que l'utilisateur n'existe pas déjà dans la base de données (en regardant l'email et le casId)
+      const usersInDB: User[] = await this.prisma.user.findMany({
+          where: {
+              email: {in: usersData.map(u => u.email)}
           }
-        });
+      });
+
+      const emailsInDB = usersInDB.map(u => u.email)
+      const casIdInDB = usersInDB.map(u => u.casId)
+
+      let i = 0
+
+      for (const user of usersData) {
+        if (!emailsInDB.includes(user.email) && !casIdInDB.includes(user.casId)) {
+          await this.prisma.user.create({
+            data: {
+              id: user.id,
+              firstName: user.firstName,
+              lastName: user.lastName,
+              email: user.email,
+              role: user.role,
+              casId: user.casId || null,
+              dateBorn: user.dateBorn || new Date(),
+              resourceCode: user.resourceCode || null,
+              isVacataire: user.isVacataire || false,
+              status: user.status || "active",
+              profileDescription: user.profileDescription || null,
+              secondRole: user.secondRoleId
+                ? { connect: { id: user.secondRoleId } }
+                : undefined,
+            }
+          });
+        }
       }
       console.log(`${usersData.length} utilisateurs insérés avec succès`);
     } catch (error) {
