@@ -1,0 +1,4 @@
+"contact_id","name","email","phone","archived","status","company_id"
+"33153fa3-20f5-4f9e-9fc8-a036d9d30776","Sophie Martin","sophie.martin@entreprise.com","+33612345678",false,"RH","b5a429d2-9e33-4b2b-826f-cf62d8b1e0a2"
+"8cabd8bc-21e6-4960-8953-b829e6693861","Lucas Petit","lucas.petit@company.io",,false,"CTO","b5a429d2-9e33-4b2b-826f-cf62d8b1e0a2"
+"40c393e7-0623-4f7a-9338-082dc90c8e64","Emma Durand",,"+33798765432",false,"DIRECTOR","b5a429d2-9e33-4b2b-826f-cf62d8b1e0a2"

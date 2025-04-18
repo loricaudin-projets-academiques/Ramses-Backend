@@ -86,10 +86,11 @@ export class InitService {
           create: { resourceId: Number(room.id), name: room.nom, type: "CLASSROOM" },
         });
       }
+
       await this.insertCompanies();
+      await this.insertContactEmployee();
       await this.insertSecondRoles();
       await this.insertUsers();
-
       this.insertSchedule();
       this.insertOffers();
 
@@ -342,7 +343,7 @@ export class InitService {
   }
 
   async insertContactEmployee() {
-    const contactsData = await fs.readFile('./src/init/contacts.json', 'utf-8');
+    const contactsData = await fs.readFile('./src/init/contactemployee.json', 'utf-8');
     const contacts = JSON.parse(contactsData);
 
     for (const contact of contacts) {
