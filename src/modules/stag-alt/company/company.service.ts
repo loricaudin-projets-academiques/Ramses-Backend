@@ -3,6 +3,9 @@ import { Company, ContactEmployee, StatusCompany, User } from '@prisma/client';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateCompanyDto } from './company.dto';
 import { CreateContactsDto, DeleteContactsDto } from './contact.dto';
+import { parse } from 'json2csv';
+import fs from 'fs';
+import { projectPath } from 'src/utils/path';
 
 @Injectable()
 export class CompanyService {
@@ -150,5 +153,27 @@ export class CompanyService {
     });
 
     return result ? true : false;
+  }
+
+  async getCompanyCSV(companyId: string): Promise<string> {
+    var company = await this.prisma.company.findUnique({
+      where: {
+        id_company: companyId,
+      },
+      include: {
+        contact_employes: true
+      }
+    });
+    const fields = ['contact_id', 'name', 'email', 'phone', 'archived', 'status', 'company_id'];
+    const opts = { fields };
+
+    try {
+      const csv = parse(company.contact_employes, opts);
+      const csvPath = projectPath('public', 'exports', 'contacts.csv');
+      fs.writeFileSync(csvPath, csv);
+      return csvPath;
+    } catch (err) {
+      console.error('❌ Erreur lors de la génération du CSV:', err);
+    }
   }
 }

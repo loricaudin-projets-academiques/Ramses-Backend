@@ -55,4 +55,10 @@ export class CompanyController {
   async blacklistCompany(@Body('id') companyId: string, @Body('blacklisted') blacklisted: boolean) {
     return this.companyService.setCompanyBlacklisted(companyId, blacklisted);
   }
+
+  @Get('company/:id/contact/export')
+  async exportCompanyContacts(@Param('id') companyId: string,) {
+    await this.companyService.getCompanyCSV(companyId);
+    return;
+  }
 }

@@ -1,0 +1,30 @@
+[
+    {
+      "contact_id": "1a2b3c4d-0000-0000-aaaa-111122223333",
+      "name": "Sophie Martin",
+      "email": "sophie.martin@entreprise.com",
+      "phone": "+33612345678",
+      "archived": false,
+      "status": "RH",
+      "company_id": "b5a429d2-9e33-4b2b-826f-cf62d8b1e0a2"
+    },
+    {
+      "contact_id": "2b3c4d5e-1111-2222-bbbb-444455556666",
+      "name": "Lucas Petit",
+      "email": "lucas.petit@company.io",
+      "phone": null,
+      "archived": false,
+      "status": "CTO",
+      "company_id": "b5a429d2-9e33-4b2b-826f-cf62d8b1e0a2"
+    },
+    {
+      "contact_id": "3c4d5e6f-3333-4444-cccc-777788889999",
+      "name": "Emma Durand",
+      "email": null,
+      "phone": "+33798765432",
+      "archived": true,
+      "status": "DIRECTOR",
+      "company_id": "b5a429d2-9e33-4b2b-826f-cf62d8b1e0a2"
+    }
+  ]
+  

@@ -284,6 +284,7 @@ model Company {
   address     String
   blacklisted Boolean @default(false)
   validated   Boolean
+  tags        String[] 
 
   created_date DateTime @default(now())
   updated_date DateTime @default(now())
