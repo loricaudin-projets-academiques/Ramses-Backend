@@ -49,11 +49,11 @@ export class GroupeController {
     @Session() session: Record<string, any>,
   ) {
     
-    const user = await this.userService.getUserWithSession(session);
-    if (!user) {
-      return null;
-    }
-    await this.groupeService.checkPermission(user);
+    // const user = await this.userService.getUserWithSession(session);
+    // if (!user) {
+    //   return null;
+    // }
+    // await this.groupeService.checkPermission(user);
     
     return this.groupeService.getAllGroupes();
   }
