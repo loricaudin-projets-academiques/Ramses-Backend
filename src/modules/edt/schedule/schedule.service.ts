@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateScheduleDto } from './dto/create-schedule.dto';
 import { UpdateScheduleDto } from './dto/update-schedule.dto';
@@ -16,15 +16,13 @@ export class ScheduleService {
       where: includeArchived ? {} : { course: { status: { not: 'archived' } } },
       include: { teacher: true, group: true },
     });
-  }  
+  }
 
   async getScheduleById(id: number) {
     return this.prisma.schedule.findUnique({
-      where: { id }, 
+      where: { id },
     });
   }
-  
-  
 
   async updateSchedule(id: number, data: UpdateScheduleDto) {
     return this.prisma.schedule.update({

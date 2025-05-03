@@ -23,10 +23,37 @@ import { ConsentModule } from './rgpd/consent/consent.module';
 import { OldPersonalDataModule } from './rgpd/old-personal-data/old-personal-data.module';
 
 import { AbsenceModule } from './modules/absence/absence.module';
-@Module({
-  imports: [RessourceModule, PlanificationModule, MaquetteModule, OldPersonalDataModule, ConsentModule , PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), GroupeModule, NoteModule, AdminModule, RgpdModule, SecondRoleModule, OfferModule, EdtModule, InitModule, AbsenceModule, PDFMailerModule],
-  controllers: [AppController],
-  providers: [AppService, PrismaService, SecondRoleService],
-})
+import { DynamicScheduleService } from './modules/edt/dynamic-schedule/dynamic-schedule.service';
+import { DynamicScheduleModule } from './modules/edt/dynamic-schedule/dynamic-schedule.module';
 
-export class AppModule { }
+@Module({
+  imports: [
+    RessourceModule,
+    PlanificationModule,
+    MaquetteModule,
+    OldPersonalDataModule,
+    ConsentModule,
+    PrismaModule,
+    UserModule,
+    ConfigModule.forRoot({ isGlobal: true }),
+    GroupeModule,
+    NoteModule,
+    AdminModule,
+    RgpdModule,
+    SecondRoleModule,
+    OfferModule,
+    EdtModule,
+    InitModule,
+    AbsenceModule,
+    PDFMailerModule,
+    DynamicScheduleModule,
+  ],
+  controllers: [AppController],
+  providers: [
+    AppService,
+    PrismaService,
+    SecondRoleService,
+    DynamicScheduleService,
+  ],
+})
+export class AppModule {}
