@@ -15,20 +15,19 @@ export class UserService {
     }
 
     async getUsersByRole(role: Role): Promise<User[]> {
-        return this.prisma.user.findMany({
-          where: { role: role },
-        });
-      }
-
+    return this.prisma.user.findMany({
+        where: { role: role },
+    });
+    }
 
     /**
      * Permet d'obtenir un utilisateur selon son identifiant interne
      * @param id L'idéntifiant interne en ***number***
      * @returns Un ***User*** ou null si non trouvé sous forme de Promise
      */
-    async getUserById(id: number): Promise<User | null> {
+    async getUserById(id: string): Promise<User | null> {
         return this.prisma.user.findUnique({
-            where: { id: parseInt(id.toString()) },
+            where: { id: id },
             include: this.getIncludes()
         });
     }
@@ -83,7 +82,7 @@ export class UserService {
         });
     }
 
-    async editUserRole(userId: number, role: Role) {
+    async editUserRole(userId: string, role: Role) {
         await this.prisma.user.update({
             where: {
                 id: userId
@@ -95,7 +94,7 @@ export class UserService {
         });
     }
 
-    async editUserGroup(userId: number, groupId: number | null) {
+    async editUserGroup(userId: string, groupId: number | null) {
             await this.prisma.user.update({
                 where: {
                     id: userId,
@@ -107,7 +106,7 @@ export class UserService {
             });
     }
 
-    async updateUserAdmin(id: number, data: CreateUserDTO): Promise<User> {
+    async updateUserAdmin(id: string, data: CreateUserDTO): Promise<User> {
         data = this.refactorCreateDto(data);
         return this.prisma.user.update({
             where: { id },
@@ -136,13 +135,13 @@ export class UserService {
         })
     }
 
-    async deleteUserById(id: number): Promise<User> {
+    async deleteUserById(id: string): Promise<User> {
         return this.prisma.user.delete({
             where: { id }
         })
     }
 
-    async deleteAllDataUserByUserId(userId: number): Promise<void> {
+    async deleteAllDataUserByUserId(userId: string): Promise<void> {
         await this.prisma.$transaction(async (prisma) => {
           await prisma.absence.deleteMany({ where: { userId } });
           await prisma.grade.deleteMany({ where: { studentId: userId } });
@@ -164,7 +163,7 @@ export class UserService {
       }
 
     //################################## Methode pour le RGPD ##################################\\
-    public async updateFirstName(userId: number, firstName: string): Promise<any> {
+    public async updateFirstName(userId: string, firstName: string): Promise<any> {
         return this.prisma.user.update({
             where: { id: userId },
             data: {
@@ -173,7 +172,7 @@ export class UserService {
         })
     }
 
-    public async updateLastName(userId: number, lastName: string): Promise<any> {
+    public async updateLastName(userId: string, lastName: string): Promise<any> {
         return this.prisma.user.update({
             where: { id: userId },
             data: {
@@ -182,7 +181,7 @@ export class UserService {
         })
     }
 
-    public async updateEmail(userId: number, email: string): Promise<any> {
+    public async updateEmail(userId: string, email: string): Promise<any> {
         return this.prisma.user.update({
             where: { id: userId },
             data: {
@@ -191,7 +190,7 @@ export class UserService {
         })
     }
 
-    public async updateDateBorn(userId: number, dateBorn: Date): Promise<any> {
+    public async updateDateBorn(userId: string, dateBorn: Date): Promise<any> {
         return this.prisma.user.update({
             where: { id: userId },
             data: {
@@ -218,6 +217,28 @@ export class UserService {
             // @ts-ignore
             const formattedUsers: CreateUserDTO[] = users.map(cleanObject);
 
+            // Vérification que l'utilisateur n'existe pas déjà dans la base de données (en regardant l'email et le casId)
+            const usersInDB: User[] = await this.prisma.user.findMany({
+                where: {
+                    email: {in: formattedUsers.map(u => u.email)},
+                    casId: {in: formattedUsers.map(u => u.casId)}
+                },
+                include: this.getIncludes()
+            });
+
+            const emailsInDB = usersInDB.map(u => u.email)
+            const casIdInDB = usersInDB.map(u => u.casId)
+
+            let i = 0
+            while (i < formattedUsers.length) {
+                if (emailsInDB.includes(formattedUsers[i].email) || casIdInDB.includes(formattedUsers[i].casId)) {
+                    console.log(formattedUsers[i])
+                    formattedUsers.splice(i, 1)
+                } else {
+                    i++
+                }
+            }
+
             await this.prisma.user.createMany({
                 data: formattedUsers
             });
@@ -228,7 +249,7 @@ export class UserService {
                 include: this.getIncludes()
             });
         } catch (error) {
-            const message = `Erreur venant de la colonne ${error.meta.field_name} : `;
+            const message = `Erreur : ${error.message}`;
             throw new ConflictException(message);
         }
     }
@@ -239,6 +260,7 @@ export class UserService {
                 return Role.ADMIN;
             case 'professeur':
             case 'teacher':
+            case 'employee':
                 return Role.TEACHER;
             case 'etudiant':
             case 'student':
@@ -250,7 +272,7 @@ export class UserService {
         }
     }
 
-    checkPermissions(user: User, rolesToDenied: { roleToDenied: Role, httpException: any, message?: string, idToCheck?: number }[]): void {
+    checkPermissions(user: User, rolesToDenied: { roleToDenied: Role, httpException: any, message?: string, idToCheck?: string }[]): void {
         rolesToDenied.forEach(roleToDenied => {
             if (user.role === roleToDenied.roleToDenied) {
                 if (roleToDenied.idToCheck) {
@@ -268,7 +290,6 @@ export class UserService {
         return {
             absences: true,
             schedules: true,
-            tutorStages: true,
             studentStages: true,
             sentMails: true,
             receivedMails: true,
@@ -319,7 +340,7 @@ export class UserService {
     }
 
 
-    async updateUserProfileDescription(id: number, newDescription: string): Promise<User> {
+    async updateUserProfileDescription(id: string, newDescription: string): Promise<User> {
         const user = await this.prisma.user.findUnique({ where: { id } });
 
         if (!user) {

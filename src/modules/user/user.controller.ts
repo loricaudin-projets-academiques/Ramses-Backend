@@ -4,6 +4,7 @@ import {
     Controller,
     Delete,
     Get,
+    HttpException,
     NotFoundException,
     Param,
     Post,
@@ -20,6 +21,7 @@ import { UpdateGroupeDto } from "../group/dto/update-groupe-dto";
 import { CreateUserDTO } from './dto/create-user-dto';
 import { EditUserDTO } from './dto/update-user-dto';
 import { UserService } from "./user.service";
+import { GetUserDTO } from './dto/get-user-dto';
 
 @Controller('user')
 export class UserController {
@@ -41,7 +43,7 @@ export class UserController {
         let groupId: number;
         // Check role
         if(query.role !== undefined) {
-            role = this.userService.getRoleFromAffiliation(query.role);
+            role = this.userService.getRoleFromAffiliation(query.role); // TODO : Filter by roles
             if (!role) {
                 throw new BadRequestException(`Invalid role: ${query.role}`);
             }
@@ -79,7 +81,7 @@ export class UserController {
             throw new BadRequestException(`Invalid User ID: ${convertedId}`)
         }
 
-        const result = await this.userService.getUserById(Number(id));
+        const result = await this.userService.getUserById(id);
 
         if(!result) {
             throw new NotFoundException(`User not found. ID: ${id}`);
@@ -108,14 +110,14 @@ export class UserController {
             message: "Un professeur ne peut pas modifier un user."
         }]);
         if (updateUserDTO.groupId !== undefined) {
-            await this.userService.editUserGroup(Number(id), updateUserDTO.groupId)
+            await this.userService.editUserGroup(id, updateUserDTO.groupId)
         }
 
         if (updateUserDTO.role !== undefined) {
             // Hack de merde, censé être un rôle dans le DTO sauf que le body le passe en string car c'est du JSON
             const remapped = this.userService.getRoleFromAffiliation(updateUserDTO.role);
             if (remapped !== undefined) {
-                await this.userService.editUserRole(Number(id), remapped);
+                await this.userService.editUserRole(id, remapped);
             }
         }
     }
@@ -127,23 +129,17 @@ export class UserController {
         return this.userService.getUserWithSession(session);
     }
 
-    @Post('/getorcreate')
-    async getOrCreateUser(
+    @Post('/get-connected-user')
+    async getConnectedUser(
         @Session() session: Record<string, any>,
-        @Body() body: CreateUserDTO,
+        @Body() body: GetUserDTO,
     ){
-        session.casId = body.casId
+        session.casId = body.casId;
         let user = await this.userService.getUserByCasId(body.casId);
         if (user == null) {
-            user = await this.userService.createUser({
-                casId: body.casId,
-                firstName: body.firstName,
-                lastName: body.lastName,
-                email: body.email,
-                role: this.userService.getRoleFromAffiliation(body.role)
-            })
+            throw new HttpException(`Vous n'êtes pas autorisé à accéder à cette application. Veuillez contacter l'administrateur système.`, 403);
         }
-        return user
+        return user;
     }
 
     @Delete('/session_remove')
@@ -156,7 +152,7 @@ export class UserController {
 
     @Put(':id')
     async updateUserProfileDescription(@Param('id') id: string, @Body() updateUserDto: EditUserDTO): Promise<User>{
-        const user = this.userService.updateUserProfileDescription(Number(id), updateUserDto.profileDescription)
+        const user = this.userService.updateUserProfileDescription(id, updateUserDto.profileDescription)
 
         return user;
     }

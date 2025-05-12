@@ -6,8 +6,7 @@ export class CreateAffectationDto {
   ressourceId: number;
 
   @IsNotEmpty()
-  @IsInt()
-  enseignantId: number;
+  enseignantId: string;
 
   @IsInt()
   @Min(0)

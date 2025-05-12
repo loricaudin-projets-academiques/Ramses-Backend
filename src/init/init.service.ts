@@ -4,21 +4,22 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import * as fs from 'fs/promises'; // Utilisation de la version asynchrone
 import { CalendarService } from 'src/modules/edt/calendar/calendar.service';
 import { DateTime } from 'luxon';
+import { User } from '@prisma/client';
 
 @Injectable()
 export class InitService {
-  constructor(private prisma: PrismaService, private calendar: CalendarService) {}
+  constructor(private prisma: PrismaService, private calendar: CalendarService) { }
 
   async init() {
     try {
-      // Lire et parser les fichiers JSON de manière asynchrone
+
       const groupsData = JSON.parse(await fs.readFile('./src/init/groups.json', 'utf-8')).groups;
       const teachersData = JSON.parse(await fs.readFile('./src/init/teachers.json', 'utf-8')).teachers;
       const roomsData = JSON.parse(await fs.readFile('./src/init/room.json', 'utf-8')).rooms;
       const resourcesData = JSON.parse(await fs.readFile('./src/init/resourcesapogee.json', 'utf-8')).resources;
-      //console.log(test)
 
-      for(const resource of resourcesData){
+     
+      for (const resource of resourcesData) {
         await this.prisma.resourceApogee.create({
           data: {
             codeApogee: resource.codeapogee,
@@ -27,12 +28,10 @@ export class InitService {
         })
       }
 
-
-
-      for(const group of groupsData) {
+      for (const group of groupsData) {
         await this.prisma.group.upsert({
           where: {
-            resourceCode: group.resourceCode, // Assure-toi que resourceCode est unique dans la base
+            resourceCode: group.resourceCode,
           },
           update: {
             name: group.name,
@@ -49,11 +48,11 @@ export class InitService {
         })
       }
 
-      for (const teacher of teachersData) {
+      /* for (const teacher of teachersData) {
         const existingUser = await this.prisma.user.findUnique({
           where: { email: `${teacher.firstName.toLowerCase().replace(/ /g, '-').normalize("NFD").replace(/[\u0300-\u036f]/g, '')}.${teacher.lastName.toLowerCase().replace(/ /g, '-').normalize("NFD").replace(/[\u0300-\u036f]/g, '')}@univ-lyon1.fr` },
         });
-      
+
         if (!existingUser) {
           await this.prisma.user.upsert({
             where: {
@@ -79,7 +78,7 @@ export class InitService {
         } else {
           console.warn(`L'utilisateur avec l'email ${teacher.email} existe déjà.`);
         }
-      }
+      } */
 
       for (const room of roomsData) {
         await this.prisma.room.upsert({
@@ -88,23 +87,42 @@ export class InitService {
           create: { resourceId: Number(room.id), name: room.nom, type: "CLASSROOM" },
         });
       }
-      
-    
-      console.log('Données des professeurs insérées avec succès !');
+      await this.insertCompanies();
+      await this.insertSecondRoles();
+      await this.insertUsers();
 
       this.insertSchedule();
+      this.insertOffers();
 
-      console.log('Données des emplois du temps insérées avec succès !');
+      console.log('Initialisation terminée avec succès !');
     } catch (error) {
       console.error('Erreur lors de l’insertion des données :', error);
       throw new Error('Une erreur est survenue lors de l\'initialisation');
     }
   }
 
+  async delete() {
+    try {
+      await this.prisma.offer.deleteMany({});
+      await this.prisma.schedule.deleteMany({});
+      await this.prisma.user.deleteMany({});
+      await this.prisma.group.deleteMany({});
+      await this.prisma.room.deleteMany({});
+      await this.prisma.secondRole.deleteMany({});
+      await this.prisma.company.deleteMany({});
+      await this.prisma.resourceApogee.deleteMany({});
+
+      console.log('Données supprimées avec succès !');
+    } catch (error) {
+      console.error('Erreur lors de la suppression des données :', error);
+      throw new Error('Une erreur est survenue lors de la suppression');
+    }
+  }
+
   async insertSchedule() {
     // Récupérer tous les utilisateurs une seule fois
     const groups = await this.prisma.group.findMany();
-  
+
     for (const group of groups) {
       const scheduleLinkApi = `https://adelb.univ-lyon1.fr/jsp/custom/modules/plannings/anonymous_cal.jsp?resources=${group.resourceCode}&projectId=0&calType=ical&firstDate=2024-08-19&lastDate=2025-08-01`;
 
@@ -131,13 +149,13 @@ export class InitService {
         });
 
         const startTimeLocal = DateTime.fromISO(event.start, { zone: "utc" })
-        .setZone("Europe/Paris")
-        .toJSDate();
+          .setZone("Europe/Paris")
+          .toJSDate();
         const endTimeLocal = DateTime.fromISO(event.end, { zone: "utc" })
-        .setZone("Europe/Paris")
-        .toJSDate();
+          .setZone("Europe/Paris")
+          .toJSDate();
 
-        if(group[0] != undefined && room[0] !== undefined && user !== null) {
+        if (group[0] != undefined && room[0] !== undefined && user !== null) {
           await this.prisma.schedule.upsert({
             where: {
               codeSchedule: `${event.title}-${startTimeLocal.getTime()}`, // Use a unique identifier
@@ -178,7 +196,7 @@ export class InitService {
             },
           });
         } else {
-          if(room[0] !== undefined && group[0] != undefined) {
+          if (room[0] !== undefined && group[0] != undefined) {
             await this.prisma.schedule.upsert({
               where: {
                 codeSchedule: `${event.title}-${startTimeLocal.getTime()}`, // Clé unique pour identifier l'entrée
@@ -228,5 +246,113 @@ export class InitService {
         }
       }
     }
+    console.log('Données des emplois du temps insérées avec succès !');
+  }
+
+  async insertOffers() {
+    try {
+      const offersData = JSON.parse(await fs.readFile('./src/init/offers.json', 'utf-8'));
+
+      for (const offer of offersData) {
+        await this.prisma.offer.create({
+          data: {
+            title: offer.title,
+            description: offer.description,
+            location: offer.location,
+            contractType: offer.contractType,
+            startDate: new Date(offer.startDate),
+            duration: offer.duration,
+            status: offer.status,
+            student: offer.studentId ? { connect: { id: offer.studentId } } : undefined,
+            company: offer.company_id ? { connect: { id_company: offer.company_id } } : undefined,
+          }
+        });
+      }
+
+      console.log(`${offersData.length} offres insérées avec succès`);
+    } catch (error) {
+      console.error('Erreur lors de l\'insertion des offres :', error);
+      throw new Error('Échec de l\'insertion des offres');
+    }
+  }
+
+  async insertUsers() {
+    try {
+      const usersData = JSON.parse(await fs.readFile('./src/init/users.json', 'utf-8'));
+
+      // Vérification que l'utilisateur n'existe pas déjà dans la base de données (en regardant l'email et le casId)
+      const usersInDB: User[] = await this.prisma.user.findMany({
+          where: {
+              email: {in: usersData.map(u => u.email)}
+          }
+      });
+
+      const emailsInDB = usersInDB.map(u => u.email)
+      const casIdInDB = usersInDB.map(u => u.casId)
+
+      let i = 0
+
+      for (const user of usersData) {
+        if (!emailsInDB.includes(user.email) && !casIdInDB.includes(user.casId)) {
+          await this.prisma.user.create({
+            data: {
+              id: user.id,
+              firstName: user.firstName,
+              lastName: user.lastName,
+              email: user.email,
+              role: user.role,
+              casId: user.casId || null,
+              dateBorn: user.dateBorn || new Date(),
+              resourceCode: user.resourceCode || null,
+              isVacataire: user.isVacataire || false,
+              status: user.status || "active",
+              profileDescription: user.profileDescription || null,
+              secondRole: user.secondRoleId
+                ? { connect: { id: user.secondRoleId } }
+                : undefined,
+            }
+          });
+        }
+      }
+      console.log(`${usersData.length} utilisateurs insérés avec succès`);
+    } catch (error) {
+      console.error('Erreur lors de l\'insertion des utilisateurs :', error);
+      throw new Error('Échec de l\'insertion des utilisateurs');
+    }
+  }
+
+  async insertSecondRoles() {
+    const secondRolesData = await fs.readFile('./src/init/secondRoles.json', 'utf-8');
+    const secondRoles = JSON.parse(secondRolesData);
+
+    for (const secondRole of secondRoles) {
+      await this.prisma.secondRole.create({
+        data: {
+          id: secondRole.id,
+          name: secondRole.name,
+          mainRole: secondRole.mainRole,
+        },
+      });
+    }
+  }
+
+  async insertCompanies() {
+    const companiesData = await fs.readFile('./src/init/companies.json', 'utf-8');
+    const companies = JSON.parse(companiesData);
+
+    for (const company of companies) {
+      await this.prisma.company.create({
+        data: {
+          id_company: company.id,
+          name: company.name,
+          address: company.address,
+          naf_code: company.naf_code,
+          validated: company.validated,
+          blacklisted: company.blacklisted,
+        },
+      });
+    }
+
+    console.log(`${companies.length} entreprises insérées avec succès`);
   }
 }

@@ -16,7 +16,7 @@ import { Module } from '@nestjs/common';
 import { MaquetteModule } from './modules/re/maquette/maquette.module';
 import { PlanificationModule } from './modules/re/plannification/planification.module';
 import { RessourceModule } from './modules/re/ressource/ressource.module';
-import { OfferModule } from './modules/offer/offer.module';
+import { OfferModule } from './modules/stag-alt/offer/offer.module';
 import { PDFMailerModule } from './pdf-mailer/pdf-mailer.module';
 
 import { ConsentModule } from './rgpd/consent/consent.module';
@@ -25,7 +25,9 @@ import { OldPersonalDataModule } from './rgpd/old-personal-data/old-personal-dat
 import { AbsenceModule } from './modules/absence/absence.module';
 import { DynamicScheduleService } from './modules/edt/dynamic-schedule/dynamic-schedule.service';
 import { DynamicScheduleModule } from './modules/edt/dynamic-schedule/dynamic-schedule.module';
-
+import { CompanyModule } from './modules/stag-alt/company/company.module';
+import { SemesterModule } from './modules/semester/semester.module';
+import { YearModule } from './modules/year/year.module';
 @Module({
   imports: [
     RessourceModule,
@@ -46,7 +48,10 @@ import { DynamicScheduleModule } from './modules/edt/dynamic-schedule/dynamic-sc
     InitModule,
     AbsenceModule,
     PDFMailerModule,
-    DynamicScheduleModule,
+    CompanyModule,
+    SemesterModule,
+    YearModule,
+    DynamicScheduleModule
   ],
   controllers: [AppController],
   providers: [

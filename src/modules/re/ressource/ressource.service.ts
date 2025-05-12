@@ -109,7 +109,7 @@ export class RessourceService {
       throw error;
     }
   }
-  async getResourcesByTeacher(teacherId: number) {
+  async getResourcesByTeacher(teacherId: string) {
     return await this.prisma.ressource.findMany({
       where: {
         teacherId: teacherId, // Filtre sur le champ teacherId directement
