@@ -8,13 +8,13 @@ services:
       - "5555:5555"
     command: npm run start:dev
     environment:
-      DATABASE_URL: "mysql://root:root@mysql:3306/ramses"
+      DATABASE_URL: "postgresql://postgres:root@db:5432/ramses_db"
       SESSION_SECRET: "un truc secret"
       CAS_URL: "https://cas.univ-lyon1.fr/cas"
     networks:
       - ramses-network
     depends_on:
-      mysql:
+      db:
         condition: service_healthy
     develop:
       watch:
@@ -29,44 +29,28 @@ services:
       - .:/app
       - /app/node_modules
 
-  mysql:
-    image: mysql:latest
-    container_name: mysql
+  db:
+    image: postgres:13
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: ramses
-      MYSQL_USER: db
-      MYSQL_PASSWORD: db
-    ports:
-      - "3306:3306"
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: ramses_db
     volumes:
-      - mysql_data_ramses:/var/lib/mysql
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - ramses-network
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot"]
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s
       timeout: 5s
-      retries: 10
-      start_period: 30s
-    networks:
-      - ramses-network
-
-  phpmyadmin:
-    image: phpmyadmin/phpmyadmin:latest
-    container_name: phpmyadmin_ramses
-    environment:
-      PMA_HOST: mysql
-      PMA_PORT: 3306
-      MYSQL_ROOT_PASSWORD: root
-    ports:
-      - "8080:80"
-    depends_on:
-      - mysql
-    networks:
-      - ramses-network
+      retries: 5
 
 volumes:
-  mysql_data_ramses:
+  postgres_data:
 
 networks:
   ramses-network:
     driver: bridge
+    external: true

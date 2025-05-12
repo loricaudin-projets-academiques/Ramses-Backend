@@ -15,7 +15,7 @@ import {
     UnauthorizedException,
     UseGuards,
 } from '@nestjs/common';
-import { Role, User } from "@prisma/client";
+import { Role, User, UserRole } from "@prisma/client";
 import { AuthBlockGuard } from '../common/guards/auth.block.guard';
 import { UpdateGroupeDto } from "../group/dto/update-groupe-dto";
 import { CreateUserDTO } from './dto/create-user-dto';
@@ -31,18 +31,21 @@ export class UserController {
      * Permet d'obtenir une liste d'utilisateurs selon plusieurs paramètres:
      * Groupe, Role, et quantité à récupérer
      * @param query La liste des paramètres
-     * @param {string} query.role - (Optional) Le rôle de l'utilisateur (TEACHER, STUDENT, etc...)
+     * @param {string} query.role - (Optional) Les rôles de l'utilisateur
      * @param {string} query.groupId - (Optional) L'identifiant interne du groupe (écrit sous forme d'entier)
      * @param {string} query.take - (Optional) Le nombre d'utilisateurs à récupérer. 20 par défaut
      * @returns Un Promise de liste d'utilisateurs
      */
     @Get('users/get-many')
-    async getUsersFiltered(@Query() query: { role?: string; groupId?: string, take?: string; }): Promise<User[] | null> {
+    async getUsersFiltered(@Query() query: { role?: [string]; groupId?: string, take?: string; }): Promise<User[] | null> {
         let take = 20; // 20 take par défaut
-        let role: Role;
+        let role: [Role];
         let groupId: number;
         // Check role
-        if(query.role !== undefined) {
+        if (query.role !== undefined) {
+            for (const role of query.role) {
+                
+            }
             role = this.userService.getRoleFromAffiliation(query.role); // TODO : Filter by roles
             if (!role) {
                 throw new BadRequestException(`Invalid role: ${query.role}`);

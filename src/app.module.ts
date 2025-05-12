@@ -8,8 +8,6 @@ import { NoteModule } from './modules/note/note.module';
 import { GroupeModule } from './modules/group/groupe.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { RgpdModule } from './rgpd/rgpd.module';
-import { SecondRoleService } from './modules/second-role/second-role.service';
-import { SecondRoleModule } from './modules/second-role/second-role.module';
 import { EdtModule } from './modules/edt/edt.module';
 import { InitModule } from './init/init.module';
 import { Module } from '@nestjs/common';
@@ -28,6 +26,8 @@ import { DynamicScheduleModule } from './modules/edt/dynamic-schedule/dynamic-sc
 import { CompanyModule } from './modules/stag-alt/company/company.module';
 import { SemesterModule } from './modules/semester/semester.module';
 import { YearModule } from './modules/year/year.module';
+import { RoleModule } from './modules/role/role.module';
+import { AccessModule } from './modules/access/access.module';
 @Module({
   imports: [
     RessourceModule,
@@ -42,7 +42,6 @@ import { YearModule } from './modules/year/year.module';
     NoteModule,
     AdminModule,
     RgpdModule,
-    SecondRoleModule,
     OfferModule,
     EdtModule,
     InitModule,
@@ -51,14 +50,11 @@ import { YearModule } from './modules/year/year.module';
     CompanyModule,
     SemesterModule,
     YearModule,
-    DynamicScheduleModule
+    DynamicScheduleModule,
+    RoleModule,
+    AccessModule,
   ],
   controllers: [AppController],
-  providers: [
-    AppService,
-    PrismaService,
-    SecondRoleService,
-    DynamicScheduleService,
-  ],
+  providers: [AppService, PrismaService, DynamicScheduleService],
 })
 export class AppModule {}
