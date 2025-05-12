@@ -115,7 +115,7 @@ export class InitService {
     const groups = await this.prisma.group.findMany();
   
     for (const group of groups) {
-      const scheduleLinkApi = `https://adelb.univ-lyon1.fr/jsp/custom/modules/plannings/anonymous_cal.jsp?resources=${group.resourceCode}&projectId=0&calType=ical&firstDate=2025-03-31&lastDate=2025-04-05`;
+      const scheduleLinkApi = `https://adelb.univ-lyon1.fr/jsp/custom/modules/plannings/anonymous_cal.jsp?resources=${group.resourceCode}&projectId=0&calType=ical&firstDate=2025-03-30&lastDate=2025-04-05`;
       // Vérifier si parseICS nécessite une requête HTTP
       const icsData = await fetch(scheduleLinkApi).then((res) => res.text());
       const tabSchedule = this.calendar.parseICS(icsData);
@@ -150,7 +150,7 @@ export class InitService {
         if(group[0] != undefined && room[0] !== undefined && user !== null) {
           await this.prisma.schedule.upsert({
             where: {
-              codeSchedule: `${event.title}-${startTimeLocal.getTime()}`, // Use a unique identifier
+              codeSchedule: `${event.title}-${startTimeLocal.getTime()}-${group[0].id.toString()}`, // Use a unique identifier
             },
             update: {
               teacher: {
@@ -158,7 +158,7 @@ export class InitService {
                   id: user.id,
                 },
               },
-              codeSchedule: `${event.title}-${startTimeLocal.getTime()}`,
+              codeSchedule: `${event.title}-${startTimeLocal.getTime()}-${group[0].id.toString()}`,
               courseName: event.title,
               startTime: startTimeLocal,
               endTime: endTimeLocal,
@@ -176,7 +176,7 @@ export class InitService {
                 },
               },
               courseName: event.title,
-              codeSchedule: `${event.title}-${startTimeLocal.getTime()}`,
+              codeSchedule: `${event.title}-${startTimeLocal.getTime()}-${group[0].id}`,
               startTime: startTimeLocal,
               endTime: endTimeLocal,
               room: { connect: { id: Number(room[0].id) } },
@@ -191,7 +191,7 @@ export class InitService {
           if(room[0] !== undefined && group[0] != undefined) {
             await this.prisma.schedule.upsert({
               where: {
-                codeSchedule: `${event.title}-${startTimeLocal.getTime()}`, // Clé unique pour identifier l'entrée
+                codeSchedule: `${event.title}-${startTimeLocal.getTime()}-${group[0].id.toString()}`, // Clé unique pour identifier l'entrée
               },
               update: {
                 courseName: event.title,
@@ -206,7 +206,7 @@ export class InitService {
               },
               create: {
                 courseName: event.title,
-                codeSchedule: `${event.title}-${startTimeLocal.getTime()}`,
+                codeSchedule: `${event.title}-${startTimeLocal.getTime()}-${group[0].id.toString()}`,
                 startTime: startTimeLocal,
                 endTime: endTimeLocal,
                 group: {

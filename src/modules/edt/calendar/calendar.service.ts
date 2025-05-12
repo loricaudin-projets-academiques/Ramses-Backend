@@ -2,10 +2,7 @@ import { Injectable } from '@nestjs/common';
 import axios from 'axios';
 import { PrismaService } from 'src/prisma/prisma.service';
 import * as ical from 'ical.js';
-import { DateTime } from 'luxon';
-import { Prisma } from '@prisma/client';
-import { last } from 'rxjs';
-import e from 'express';
+import { Room } from '@prisma/client';
 import { addDays } from 'date-fns';
 
 @Injectable()
@@ -269,33 +266,32 @@ export class CalendarService {
 
   async getDisponibility(scheduleId: number, startDate: Date, endDate: Date) {
     const start = new Date(startDate);
-    start.setUTCHours(0, 0, 0, 0);
+    start.setUTCHours(0, 0, 1, 0);
     const end = new Date(endDate);
     end.setUTCHours(23, 59, 0, 0);
 
+    const schedule = await this.prisma.schedule.findFirst({
+      where: { id: parseInt(scheduleId.toString()) },
+      select: { teacherId: true, groupId: true },
+    });
+    
+    if (!schedule) {
+      throw new Error("Schedule not found");
+    }
+    
+    const whereClause: any = {
+      startTime: { gte: start, lte: end },
+      OR: [
+        { groupId: { equals: schedule.groupId } },
+      ],
+    };
+    
+    if (schedule.teacherId) {
+      whereClause.OR.push({ teacherId: { equals: schedule.teacherId } });
+    }
+    
     const listSchedule = await this.prisma.schedule.findMany({
-      where: {
-        startTime: { gte: start, lte: end },
-        OR: [
-          {
-            teacherId: {
-              equals: (await this.prisma.schedule.findFirst({
-                where: { id: parseInt(scheduleId.toString()) },
-                select: { teacherId: true }
-              }))?.teacherId
-            }
-          },
-          {
-            groupId: {
-              equals: (await this.prisma.schedule.findFirst({
-                where: { id: parseInt(scheduleId.toString()) },
-                select: { groupId: true }
-              }))?.groupId
-            }
-          }
-        ],
-
-      },
+      where: whereClause,
       select: {
         id: true,
         courseName: true,
@@ -307,8 +303,9 @@ export class CalendarService {
         teacher: { select: { firstName: true, lastName: true } },
       },
       orderBy: { startTime: 'asc' },
-    })
-
+    });
+    
+// return listSchedule
     //initialisation des disponibility à une liste pleine
     let listdisponibility: disponibility[] = this.initialiseDisponibility(startDate)
 
@@ -324,7 +321,9 @@ export class CalendarService {
       });
     });
 
-    return listdisponibility;
+    //recupérer les salle libres 
+    return await this.getAvailableRooms(listdisponibility)
+    // return listdisponibility;
   }
 
   private initialiseDisponibility(startTime: Date): disponibility[] {
@@ -401,10 +400,32 @@ export class CalendarService {
     return list
   }
 
+  private async getAvailableRooms(list: disponibility[]) {
+    for(let dispo of list){
+      const availableRooms: Room[] = await this.prisma.room.findMany({
+        where: {
+          NOT: {
+            Schedule: {
+              some: {
+                startTime: { gte: dispo.startTime, lte: dispo.endTime },
+              },
+            },
+          },
+        },
+      });
+      console.log(dispo)
+      console.log(availableRooms)
+      dispo.room = availableRooms
+    }
+    
+    return list
+
+  } 
+
   //#endregion
 }
 export interface disponibility {
   startTime: Date,
   endTime: Date,
-  room: any[]
+  room: Room[]
 }

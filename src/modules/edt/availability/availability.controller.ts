@@ -10,6 +10,7 @@ export class AvailabilityController {
 
   @Post()
   create(@Body() availability: CreateAvailability) {
+    console.log(availability)
     return this.availabilityService.createAvailability(availability);
 
   }
