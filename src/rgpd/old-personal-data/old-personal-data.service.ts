@@ -179,7 +179,9 @@ export class OldPersonalDataService {
         return { message: 'Annulation effectué' }
     }
 
-    private async deleteOldData(idOldData: number): Promise<OldPersonalDataModel> {
+  private async deleteOldData(
+    idOldData: string,
+  ): Promise<OldPersonalDataModel> {
         return this.prismaService.oldPersonalData.delete({
             where: {
                 id: idOldData
