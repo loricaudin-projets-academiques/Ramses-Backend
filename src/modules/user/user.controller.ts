@@ -4,6 +4,7 @@ import {
     Controller,
     Delete,
     Get,
+    HttpException,
     NotFoundException,
     Param,
     Post,
@@ -20,6 +21,7 @@ import { UpdateGroupeDto } from "../group/dto/update-groupe-dto";
 import { CreateUserDTO } from './dto/create-user-dto';
 import { EditUserDTO } from './dto/update-user-dto';
 import { UserService } from "./user.service";
+import { GetUserDTO } from './dto/get-user-dto';
 
 @Controller('user')
 export class UserController {
@@ -41,7 +43,7 @@ export class UserController {
         let groupId: number;
         // Check role
         if(query.role !== undefined) {
-            role = this.userService.getRoleFromAffiliation(query.role);
+            role = this.userService.getRoleFromAffiliation(query.role); // TODO : Filter by roles
             if (!role) {
                 throw new BadRequestException(`Invalid role: ${query.role}`);
             }
@@ -127,23 +129,17 @@ export class UserController {
         return this.userService.getUserWithSession(session);
     }
 
-    @Post('/getorcreate')
-    async getOrCreateUser(
+    @Post('/get-connected-user')
+    async getConnectedUser(
         @Session() session: Record<string, any>,
-        @Body() body: CreateUserDTO,
+        @Body() body: GetUserDTO,
     ){
-        session.casId = body.casId
+        session.casId = body.casId;
         let user = await this.userService.getUserByCasId(body.casId);
         if (user == null) {
-            user = await this.userService.createUser({
-                casId: body.casId,
-                firstName: body.firstName,
-                lastName: body.lastName,
-                email: body.email,
-                role: this.userService.getRoleFromAffiliation(body.role)
-            })
+            throw new HttpException(`Vous n'êtes pas autorisé à accéder à cette application. Veuillez contacter l'administrateur système.`, 403);
         }
-        return user
+        return user;
     }
 
     @Delete('/session_remove')

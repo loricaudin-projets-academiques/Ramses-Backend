@@ -15,11 +15,10 @@ export class UserService {
     }
 
     async getUsersByRole(role: Role): Promise<User[]> {
-        return this.prisma.user.findMany({
-          where: { role: role },
-        });
-      }
-
+    return this.prisma.user.findMany({
+        where: { role: role },
+    });
+    }
 
     /**
      * Permet d'obtenir un utilisateur selon son identifiant interne
@@ -218,6 +217,28 @@ export class UserService {
             // @ts-ignore
             const formattedUsers: CreateUserDTO[] = users.map(cleanObject);
 
+            // Vérification que l'utilisateur n'existe pas déjà dans la base de données (en regardant l'email et le casId)
+            const usersInDB: User[] = await this.prisma.user.findMany({
+                where: {
+                    email: {in: formattedUsers.map(u => u.email)},
+                    casId: {in: formattedUsers.map(u => u.casId)}
+                },
+                include: this.getIncludes()
+            });
+
+            const emailsInDB = usersInDB.map(u => u.email)
+            const casIdInDB = usersInDB.map(u => u.casId)
+
+            let i = 0
+            while (i < formattedUsers.length) {
+                if (emailsInDB.includes(formattedUsers[i].email) || casIdInDB.includes(formattedUsers[i].casId)) {
+                    console.log(formattedUsers[i])
+                    formattedUsers.splice(i, 1)
+                } else {
+                    i++
+                }
+            }
+
             await this.prisma.user.createMany({
                 data: formattedUsers
             });
@@ -228,7 +249,7 @@ export class UserService {
                 include: this.getIncludes()
             });
         } catch (error) {
-            const message = `Erreur venant de la colonne ${error.meta.field_name} : `;
+            const message = `Erreur : ${error.message}`;
             throw new ConflictException(message);
         }
     }
@@ -239,6 +260,7 @@ export class UserService {
                 return Role.ADMIN;
             case 'professeur':
             case 'teacher':
+            case 'employee':
                 return Role.TEACHER;
             case 'etudiant':
             case 'student':
