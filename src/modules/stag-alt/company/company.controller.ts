@@ -1,4 +1,5 @@
-import { Controller, Post, Body, Get, Param, UseGuards, Delete } from '@nestjs/common';
+import { Controller, Post, Body, Get, Param, UseGuards, Delete, Res } from '@nestjs/common';
+import { Response } from 'express';
 import { CompanyService } from './company.service';
 import { AuthBlockGuard } from 'src/modules/common/guards/auth.block.guard';
 import { CreateCompanyDto } from './company.dto';
@@ -54,5 +55,19 @@ export class CompanyController {
   @Post('/blacklist')
   async blacklistCompany(@Body('id') companyId: string, @Body('blacklisted') blacklisted: boolean) {
     return this.companyService.setCompanyBlacklisted(companyId, blacklisted);
+  }
+
+  @Get(':id/contacts/export')
+  async exportCompanyContacts(@Param('id') companyId: string,@Res() res: Response) {
+    const filePath = await this.companyService.getCompanyContactsCSV(companyId);
+    res.setHeader('Content-Disposition', 'attachment; filename="contacts.csv"');
+    return res.download(filePath);
+  }
+
+  @Get('contacts/export')
+  async exportAllCompanyContacts(@Res() res: Response) {
+    const filePath = await this.companyService.getContactsCSV();
+    res.setHeader('Content-Disposition', 'attachment; filename="contacts.csv"');
+    return res.download(filePath);
   }
 }

@@ -3,6 +3,9 @@ import { Company, ContactEmployee, StatusCompany, User } from '@prisma/client';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateCompanyDto } from './company.dto';
 import { CreateContactsDto, DeleteContactsDto } from './contact.dto';
+import * as fs from 'fs';
+import { Parser } from 'json2csv';
+import { projectPath } from 'src/utils/path';
 
 @Injectable()
 export class CompanyService {
@@ -25,6 +28,10 @@ export class CompanyService {
       orderBy: {
         created_date: 'desc',
       },
+      include: {
+        job_offers: true,
+        contact_employes: true
+      }
     });
   }
 
@@ -150,5 +157,54 @@ export class CompanyService {
     });
 
     return result ? true : false;
+  }
+
+  async getCompanyContactsCSV(companyId: string): Promise<string> {
+    var company = await this.prisma.company.findUnique({
+      where: {
+        id_company: companyId,
+      },
+      include: {
+        contact_employes: true
+      }
+    });
+    const fields = ['contact_id', 'name', 'email', 'phone', 'archived', 'status', 'company_id'];
+    const opts = { fields, delimiter: ';' };
+    const parser = new Parser(opts);
+    try {
+      const csv = parser.parse(company.contact_employes, opts);
+      const csvPath = projectPath('tmp', 'contacts.csv');
+      const dirPath = projectPath('tmp');
+      if (!fs.existsSync(dirPath)) {
+        fs.mkdirSync(dirPath, { recursive: true });
+      }
+      fs.writeFileSync(csvPath, csv);
+      return csvPath;
+    } catch (err) {
+      console.error('❌ Erreur lors de la génération du CSV:', err);
+    }
+  }
+
+  async getContactsCSV(): Promise<string> {
+    var company = await this.prisma.company.findMany({
+      include: {
+        contact_employes: true
+      }
+    });
+    const fields = ['contact_id', 'name', 'email', 'phone', 'archived', 'status', 'company_id'];
+    const opts = { fields,delimiter: ';' };
+    const parser = new Parser(opts);
+    try {
+      const csv = parser.parse(company.map(c => c.contact_employes).flat(), opts);
+      const csvPath = projectPath('tmp', 'contacts.csv');
+      const dirPath = projectPath('tmp');
+      if (!fs.existsSync(dirPath)) {
+        fs.mkdirSync(dirPath, { recursive: true });
+      }
+      fs.writeFileSync(csvPath, csv);
+      return csvPath;
+    } catch (err) {
+      console.error('❌ Erreur lors de la génération du CSV:', err);
+    }
   }
 }

@@ -87,10 +87,11 @@ export class InitService {
           create: { resourceId: Number(room.id), name: room.nom, type: "CLASSROOM" },
         });
       }
+
       await this.insertCompanies();
+      await this.insertContactEmployee();
       await this.insertSecondRoles();
       await this.insertUsers();
-
       this.insertSchedule();
       this.insertOffers();
 
@@ -111,7 +112,7 @@ export class InitService {
       await this.prisma.secondRole.deleteMany({});
       await this.prisma.company.deleteMany({});
       await this.prisma.resourceApogee.deleteMany({});
-
+      await this.prisma.contactEmployee.deleteMany({});
       console.log('Données supprimées avec succès !');
     } catch (error) {
       console.error('Erreur lors de la suppression des données :', error);
@@ -354,5 +355,25 @@ export class InitService {
     }
 
     console.log(`${companies.length} entreprises insérées avec succès`);
+  }
+
+  async insertContactEmployee() {
+    const contactsData = await fs.readFile('./src/init/contactemployee.json', 'utf-8');
+    const contacts = JSON.parse(contactsData);
+
+    for (const contact of contacts) {
+      await this.prisma.contactEmployee.create({
+        data: {
+          contact_id: contact.id,
+          name: contact.name,
+          email: contact.email,
+          phone: contact.phone,
+          status: contact.status,
+          company_id: contact.company_id,
+        },
+      });
+    }
+
+    console.log(`${contacts.length} contacts insérés avec succès`);
   }
 }

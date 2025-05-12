@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -777,6 +777,7 @@ model Company {
   address     String
   blacklisted Boolean @default(false)
   validated   Boolean
+  tags        CompanyTag[] 
 
   created_date DateTime @default(now())
   updated_date DateTime @default(now())
@@ -785,6 +786,11 @@ model Company {
   contact_employes ContactEmployee[]
   company_comment  CompanyComment[]
   jobs             Job[]
+}
+
+enum CompanyTag {
+  PARTNER
+  CREATED
 }
 
 model ContactEmployee {
