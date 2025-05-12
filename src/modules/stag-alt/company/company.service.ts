@@ -4,7 +4,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateCompanyDto } from './company.dto';
 import { CreateContactsDto, DeleteContactsDto } from './contact.dto';
 import * as fs from 'fs';
-import { parse } from 'json2csv';
+import { Parser } from 'json2csv';
 import { projectPath } from 'src/utils/path';
 
 @Injectable()
@@ -169,10 +169,10 @@ export class CompanyService {
       }
     });
     const fields = ['contact_id', 'name', 'email', 'phone', 'archived', 'status', 'company_id'];
-    const opts = { fields };
-
+    const opts = { fields, delimiter: ';' };
+    const parser = new Parser(opts);
     try {
-      const csv = parse(company.contact_employes, opts);
+      const csv = parser.parse(company.contact_employes, opts);
       const csvPath = projectPath('tmp', 'contacts.csv');
       const dirPath = projectPath('tmp');
       if (!fs.existsSync(dirPath)) {
@@ -192,10 +192,10 @@ export class CompanyService {
       }
     });
     const fields = ['contact_id', 'name', 'email', 'phone', 'archived', 'status', 'company_id'];
-    const opts = { fields };
-
+    const opts = { fields,delimiter: ';' };
+    const parser = new Parser(opts);
     try {
-      const csv = parse(company.map(c => c.contact_employes).flat(), opts);
+      const csv = parser.parse(company.map(c => c.contact_employes).flat(), opts);
       const csvPath = projectPath('tmp', 'contacts.csv');
       const dirPath = projectPath('tmp');
       if (!fs.existsSync(dirPath)) {
