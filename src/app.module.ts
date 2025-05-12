@@ -23,6 +23,8 @@ import { ConsentModule } from './rgpd/consent/consent.module';
 import { OldPersonalDataModule } from './rgpd/old-personal-data/old-personal-data.module';
 
 import { AbsenceModule } from './modules/absence/absence.module';
+import { TicketModule } from './modules/edt/ticket/ticket.module';
+
 @Module({
   imports: [RessourceModule, PlanificationModule, MaquetteModule, OldPersonalDataModule, ConsentModule , PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), GroupeModule, NoteModule, AdminModule, RgpdModule, SecondRoleModule, OfferModule, EdtModule, InitModule, AbsenceModule, PDFMailerModule],
   controllers: [AppController],

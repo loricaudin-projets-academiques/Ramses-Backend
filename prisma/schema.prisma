@@ -104,9 +104,13 @@ model User {
   notificationRgpd NotificationRgpd[]
   sentMessages     MessageRgpd[]      @relation("SentMessages")
   receivedMessages MessageRgpd[]      @relation("ReceivedMessages")
-
   ScheduleModificationRequest ScheduleModificationRequest[]
   profileDescription String?
+
+  created_ticket_modifications       Ticket[]       @relation("TicketModificationCreatedBy")
+  updated_ticket_modifications       Ticket[]       @relation("TicketModificationUpdatedBy")
+
+  Ticket Ticket[]
 }
 
 model Course {
@@ -118,6 +122,9 @@ model Course {
   schedules   Schedule[]
   grades      Grade[]
   createdAt   DateTime   @default(now())
+
+  old_lesson_ticket_modifications Ticket[] @relation("OldLesson")
+  new_lesson_ticket_modifications Ticket[] @relation("NewLesson")
 }
 
 model Grade {
@@ -201,6 +208,32 @@ model ScheduleModificationRequest {
   endTime    DateTime?
 
   createdAt  DateTime @default(now())
+}
+
+model Ticket{
+  id                     Int @id @default(autoincrement())
+  type                   String
+  old_lesson_id          Int
+  new_lesson_id          Int
+  user_id                Int
+  status                 TicketStatus @default(pending)
+
+  created_date           DateTime @default(now())
+  updated_date           DateTime @default(now())
+  created_by_user_id     Int
+  updated_by_user_id     Int?
+
+  old_lesson Course @relation("OldLesson", fields: [old_lesson_id], references: [id])
+  new_lesson Course @relation("NewLesson", fields: [new_lesson_id], references: [id])
+  user       User   @relation(fields: [user_id], references: [id])
+  created_by User  @relation("TicketModificationCreatedBy", fields: [created_by_user_id], references: [id])
+  updated_by User? @relation("TicketModificationUpdatedBy", fields: [updated_by_user_id], references: [id])
+}
+
+enum TicketStatus {
+  refused
+  validated
+  pending
 }
 
 enum ScheduleModificationRequestType {
@@ -494,3 +527,5 @@ model Disponibilite {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }
+
+
