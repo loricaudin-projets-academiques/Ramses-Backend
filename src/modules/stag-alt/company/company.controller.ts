@@ -5,6 +5,7 @@ import { AuthBlockGuard } from 'src/modules/common/guards/auth.block.guard';
 import { CreateCompanyDto } from './company.dto';
 import { CreateContactsDto, DeleteContactsDto } from './contact.dto';
 import { StatusCompany } from '@prisma/client';
+import mailgun, { MailService } from 'src/utils/mailgun';
 
 @Controller('companies')
 @UseGuards(AuthBlockGuard)
@@ -19,6 +20,18 @@ export class CompanyController {
   @Get()
   async getAllCompanies() {
     return this.companyService.getAllCompanies();
+  }
+
+  @Get("/skibidi")
+  async skibid(){
+    const mailService = new MailService()
+    const res = await mailService.sendSimpleEmail(
+      ["th.biabiany@protonmail.com"],
+      "Skibidi",
+      "Blablabli blablabla"
+    )
+    console.log(res)
+    return "okayy"
   }
 
   @Get(':id')
