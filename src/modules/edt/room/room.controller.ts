@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Controller, Get, Param } from '@nestjs/common';
 import { RoomService } from './room.service';
 
 @Controller('room')
@@ -11,13 +11,12 @@ export class RoomController {
   }
 
   @Get('stats/:resourceId')
-  async makeStats(@Param('resourceId') resourceId: number)  {
+  async makeStats(@Param('resourceId') resourceId: number) {
     return this.roomService.makeStats(resourceId);
   }
 
-  
   @Get(':resourceId2')
-  async getRoom(@Param('resourceId2') resourceId: number)  {
+  async getRoom(@Param('resourceId2') resourceId: number) {
     return this.roomService.getRoom(resourceId);
   }
 }

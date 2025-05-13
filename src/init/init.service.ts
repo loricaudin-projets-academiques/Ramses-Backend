@@ -90,7 +90,6 @@ export class InitService {
 
       await this.insertCompanies();
       await this.insertContactEmployee();
-      await this.insertSecondRoles();
       await this.insertUsers();
       this.insertSchedule();
       this.insertOffers();
@@ -109,7 +108,6 @@ export class InitService {
       await this.prisma.user.deleteMany({});
       await this.prisma.group.deleteMany({});
       await this.prisma.room.deleteMany({});
-      await this.prisma.secondRole.deleteMany({});
       await this.prisma.company.deleteMany({});
       await this.prisma.resourceApogee.deleteMany({});
       await this.prisma.contactEmployee.deleteMany({});
@@ -305,12 +303,7 @@ export class InitService {
               casId: user.casId || null,
               dateBorn: user.dateBorn || new Date(),
               resourceCode: user.resourceCode || null,
-              isVacataire: user.isVacataire || false,
-              status: user.status || "active",
               profileDescription: user.profileDescription || null,
-              secondRole: user.secondRoleId
-                ? { connect: { id: user.secondRoleId } }
-                : undefined,
             }
           });
         }
@@ -319,21 +312,6 @@ export class InitService {
     } catch (error) {
       console.error('Erreur lors de l\'insertion des utilisateurs :', error);
       throw new Error('Échec de l\'insertion des utilisateurs');
-    }
-  }
-
-  async insertSecondRoles() {
-    const secondRolesData = await fs.readFile('./src/init/secondRoles.json', 'utf-8');
-    const secondRoles = JSON.parse(secondRolesData);
-
-    for (const secondRole of secondRoles) {
-      await this.prisma.secondRole.create({
-        data: {
-          id: secondRole.id,
-          name: secondRole.name,
-          mainRole: secondRole.mainRole,
-        },
-      });
     }
   }
 

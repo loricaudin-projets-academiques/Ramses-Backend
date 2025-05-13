@@ -9,14 +9,14 @@ export class UserService {
 
     async getAllStudentsWithRole(role: Role): Promise<User[] | null> {
         return this.prisma.user.findMany({
-            where: { role },
-            include: this.getIncludes()
+            where: { role: role },
+            include: this.getIncludes(),
         });
     }
 
     async getUsersByRole(role: Role): Promise<User[]> {
     return this.prisma.user.findMany({
-        where: { role: role },
+        where: { role: role.name },
     });
     }
 
@@ -202,8 +202,8 @@ export class UserService {
     public async getAllUserAdmin(): Promise<User[]> {
         return this.prisma.user.findMany({
             where: {
-                role: 'ADMIN'
-            }
+                role: "ADMIN"
+            },
         });
     }
     //################################## Methode pour le RGPD ##################################\\
@@ -254,35 +254,19 @@ export class UserService {
         }
     }
 
-    getRoleFromAffiliation(affiliation: string): Role | null {
-        switch (affiliation.toLowerCase()) {
-            case 'admin':
-                return Role.ADMIN;
-            case 'professeur':
-            case 'teacher':
-            case 'employee':
-                return Role.TEACHER;
-            case 'etudiant':
-            case 'student':
-                return Role.STUDENT;
-            case 'staff':
-                return Role.STAFF;
-            default:
-                return null;
-        }
-    }
-
     checkPermissions(user: User, rolesToDenied: { roleToDenied: Role, httpException: any, message?: string, idToCheck?: string }[]): void {
         rolesToDenied.forEach(roleToDenied => {
-            if (user.role === roleToDenied.roleToDenied) {
-                if (roleToDenied.idToCheck) {
-                    if (roleToDenied.idToCheck !== user.id) {
-                        throw new roleToDenied.httpException(roleToDenied.message ? roleToDenied.message : 'Vous n\'avez pas accès à cette espace');
-                    }
-                } else {
-                    throw new roleToDenied.httpException(roleToDenied.message ? roleToDenied.message : 'Vous n\'avez pas accès à cette espace');
-                }
-            }
+            // if (user.role === roleToDenied.roleToDenied) {
+            //     if (roleToDenied.idToCheck) {
+            //         if (roleToDenied.idToCheck !== user.id) {
+            //             throw new roleToDenied.httpException(roleToDenied.message ? roleToDenied.message : 'Vous n\'avez pas accès à cette espace');
+            //         }
+            //     } else {
+            //         throw new roleToDenied.httpException(roleToDenied.message ? roleToDenied.message : 'Vous n\'avez pas accès à cette espace');
+            //     }
+            // }
+
+            // TODO : eliott
         })
     }
 
@@ -295,13 +279,12 @@ export class UserService {
             receivedMails: true,
             notes: true,
             group: true,
-            secondRole: true,
             affectations: true,
             consent: true,
             availabilities: true,
             competences: true,
             grades: true,
-            documents:true,
+            documents: true,
             disponibilites: true,
             notificationRgpd: true,
             notifications: true,
@@ -309,6 +292,7 @@ export class UserService {
             rgpdLogs: true,
             receivedMessages: true,
             sentMessages: true,
+            role: true,
         }
     }
 
@@ -324,19 +308,13 @@ export class UserService {
         } else {
             data.groupId = Number(data.groupId);
         }
-        if (!data.secondRoleId) {
-            const { secondRoleId, ...rest } = data;
-            data = rest;
-        } else {
-            data.secondRoleId = Number(data.secondRoleId);
-        }
         if (!data.resourceCode) {
             const { resourceCode, ...rest } = data;
             data = rest;
         } else {
             data.resourceCode = Number(data.resourceCode);
         }
-        return data
+        return data;
     }
 
 
