@@ -104,6 +104,21 @@
             "id": "16664",
             "nom": "Salle ISTIL 204",
             "type": "TD"
+        },
+        {
+            "nom": "026-Langues",
+            "type": "TD",
+            "id": "347"
+        },
+        {
+            "nom": "028",
+            "type": "TD",
+            "id": "348"
+        },
+        {
+            "nom": "037-Conseil",
+            "type": "TD",
+            "id": "435"
         }
     ],
     "groupe": [

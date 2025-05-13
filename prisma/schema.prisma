@@ -30,7 +30,7 @@ enum RoomType {
 enum AvailabilityLevel {
   LOW
   MEDIUM
-  HIGH
+  HIGHT
 }
 
 enum TypeData {
@@ -270,7 +270,7 @@ model Group {
 
 model ResourceApogee {
   id         Int     @id @default(autoincrement())
-  codeApogee String
+  codeApogee String @unique
   label      String
   groups     Group[]
   notes      Note[]
