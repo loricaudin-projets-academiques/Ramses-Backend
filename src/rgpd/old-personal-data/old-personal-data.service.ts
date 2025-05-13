@@ -53,7 +53,12 @@ export class OldPersonalDataService {
             const lastNameOldData = oldData.find((data) => data.typeData === 'LASTNAME');
             const rgpdLog = await this.createRgpdLogData(oldPersonalData.userId, true, this.actionNameRgpdLogData, detail, this.typeRgpdLogData);
             if (lastNameOldData) {
-                await this.updateOldPersonalDataById(lastNameOldData.id, user.lastName, rgpdLog.id, lastNameOldData.rgpdLogId);
+                await this.updateOldPersonalDataById(
+                    lastNameOldData.id,
+                    user.lastName,
+                    rgpdLog.id,
+                    lastNameOldData.rgpdLogId,
+                );
             } else {
                 await this.createOldPersonalData(oldPersonalData.userId, 'LASTNAME', user.lastName, rgpdLog.id);
             }
@@ -116,7 +121,7 @@ export class OldPersonalDataService {
         })
     }
 
-    private async updateOldPersonalDataById(id: number, values: string, idNewRgpdLog: number, idOldRgpdLog: number): Promise<any> {
+    private async updateOldPersonalDataById(id: string, values: string, idNewRgpdLog: number, idOldRgpdLog: number): Promise<any> {
         await this.rgpdLogService.modifyStateRgpdLog(idOldRgpdLog, false);
         return this.prismaService.oldPersonalData.update({
             where: { id: id },
@@ -149,7 +154,7 @@ export class OldPersonalDataService {
         return await this.rgpdLogService.createRgpdLog(newRgpLog);
     }
 
-    public async resetOperation(idRgpdLog: number): Promise<{ message: string }> {
+    public async resetOperation(idRgpdLog: string): Promise<{ message: string }> {
         const log: RgpdLog = await this.rgpdLogService.getRgpdLogById(idRgpdLog);
         const oldData = await this.getOldDataByRgpdLodId(log.id);
         const user = await this.userService.getUserById(oldData.userId);
@@ -179,14 +184,14 @@ export class OldPersonalDataService {
         return { message: 'Annulation effectué' }
     }
 
-  private async deleteOldData(
-    idOldData: string,
-  ): Promise<OldPersonalDataModel> {
+    private async deleteOldData(
+        idOldData: string,
+    ): Promise<OldPersonalDataModel> {
         return this.prismaService.oldPersonalData.delete({
             where: {
-                id: idOldData
-            }
-        })
+                id: idOldData,
+            },
+        });
     }
 
     ///////////////////////////////////////////////////

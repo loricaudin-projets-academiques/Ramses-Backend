@@ -16,10 +16,8 @@ import { PlanificationModule } from './modules/re/plannification/planification.m
 import { RessourceModule } from './modules/re/ressource/ressource.module';
 import { OfferModule } from './modules/stag-alt/offer/offer.module';
 import { PDFMailerModule } from './pdf-mailer/pdf-mailer.module';
-
 import { ConsentModule } from './rgpd/consent/consent.module';
 import { OldPersonalDataModule } from './rgpd/old-personal-data/old-personal-data.module';
-
 import { AbsenceModule } from './modules/absence/absence.module';
 import { DynamicScheduleService } from './modules/edt/dynamic-schedule/dynamic-schedule.service';
 import { DynamicScheduleModule } from './modules/edt/dynamic-schedule/dynamic-schedule.module';

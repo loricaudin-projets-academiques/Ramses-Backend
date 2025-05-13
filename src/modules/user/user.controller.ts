@@ -37,19 +37,18 @@ export class UserController {
      * @returns Un Promise de liste d'utilisateurs
      */
     @Get('users/get-many')
-    async getUsersFiltered(@Query() query: { role?: [string]; groupId?: string, take?: string; }): Promise<User[] | null> {
+    async getUsersFiltered(@Query() query: { role?: string; groupId?: string, take?: string; }): Promise<User[] | null> {
         let take = 20; // 20 take par défaut
-        let role: [Role];
+        let role: Role;
         let groupId: number;
         // Check role
         if (query.role !== undefined) {
-            for (const role of query.role) {
-                
-            }
-            role = this.userService.getRoleFromAffiliation(query.role); // TODO : Filter by roles
-            if (!role) {
-                throw new BadRequestException(`Invalid role: ${query.role}`);
-            }
+            // role = this.userService.getRoleFromAffiliation(query.role); // TODO : Filter by roles
+            // if (!role) {
+            //     throw new BadRequestException(`Invalid role: ${query.role}`);
+            // }
+
+            // TODO : eliott réécrire
         }
 
         //Check group
@@ -102,26 +101,29 @@ export class UserController {
     ) {
 
         const currentUser = await this.userService.getUserWithSession(session);
-        this.userService.checkPermissions(currentUser, [{
-            roleToDenied:Role.STUDENT,
-            httpException: UnauthorizedException,
-            message: "Un étudiant ne peut pas modifier un user."
-        },
-        {
-            roleToDenied: Role.TEACHER,
-            httpException: UnauthorizedException,
-            message: "Un professeur ne peut pas modifier un user."
-        }]);
+        // this.userService.checkPermissions(currentUser, [{
+        //     roleToDenied:Role.STUDENT,
+        //     httpException: UnauthorizedException,
+        //     message: "Un étudiant ne peut pas modifier un user."
+        // },
+        // {
+        //     roleToDenied: Role.TEACHER,
+        //     httpException: UnauthorizedException,
+        //     message: "Un professeur ne peut pas modifier un user."
+        // }]);
+        // TODO : eliott
         if (updateUserDTO.groupId !== undefined) {
             await this.userService.editUserGroup(id, updateUserDTO.groupId)
         }
 
         if (updateUserDTO.role !== undefined) {
             // Hack de merde, censé être un rôle dans le DTO sauf que le body le passe en string car c'est du JSON
-            const remapped = this.userService.getRoleFromAffiliation(updateUserDTO.role);
-            if (remapped !== undefined) {
-                await this.userService.editUserRole(id, remapped);
-            }
+            // const remapped = this.userService.getRoleFromAffiliation(updateUserDTO.role.name);
+            // if (remapped !== undefined) {
+            //     await this.userService.editUserRole(id, remapped);
+            // }
+
+            // TODO : eliott réécrire
         }
     }
 

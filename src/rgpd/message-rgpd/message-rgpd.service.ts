@@ -75,26 +75,28 @@ export class MessageRgpdService {
             },
         });
 
-        if (user.role == 'ADMIN') {
-            const adminMessages = message.filter(message => message.sendByWho === 'ADMIN');
-            const newAdminMessage: MessageRgpd[] = [];
-            for (const newMessageAdmin of adminMessages) {
-                newAdminMessage.push({
-                    id: newMessageAdmin.id,
-                    message: newMessageAdmin.message,
-                    senderId: "",
-                    receiverId: newMessageAdmin.receiverId,
-                    view: newMessageAdmin.view,
-                    sendByWho: newMessageAdmin.sendByWho,
-                    createdAt: newMessageAdmin.createdAt
-                })
-            }
+        // if (user.role == 'ADMIN') {
+        //     const adminMessages = message.filter(message => message.sendByWho === 'ADMIN');
+        //     const newAdminMessage: MessageRgpd[] = [];
+        //     for (const newMessageAdmin of adminMessages) {
+        //         newAdminMessage.push({
+        //             id: newMessageAdmin.id,
+        //             message: newMessageAdmin.message,
+        //             senderId: "",
+        //             receiverId: newMessageAdmin.receiverId,
+        //             view: newMessageAdmin.view,
+        //             sendByWho: newMessageAdmin.sendByWho,
+        //             createdAt: newMessageAdmin.createdAt
+        //         })
+        //     }
 
-            const userMessages = message.filter(message => message.sendByWho === 'NOTADMIN');
-            message = [...newAdminMessage, ...userMessages].sort((a, b) =>
-                new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-            );
-        }
+        //     const userMessages = message.filter(message => message.sendByWho === 'NOTADMIN');
+        //     message = [...newAdminMessage, ...userMessages].sort((a, b) =>
+        //         new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+        //     );
+        // }
+
+        // TODO : eliott
 
         if (message.length > 0) {
             resultat.state = true;
