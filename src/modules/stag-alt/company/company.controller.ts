@@ -5,7 +5,6 @@ import { AuthBlockGuard } from 'src/modules/common/guards/auth.block.guard';
 import { CreateCompanyDto } from './company.dto';
 import { CreateContactsDto, DeleteContactsDto } from './contact.dto';
 import { StatusCompany } from '@prisma/client';
-import mailgun, { MailService } from 'src/utils/mailgun';
 
 @Controller('companies')
 @UseGuards(AuthBlockGuard)
@@ -20,18 +19,6 @@ export class CompanyController {
   @Get()
   async getAllCompanies() {
     return this.companyService.getAllCompanies();
-  }
-
-  @Get("/skibidi")
-  async skibid(){
-    const mailService = new MailService()
-    const res = await mailService.sendSimpleEmail(
-      ["th.biabiany@protonmail.com"],
-      "Skibidi",
-      "Blablabli blablabla"
-    )
-    console.log(res)
-    return "okayy"
   }
 
   @Get(':id')
@@ -61,7 +48,7 @@ export class CompanyController {
   }
 
   @Post('/contact-employes/status')
-  async getContactEmployesStatus(@Body('id') companyId: string,@Body('status') status: StatusCompany) {
+  async getContactEmployesStatus(@Body('id') companyId: string, @Body('status') status: StatusCompany) {
     return this.companyService.setContactEmployeeStatus(companyId, status);
   }
 
@@ -71,7 +58,7 @@ export class CompanyController {
   }
 
   @Get(':id/contacts/export')
-  async exportCompanyContacts(@Param('id') companyId: string,@Res() res: Response) {
+  async exportCompanyContacts(@Param('id') companyId: string, @Res() res: Response) {
     const filePath = await this.companyService.getCompanyContactsCSV(companyId);
     res.setHeader('Content-Disposition', 'attachment; filename="contacts.csv"');
     return res.download(filePath);
