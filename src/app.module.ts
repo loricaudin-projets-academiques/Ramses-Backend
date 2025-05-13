@@ -26,6 +26,9 @@ import { AbsenceModule } from './modules/absence/absence.module';
 import { CompanyModule } from './modules/stag-alt/company/company.module';
 import { SemesterModule } from './modules/semester/semester.module';
 import { YearModule } from './modules/year/year.module';
+import { MailModule } from './utils/mail.module';
+import { EmailTemplateModule } from './modules/email/templates/email-template.module';
+import { EmailModule } from './modules/email/email/email.module';
 import { RoleModule } from './modules/role/role.module';
 import { AccessModule } from './modules/access/access.module';
 @Module({
@@ -49,6 +52,9 @@ import { AccessModule } from './modules/access/access.module';
     AbsenceModule,
     PDFMailerModule,
     CompanyModule,
+    MailModule,
+    EmailTemplateModule,
+    EmailModule,
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService, SecondRoleService],

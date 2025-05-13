@@ -11,6 +11,13 @@ services:
       DATABASE_URL: "postgresql://postgres:root@db:5432/ramses_db"
       SESSION_SECRET: "un truc secret"
       CAS_URL: "https://cas.univ-lyon1.fr/cas"
+
+      MAILGUN_API_KEY: "09384ba0764c46de7915a2fb9ec5d667-e71583bb-c1ff2b42"
+      MAILGUN_DOMAIN: "mg.ramses12.site"
+      MAILGUN_FROM_EMAIL: "no-reply@ramses12.site"
+      MAILGUN_FROM_NAME: "Ramses"
+      MAILGUN_PERSONNAL_GAME: "Ramses"
+      
     networks:
       - ramses-network
     depends_on:
