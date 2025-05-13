@@ -4,10 +4,11 @@ import { CreateAvailabilityDto } from './dto/create-availability.dto';
 import { UpdateAvailabilityDto } from './dto/update-availability.dto';
 import { Prisma } from '@prisma/client';
 import { Availability, CreateAvailability } from './dto/availability';
+import { error } from 'console';
 
 @Injectable()
 export class AvailabilityService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) { }
 
   // **Créer une disponibilité**
   async createAvailability(data: CreateAvailability) {
@@ -28,7 +29,7 @@ export class AvailabilityService {
       include: { user: true },
     });
   }
-  
+
 
   // **Récupérer une disponibilité par ID**
   async getAvailabilityById(id: number) {
@@ -41,7 +42,7 @@ export class AvailabilityService {
   }
 
   // **Récupérer les disponibilités par professeur**
-  async getAvailabilitiesByTeacher(userId: number) {
+  async getAvailabilityByTeacher(userId: number) {
     // Vérification préalable : l'utilisateur doit exister
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundException(`User with ID ${userId} not found`);
@@ -64,6 +65,54 @@ export class AvailabilityService {
         ...data,
       } as Prisma.AvailabilityUncheckedUpdateInput, // Utilisation d'`Unchecked` pour éviter les erreurs de contraintes inutiles
     });
+  }
+
+  async saveManyAvailability(userId: number, data: UpdateAvailabilityDto[]) {
+    const user = await this.prisma.user.findUnique({
+      where: {
+        id: userId
+      }
+    });
+    if (user) {
+      try {
+        data.forEach(async item => {
+          if (item.id) {
+            console.log(item.availabilityLevel)
+            this.prisma.availability.upsert({
+              where: {
+                id: item.id
+              },
+              update: {
+                userId: user.id,
+                ...item as Prisma.AvailabilityUncheckedUpdateInput
+              },
+              create: {
+                userId: user.id,
+                ...item as Prisma.AvailabilityUncheckedCreateInput
+              }
+            })
+          }
+          else {
+            this.prisma.availability.create({
+              data: {
+                userId: user.id,
+                ...item as Prisma.AvailabilityUncheckedCreateInput
+              }
+            })
+          }
+        })
+      }
+      catch {
+        console.log("error")
+        throw new error("error during save availability")
+      }
+
+
+    }
+    else {
+      throw new NotFoundException('User not found')
+    }
+
   }
 
   // **Archiver une disponibilité**

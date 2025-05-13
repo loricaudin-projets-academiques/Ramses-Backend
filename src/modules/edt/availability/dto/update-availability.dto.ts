@@ -1,4 +1,5 @@
 export class UpdateAvailabilityDto {
+    id?: number;
     subject?: string;
     day?: string;
     startTime?: Date;
