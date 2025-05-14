@@ -83,20 +83,21 @@ export class GroupeService {
       return res;
   }
 
-  async checkPermission(user: User): Promise<void> {
-    this.userService.checkPermissions(user, [
-      {
-        roleToDenied: Role.STUDENT,
-        httpException: UnauthorizedException,
-        message: "Un étudiant n'a pas accès aux groupes."
-      },
-      {
-        roleToDenied: Role.TEACHER,
-        httpException: UnauthorizedException,
-        message: "Un professeur n'a pas accès aux groupes."
-      }
-    ]);
-  }
+  // TODO : eliott
+  // async checkPermission(user: User): Promise<void> {
+  //   this.userService.checkPermissions(user, [
+  //     {
+  //       roleToDenied: Role.STUDENT,
+  //       httpException: UnauthorizedException,
+  //       message: "Un étudiant n'a pas accès aux groupes."
+  //     },
+  //     {
+  //       roleToDenied: Role.TEACHER,
+  //       httpException: UnauthorizedException,
+  //       message: "Un professeur n'a pas accès aux groupes."
+  //     }
+  //   ]);
+  // }
 
   async getCourseNamesByGroup(groupId: number): Promise<string[]> {
     const schedules = await this.prisma.schedule.findMany({

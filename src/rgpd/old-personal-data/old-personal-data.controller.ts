@@ -17,7 +17,7 @@ export class OldPersonalDataController {
     }
 
     @Put('cancel-operation')
-    async cancelOperationByLogRgpd(@Body() body: { logId: number }): Promise<{ message: string }> {
+    async cancelOperationByLogRgpd(@Body() body: { logId: string }): Promise<{ message: string }> {
         try {
             const { logId } = body;
             return await this.oldPersonalDataService.resetOperation(logId);
