@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import * as pdfMake from 'pdfmake/build/pdfmake';
+import pdfMake from 'pdfmake/build/pdfmake';
 import * as pdfFonts from 'pdfmake/build/vfs_fonts';
 import * as AdmZip from 'adm-zip';
 import * as fs from 'fs';
 import * as path from 'path';
 import { TDocumentDefinitions } from 'pdfmake/interfaces';
 import {lessonDescription, lessonsName, StudentData} from './dto/generate-study-report-dto';
-const PdfPrinter = require('pdfmake/build/pdfmake');
+const PdfPrinter = require('pdfmake');
 
 const fonts = {
     Roboto: {
@@ -17,18 +17,24 @@ const fonts = {
     }
 };
 
+const printer = new PdfPrinter(fonts);
 
 @Injectable()
 export class StudyReportService {
-    private readonly LOGO_PATH = path.join(process.cwd(), 'src/assets/grade/logoIUT.png');
+    private readonly LOGO_PATH = path.join(process.cwd(), 'src/assets/img/logoIUT.png');
     private readonly PAGE_MARGIN = 50;
 
     async generateReports(fileData: StudentData[]): Promise<Buffer> {
         try {
             const zip = new AdmZip();
             const logoBase64 = await this.getLogoAsBase64();
-            const generationPromises = fileData.map(data => this.generateSingleReport(data, logoBase64, zip));
-            await Promise.all(generationPromises);
+            console.log(`Génération de ${fileData.length} rapports...`);
+            await Promise.all(
+                fileData.map(data => this.generateSingleReport(data, logoBase64, zip))
+            );
+            if (zip.getEntries().length === 0) {
+                throw new Error('Aucun fichier ajouté au ZIP');
+            }
             return zip.toBuffer();
         } catch (error) {
             console.error('Error generating reports:', error);
@@ -452,9 +458,8 @@ export class StudyReportService {
             }
         };
 
-        const printer = new PdfPrinter(fonts)
-        const pdfDoc = printer.createPdfKitDocument(docDefinition);
-        const chunks: Buffer[] = [];
+            const pdfDoc = printer.createPdfKitDocument(docDefinition);
+            const chunks: Buffer[] = [];
 
         return new Promise((resolve, reject) => {
             pdfDoc.on('data', (chunk) => chunks.push(chunk));

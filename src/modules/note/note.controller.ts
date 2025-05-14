@@ -19,6 +19,7 @@ import {CreateNoteDto} from "./dto/create-note-dto";
 import { AuthBlockGuard } from '../common/guards/auth.block.guard';
 import {StudyReportService} from "./studyReport.service";
 import {StudentData} from "./dto/generate-study-report-dto";
+import { Response } from 'express';
 
 @Controller('notes')
 @UseGuards(AuthBlockGuard)
@@ -190,13 +191,14 @@ export class NoteController {
     }
 
     @Post('studyReport/generate')
-    async generateStudyReport(
-        @Body() fileData: StudentData[],
-    ) {
+    async generateStudyReport(@Body() fileData: StudentData[], @Res() res: Response) {
         try {
-            return await this.studyReportService.generateReports(fileData);
+            const zipBuffer = await this.studyReportService.generateReports(fileData);
+            res.setHeader('Content-Type', 'application/zip');
+            res.setHeader('Content-Disposition', 'attachment; filename=rapports-etudiants.zip');
+            res.send(zipBuffer);
         } catch (error) {
-            throw new Error('Error generating reports: ' + error.message);
+            res.status(500).send('Error generating reports: ' + error.message);
         }
     }
 
