@@ -5,7 +5,7 @@ import { AuthBlockGuard } from 'src/modules/common/guards/auth.block.guard';
 import { CreateCompanyDto } from './company.dto';
 import { CreateContactsDto, DeleteContactsDto } from './contact.dto';
 import { ContactEmployee, StatusCompany } from '@prisma/client';
-import mailgun, { MailService } from 'src/utils/mailgun';
+import { MailService } from 'src/utils/mail.service';
 
 @Controller('companies')
 @UseGuards(AuthBlockGuard)
