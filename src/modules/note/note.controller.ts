@@ -108,16 +108,18 @@ export class NoteController {
         @Session() session: Record<string, any>,
         @Param('groupId') groupId: number,
         @Query('count') count?: boolean | string,
-    ){
+    ) {
         const user = await this.userService.getUserWithSession(session);
+
         if (!Number(groupId)) {
             throw new BadRequestException(`Invalid Group ID: ${groupId}`)
         }
-        /*this.userService.checkPermissions(user, [{
-            roleToDenied:Role.STUDENT,
-            httpException: UnauthorizedException,
-            message: "Un étudiant n'a pas accès aux notes."
-        }]);*/
+
+        // Si l'utilisateur est un étudiant, vérifier qu'il accède uniquement aux notes de son propre groupe
+        if (user.role === Role.STUDENT && user.groupId !== Number(groupId)) {
+            throw new UnauthorizedException("Un étudiant ne peut accéder qu'aux notes de son propre groupe.");
+        }
+
         count = !(count == "false" || count == undefined);
         return this.noteService.getNotesOfGroup(groupId, count);
     }
@@ -196,6 +198,29 @@ export class NoteController {
         } catch (error) {
             throw new Error('Error generating reports: ' + error.message);
         }
+    }
+
+    @Get('student')
+    async getMyStudentNotes(
+        @Session() session: Record<string, any>,
+        @Query('count') count?: boolean | string,
+    ) {
+        const user = await this.userService.getUserWithSession(session);
+
+        // Vérifie que l'utilisateur est bien un étudiant
+        if (user.role !== Role.STUDENT) {
+            throw new UnauthorizedException("Seuls les étudiants peuvent accéder à leurs notes.");
+        }
+
+        // Vérifier que l'étudiant a bien un groupe
+        if (!user.groupId) {
+            throw new NotFoundException("Vous n'êtes assigné à aucun groupe.");
+        }
+
+        count = !(count == "false" || count == undefined);
+
+        // Récupérer les notes du groupe de l'étudiant
+        return this.noteService.getNotesOfGroup(user.groupId, count);
     }
 
 }
