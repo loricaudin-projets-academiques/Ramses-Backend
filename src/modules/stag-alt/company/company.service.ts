@@ -40,7 +40,8 @@ export class CompanyService {
       where: { id_company: id },
       include: {
         job_offers: true,
-        contact_employes: true
+        contact_employes: true,
+        company_comment: true
       }
     });
 
@@ -51,7 +52,7 @@ export class CompanyService {
     return company;
   }
 
-  async createContacts(companyId: string, contactsDto: CreateContactsDto): Promise<ContactEmployee[]> {
+  async addContact(companyId: string, contactData: Omit<ContactEmployee, 'contact_id' | 'company_id'>): Promise<ContactEmployee> {
     // Vérifier si l'entreprise existe
     const company = await this.prisma.company.findUnique({
       where: { id_company: companyId }
@@ -61,59 +62,45 @@ export class CompanyService {
       throw new NotFoundException(`L'entreprise avec l'ID ${companyId} n'existe pas.`);
     }
 
-    if (!contactsDto.contacts || contactsDto.contacts.length === 0) {
-      throw new BadRequestException('Aucun contact fourni pour création');
-    }
-
-    // Créer tous les contacts en une transaction
-    const createdContacts = await this.prisma.$transaction(
-      contactsDto.contacts.map(contactData =>
-        this.prisma.contactEmployee.create({
-          data: {
-            ...contactData,
-            company_id: companyId, // Assurer que le company_id est correct
-          }
-        })
-      )
-    );
-
-    return createdContacts;
-  }
-
-  async deleteContacts(companyId: string, deleteContactsDto: DeleteContactsDto): Promise<{ count: number }> {
-    // Vérifier si l'entreprise existe
-    const company = await this.prisma.company.findUnique({
-      where: { id_company: companyId }
-    });
-
-    if (!company) {
-      throw new NotFoundException(`L'entreprise avec l'ID ${companyId} n'existe pas.`);
-    }
-
-    if (!deleteContactsDto.contact_ids || deleteContactsDto.contact_ids.length === 0) {
-      throw new BadRequestException('Aucun ID de contact fourni pour suppression');
-    }
-
-    // Vérifier si tous les contacts appartiennent à cette entreprise
-    const contactsToDelete = await this.prisma.contactEmployee.findMany({
-      where: {
-        contact_id: { in: deleteContactsDto.contact_ids },
+    // Créer le contact
+    return this.prisma.contactEmployee.create({
+      data: {
+        ...contactData,
+        company_id: companyId,
       }
     });
+  }
 
-    if (contactsToDelete.some(contact => contact.company_id !== companyId)) {
-      throw new BadRequestException('Certains contacts n\'appartiennent pas à cette entreprise');
+  async editContact(contactId: string, contactData: Partial<Omit<ContactEmployee, 'contact_id' | 'company_id'>>): Promise<ContactEmployee> {
+    const contact = await this.prisma.contactEmployee.findUnique({
+      where: { contact_id: contactId }
+    });
+
+    if (!contact) {
+      throw new NotFoundException(`Le contact avec l'ID ${contactId} n'existe pas.`);
     }
 
-    // Supprimer les contacts
-    const result = await this.prisma.contactEmployee.deleteMany({
+    return this.prisma.contactEmployee.update({
+      where: { contact_id: contactId },
+      data: contactData
+    });
+  }
+
+  async deleteContact(companyId: string, contactId: string): Promise<void> {
+    const contact = await this.prisma.contactEmployee.findFirst({
       where: {
-        contact_id: { in: deleteContactsDto.contact_ids },
+        contact_id: contactId,
         company_id: companyId
       }
     });
 
-    return { count: result.count };
+    if (!contact) {
+      throw new NotFoundException(`Le contact avec l'ID ${contactId} n'existe pas dans cette entreprise.`);
+    }
+
+    await this.prisma.contactEmployee.delete({
+      where: { contact_id: contactId }
+    });
   }
 
   async getTutors(companyId: string): Promise<ContactEmployee[]> {

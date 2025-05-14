@@ -566,6 +566,7 @@ enum StatusCompany {
   RH
   DIRECTOR
   CTO
+  EMPLOYEE
 }
 
 model Years {

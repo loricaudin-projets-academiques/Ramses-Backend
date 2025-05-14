@@ -6,6 +6,8 @@ COPY package*.json ./
 
 RUN apt-get update && apt-get install -y lsof
 
+RUN npm install -g @nestjs/cli
+
 RUN npm install --legacy-peer-deps
 
 RUN npm install jsonwebtoken

@@ -1,10 +1,10 @@
-import { Controller, Post, Body, Get, Param, UseGuards, Delete, Res } from '@nestjs/common';
+import { Controller, Post, Put, Body, Get, Param, UseGuards, Delete, Res } from '@nestjs/common';
 import { Response } from 'express';
 import { CompanyService } from './company.service';
 import { AuthBlockGuard } from 'src/modules/common/guards/auth.block.guard';
 import { CreateCompanyDto } from './company.dto';
 import { CreateContactsDto, DeleteContactsDto } from './contact.dto';
-import { StatusCompany } from '@prisma/client';
+import { ContactEmployee, StatusCompany } from '@prisma/client';
 import mailgun, { MailService } from 'src/utils/mailgun';
 
 @Controller('companies')
@@ -39,20 +39,30 @@ export class CompanyController {
     return this.companyService.getCompanyById(id);
   }
 
-  @Post(':id/contacts')
-  async createCompanyContacts(
+  @Post(':id/contact')
+  async createCompanyContact(
     @Param('id') companyId: string,
-    @Body() contactsData: CreateContactsDto
+    @Body() contactData: Omit<ContactEmployee, 'contact_id' | 'company_id'>
   ) {
-    return this.companyService.createContacts(companyId, contactsData);
+    return this.companyService.addContact(companyId, contactData);
   }
 
-  @Delete(':id/contacts')
-  async deleteCompanyContacts(
-    @Param('id') companyId: string,
-    @Body() deleteContactsDto: DeleteContactsDto
+  @Put(':companyId/contact/:contactId')
+  async updateCompanyContact(
+    @Param('companyId') companyId: string,
+    @Param('contactId') contactId: string,
+    @Body() contactData: Partial<Omit<ContactEmployee, 'contact_id' | 'company_id'>>
   ) {
-    return this.companyService.deleteContacts(companyId, deleteContactsDto);
+    return this.companyService.editContact(contactId, contactData);
+  }
+
+  @Delete(':companyId/contact/:contactId')
+  async deleteCompanyContact(
+    @Param('companyId') companyId: string,
+    @Param('contactId') contactId: string
+  ) {
+    await this.companyService.deleteContact(companyId, contactId);
+    return { message: 'Contact supprimé avec succès' };
   }
 
   @Get(':id/tutors')

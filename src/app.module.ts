@@ -24,6 +24,7 @@ import { OldPersonalDataModule } from './rgpd/old-personal-data/old-personal-dat
 
 import { AbsenceModule } from './modules/absence/absence.module';
 import { CompanyModule } from './modules/stag-alt/company/company.module';
+import { CompanyCommentModule } from './modules/stag-alt/company-comments/company-comment.module';
 import { SemesterModule } from './modules/semester/semester.module';
 import { YearModule } from './modules/year/year.module';
 @Module({
@@ -47,6 +48,7 @@ import { YearModule } from './modules/year/year.module';
     AbsenceModule,
     PDFMailerModule,
     CompanyModule,
+    CompanyCommentModule,
     SemesterModule,
     YearModule,
   ],
