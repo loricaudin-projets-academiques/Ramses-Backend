@@ -108,14 +108,16 @@ export class EmailTemplateService {
     /**
      * Envoie un email en utilisant un template et en remplaçant les variables
      * @param templateName Nom du template à utiliser
-     * @param to Destinataire(s)
+     * @param userIds Liste d'ID utilisateurs
      * @param variables Les variables à remplacer dans le template
+     * @param isNotification Si c'est une notification (true) ou un email standard (false)
      * @returns Résultat de l'envoi
      */
     async sendEmailWithTemplate(
         templateName: string,
-        to: string | string[],
-        variables: Record<string, string>
+        userIds: string[],
+        variables: Record<string, string>,
+        isNotification: boolean = false
     ): Promise<any> {
         // Récupérer le template
         const template = await this.findByName(templateName);
@@ -126,22 +128,24 @@ export class EmailTemplateService {
         const html = template.html ? this.replaceVariables(template.html, template, variables) : undefined;
 
         // Envoyer l'email
-        return this.mailService.sendSimpleEmail(to, subject, text, html);
+        return this.mailService.sendSimpleEmail(userIds, subject, text, isNotification, html);
     }
 
     /**
      * Programme l'envoi d'un email avec template pour une date future
      * @param templateName Nom du template à utiliser
-     * @param to Destinataire(s)
+     * @param userIds Liste d'ID utilisateurs
      * @param variables Les variables à remplacer dans le template
      * @param scheduledTime Date et heure d'envoi
+     * @param isNotification Si c'est une notification (true) ou un email standard (false)
      * @returns Résultat de la programmation
      */
     async scheduleEmailWithTemplate(
         templateName: string,
-        to: string | string[],
+        userIds: string[],
         variables: Record<string, string>,
-        scheduledTime: Date | number
+        scheduledTime: Date | number,
+        isNotification: boolean = false
     ): Promise<any> {
         // Récupérer le template
         const template = await this.findByName(templateName);
@@ -152,22 +156,24 @@ export class EmailTemplateService {
         const html = template.html ? this.replaceVariables(template.html, template, variables) : undefined;
 
         // Programmer l'email
-        return this.mailService.scheduleEmail(to, subject, text, scheduledTime, html);
+        return this.mailService.scheduleEmail(userIds, subject, text, scheduledTime, isNotification, html);
     }
 
     /**
      * Programme l'envoi d'un email avec template dans un nombre spécifié de minutes
      * @param templateName Nom du template à utiliser
-     * @param to Destinataire(s)
+     * @param userIds Liste d'ID utilisateurs
      * @param variables Les variables à remplacer dans le template
      * @param inMinutes Nombre de minutes avant l'envoi
+     * @param isNotification Si c'est une notification (true) ou un email standard (false)
      * @returns Résultat de la programmation
      */
     async scheduleEmailWithTemplateMinutes(
         templateName: string,
-        to: string | string[],
+        userIds: string[],
         variables: Record<string, string>,
-        inMinutes: number
+        inMinutes: number,
+        isNotification: boolean = false
     ): Promise<any> {
         // Récupérer le template
         const template = await this.findByName(templateName);
@@ -178,6 +184,6 @@ export class EmailTemplateService {
         const html = template.html ? this.replaceVariables(template.html, template, variables) : undefined;
 
         // Programmer l'email
-        return this.mailService.scheduleEmailMinutes(to, subject, text, inMinutes, html);
+        return this.mailService.scheduleEmailMinutes(userIds, subject, text, inMinutes, isNotification, html);
     }
 }
