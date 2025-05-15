@@ -5,4 +5,7 @@ import { PrismaService } from "src/prisma/prisma.service";
 export class AccessService { 
     constructor(private prisma: PrismaService) { }
     
+    async getAllAccess() {
+        return this.prisma.access.findMany({ })
+    }
 }

@@ -29,6 +29,8 @@ import { EmailTemplateModule } from './modules/email/templates/email-template.mo
 import { EmailModule } from './modules/email/email/email.module';
 import { RoleModule } from './modules/role/role.module';
 import { AccessModule } from './modules/access/access.module';
+import { UserRoleModule } from './modules/user-role/user-role.module';
+import { RoleAccessModule } from './modules/role-access/role-access.module';
 @Module({
   imports: [
     RessourceModule,
@@ -57,6 +59,8 @@ import { AccessModule } from './modules/access/access.module';
     MailModule,
     EmailTemplateModule,
     EmailModule,
+    UserRoleModule,
+    RoleAccessModule,
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService, DynamicScheduleService],

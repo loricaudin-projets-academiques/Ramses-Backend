@@ -5,7 +5,7 @@ import { InitService } from './init.service';
 export class InitController {
   constructor(private readonly initService: InitService) { }
 
-  @Get()
+  @Post()
   async init() {
     try {
       await this.initService.init();

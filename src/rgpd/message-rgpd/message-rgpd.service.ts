@@ -4,12 +4,14 @@ import { UserService } from 'src/modules/user/user.service';
 import { User, MessageRgpd } from '@prisma/client';
 import { RetourMessageModel } from './dto/retour-message.model';
 import { RoleMessageRgpd } from '@prisma/client';
+import { RoleService } from 'src/modules/role/role.service';
 
 @Injectable()
 export class MessageRgpdService {
     constructor(
         private prismaService: PrismaService,
         private userService: UserService,
+        private roleController: RoleService
     ) {}
     private firstMessageWarning: { id: number; message: string }[] = [
         {
@@ -36,7 +38,9 @@ export class MessageRgpdService {
             message: "erreur lors de l'envoie du message",
             value: undefined,
         };
-        const userAdmin: User[] = await this.userService.getAllUserAdmin();
+        // TODO pour eliott: modifier pour ne plus passer par role
+        const role = await this.roleController.getRoleByName('ADMIN');
+        const userAdmin: User[] = await this.userService.getUsersByRole(role);
         if (userAdmin.length > 0) {
             const newMessage = await this.createMessage(
                 message,
@@ -120,7 +124,8 @@ export class MessageRgpdService {
     private async sendFirstMessageIntroductionToUser(
         userId: string,
     ): Promise<MessageRgpd[]> {
-        const userAdmin: User[] = await this.userService.getAllUserAdmin();
+        const role = await this.roleController.getRoleByName('ADMIN');
+        const userAdmin: User[] = await this.userService.getUsersByRole(role);
         const adminId = userAdmin[0].id;
         let messageTab: MessageRgpd[] = [];
         for (const message of this.firstMessageWarning) {

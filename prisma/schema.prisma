@@ -50,34 +50,34 @@ enum StateNotif {
 }
 
 model Access {
-  id          String       @id @default(uuid())
-  name        String
+  id       Int    @id @default(autoincrement())
+  name     String
   description String?
   role        RoleAccess[] @relation("RoleAccessToAccess")
 }
 
 model RoleAccess {
-  id        String   @id @default(uuid())
-  roleId    String
-  role      Role     @relation("RoleAccessToRole", fields: [roleId], references: [id])
-  accessId  String
-  access    Access   @relation("RoleAccessToAccess", fields: [accessId], references: [id])
+  id       Int   @id @default(autoincrement())
+  roleId   Int
+  role     Role  @relation("RoleAccessToRole", fields: [roleId], references: [id])
+  accessId Int
+  access   Access @relation("RoleAccessToAccess", fields: [accessId], references: [id])
   createdAt DateTime @default(now())
 }
 
 model Role {
-  id    String       @id @default(uuid())
-  name  String
-  users UserRole[]   @relation("UserRoleToRole")
-  acces RoleAccess[] @relation("RoleAccessToRole")
+  id       Int    @id @default(autoincrement())
+  name     String @unique
+  users UserRole[] @relation("UserRoleToRole")
+  access RoleAccess[] @relation("RoleAccessToRole")
 }
 
 model UserRole {
-  id        String   @id @default(uuid())
-  userId    String
-  user      User     @relation("UserRoleToUser", fields: [userId], references: [id])
-  roleId    String
-  role      Role     @relation("UserRoleToRole", fields: [roleId], references: [id])
+  id       String    @id @default(uuid())
+  userId   String
+  user     User   @relation("UserRoleToUser",fields: [userId], references: [id])
+  roleId   Int
+  role     Role   @relation("UserRoleToRole", fields: [roleId], references: [id])
   createdAt DateTime @default(now())
 }
 
