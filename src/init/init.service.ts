@@ -88,8 +88,8 @@ export class InitService {
         });
       }
 
-      await this.insertCompanies();
-      await this.insertContactEmployee();
+      // await this.insertCompanies();
+      // await this.insertContactEmployee();
       await this.insertUsers();
       this.insertSchedule();
       this.insertOffers();
