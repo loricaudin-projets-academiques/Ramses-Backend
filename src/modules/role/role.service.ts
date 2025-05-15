@@ -3,14 +3,14 @@ import { Role } from "@prisma/client";
 import { PrismaService } from "src/prisma/prisma.service";
 
 @Injectable()
-export class RoleService { 
+export class RoleService {
     constructor(private prisma: PrismaService) { }
-    
+
     async getAllRoles() {
-        return this.prisma.role.findMany({ })
+        return this.prisma.role.findMany({})
     }
 
-    async getRoleById(id: number) { 
+    async getRoleById(id: number) {
         return this.prisma.role.findUnique({
             where: { id: id },
         })
@@ -28,7 +28,7 @@ export class RoleService {
             data: { name: name }
         });
     }
-    
+
     async deleteRole(id: number) {
         return this.prisma.role.delete({
             where: { id: id }
