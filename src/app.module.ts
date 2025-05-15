@@ -24,6 +24,9 @@ import { DynamicScheduleModule } from './modules/edt/dynamic-schedule/dynamic-sc
 import { CompanyModule } from './modules/stag-alt/company/company.module';
 import { SemesterModule } from './modules/semester/semester.module';
 import { YearModule } from './modules/year/year.module';
+import { MailModule } from './utils/mail.module';
+import { EmailTemplateModule } from './modules/email/templates/email-template.module';
+import { EmailModule } from './modules/email/email/email.module';
 import { RoleModule } from './modules/role/role.module';
 import { AccessModule } from './modules/access/access.module';
 import { UserRoleModule } from './modules/user-role/user-role.module';
@@ -53,6 +56,9 @@ import { RoleAccessModule } from './modules/role-access/role-access.module';
     DynamicScheduleModule,
     RoleModule,
     AccessModule,
+    MailModule,
+    EmailTemplateModule,
+    EmailModule,
     UserRoleModule,
     RoleAccessModule,
   ],
