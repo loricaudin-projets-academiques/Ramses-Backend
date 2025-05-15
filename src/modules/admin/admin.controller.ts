@@ -117,7 +117,7 @@ export class AdminController {
         const user = await this.userService.getUserWithSession(session);
         // await this.checkPermission(user);
         // TODO : eliott
-        return this.userService.getAllUsers(role);
+        return this.userService.getUsersByRole(role);
     }
 
 
@@ -138,7 +138,7 @@ export class AdminController {
     @Post('user')
     async createUser(
         @Session() session: Record<string, any>,
-        @Body() createUserDTO: CreateUserDTO,
+        @Body() createUserDTO: User,
     ) {
         const user = await this.userService.getUserWithSession(session);
         // await this.checkPermission(user);
@@ -150,7 +150,7 @@ export class AdminController {
     async updateUser(
         @Session() session: Record<string, any>,
         @Param('id') id: string,
-        @Body() updateUserDTO: CreateUserDTO,
+        @Body() updateUserDTO: User,
     ) {
         const user = await this.userService.getUserWithSession(session);
         // await this.checkPermission(user);

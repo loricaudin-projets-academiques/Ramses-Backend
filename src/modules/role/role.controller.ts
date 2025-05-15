@@ -1,4 +1,5 @@
 import { Controller } from "@nestjs/common";
+import { Role } from "@prisma/client";
 
 @Controller('role')
 export class RoleController { 
@@ -21,5 +22,9 @@ export class RoleController {
     async getAllAccessByUserId(userId: string ){
         // TODO retourne une liste de tout les Access associé à un utilisateur
         return null;
+    }
+
+    async getRoleByName(name: string) {
+        
     }
 }

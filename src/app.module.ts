@@ -26,6 +26,8 @@ import { SemesterModule } from './modules/semester/semester.module';
 import { YearModule } from './modules/year/year.module';
 import { RoleModule } from './modules/role/role.module';
 import { AccessModule } from './modules/access/access.module';
+import { UserRoleModule } from './modules/user-role/user-role.module';
+import { RoleAccessModule } from './modules/role-access/role-access.module';
 @Module({
   imports: [
     RessourceModule,
@@ -51,6 +53,8 @@ import { AccessModule } from './modules/access/access.module';
     DynamicScheduleModule,
     RoleModule,
     AccessModule,
+    UserRoleModule,
+    RoleAccessModule,
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService, DynamicScheduleService],

@@ -135,6 +135,7 @@ export class OldPersonalDataService {
     private async createOldPersonalData(userId: string, typeData: TypeData, values: string, idRgpdLog: number): Promise<any> {
         return this.prismaService.oldPersonalData.create({
             data: {
+                id: '',
                 userId: userId,
                 typeData: typeData,
                 value: values,

@@ -2,17 +2,20 @@ import { Controller, Get, Post, ParseIntPipe, Param } from '@nestjs/common';
 import { MessageRgpdService } from './message-rgpd.service';
 import { UserService } from 'src/modules/user/user.service';
 import { RetourMessageModel } from './dto/retour-message.model';
+import { RoleService } from 'src/modules/role/role.service';
 
 @Controller('message-rgpd')
 export class MessageRgpdController {
 
     constructor(private messageRgpdService: MessageRgpdService,
-        private userService: UserService
+        private userService: UserService,
+        private roleService: RoleService
     ) { }
 
     @Get('message-normale-user/:userId')
     async getMessageForNormalUser(@Param('userId', ParseIntPipe) userId: string): Promise<RetourMessageModel> {
-        const admin = await this.userService.getAllUserAdmin();
+        const role = await this.roleService.getRoleByName('ADMIN');
+        const admin = await this.userService.getUsersByRole(role);
         if (admin.length > 0) {
             return await this.messageRgpdService.getAllMessageByUserId(userId);
         } else {

@@ -1,5 +1,5 @@
 import { ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
-import { Note, Role, User } from '@prisma/client';
+import { Note, Role, User, UserRole } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateUserDTO } from "./dto/create-user-dto";
 
@@ -7,18 +7,12 @@ import { CreateUserDTO } from "./dto/create-user-dto";
 export class UserService {
     constructor(private prisma: PrismaService) { }
 
-    async getAllStudentsWithRole(role: Role): Promise<User[] | null> {
-        return this.prisma.user.findMany({
-            where: { role: role },
-            include: this.getIncludes(),
-        });
-    }
-
-    async getUsersByRole(role: Role): Promise<User[]> {
-    return this.prisma.user.findMany({
-        where: { role: role.name },
-    });
-    }
+    // async getAllStudentsWithRole(role: Role): Promise<User[] | null> {
+    //     return this.prisma.user.findMany({
+    //         where: { role: role },
+    //         include: this.getIncludes(),
+    //     });
+    // }
 
     /**
      * Permet d'obtenir un utilisateur selon son identifiant interne
@@ -49,8 +43,7 @@ export class UserService {
      * @param data Les données de l'utilisateur (identifiant CAS, nom, email et rôle)
      * @returns L'utilisateur récemment créé.
      */
-    async createUser(data: CreateUserDTO): Promise<User> {
-        data = this.refactorCreateDto(data);
+    async createUser(data: User): Promise<User> {
         return this.prisma.user.create({
             data: data,
             include: this.getIncludes()
@@ -83,15 +76,7 @@ export class UserService {
     }
 
     async editUserRole(userId: string, role: Role) {
-        await this.prisma.user.update({
-            where: {
-                id: userId
-            },
-            data: {
-                role: role
-            },
-            include: this.getIncludes()
-        });
+        
     }
 
     async editUserGroup(userId: string, groupId: number | null) {
@@ -106,8 +91,7 @@ export class UserService {
             });
     }
 
-    async updateUserAdmin(id: string, data: CreateUserDTO): Promise<User> {
-        data = this.refactorCreateDto(data);
+    async updateUserAdmin(id: string, data: User): Promise<User> {
         return this.prisma.user.update({
             where: { id },
             data: data,
@@ -128,11 +112,23 @@ export class UserService {
         session.casId = undefined;
     }
 
-    async getAllUsers(role?:Role): Promise<User[]> {
-        return this.prisma.user.findMany({
-            where: role ? { role } : {},
-            include: this.getIncludes()
-        })
+    async getAllUsers(): Promise<User[]> {
+        return this.prisma.user.findMany({});
+    }
+
+    async getUsersByRole(role: Role): Promise<User[] | null> {
+        const allUserRole = await this.prisma.userRole.findMany({
+            where: { roleId: role.id }
+        });
+
+        const response = [];
+        allUserRole.forEach((userRole) => {
+            const user = this.prisma.user.findUnique({
+                where: { id: userRole.userId }
+            });
+            response.push(user);
+        });
+        return response;
     }
 
     async deleteUserById(id: string): Promise<User> {
@@ -197,14 +193,6 @@ export class UserService {
                 dateBorn: new Date(dateBorn),
             }
         })
-    }
-
-    public async getAllUserAdmin(): Promise<User[]> {
-        return this.prisma.user.findMany({
-            where: {
-                role: "ADMIN"
-            },
-        });
     }
     //################################## Methode pour le RGPD ##################################\\
 

@@ -10,7 +10,7 @@ export class RoleService {
         return this.prisma.role.findMany({ })
     }
 
-    async getRoleById(id: string) { 
+    async getRoleById(id: number) { 
         return this.prisma.role.findUnique({
             where: { id: id },
         })
@@ -22,14 +22,14 @@ export class RoleService {
         })
     }
 
-    async updateRole(id: string, name: string) {
+    async updateRole(id: number, name: string) {
         return this.prisma.role.update({
             where: { id: id },
             data: { name: name }
         });
     }
     
-    async deleteRole(id: string) {
+    async deleteRole(id: number) {
         return this.prisma.role.delete({
             where: { id: id }
         })
@@ -37,5 +37,11 @@ export class RoleService {
 
     async getAllAccessByRole(role: Role) {
         //const accessIds: Access
+    }
+
+    async getRoleByName(name: string) {
+        // TODO retourne le role asoocié au nom
+        const role: Role = { id: 1, name: 'Admin' };
+        return role;
     }
 }
