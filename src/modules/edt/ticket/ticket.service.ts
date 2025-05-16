@@ -4,32 +4,43 @@ import { PrismaService } from 'src/prisma/prisma.service';
 
 @Injectable()
 export class TicketService {
-    constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) {}
 
-    async getAll() { 
+  async getAll() {
     return await this.prisma.ticket.findMany({
-        include: {
-            old_lesson: true,
-            new_lesson: true
-        }
+      include: {
+        user: true,
+        old_lesson: {
+          include: {
+            teacher: true,
+            group: true,
+            room: true,
+          },
+        },
+        new_lesson: {
+          include: {
+            teacher: true,
+            group: true,
+            room: true,
+          },
+        },
+      },
     });
-}
+  }
 
-    async create(ticket:Prisma.TicketUncheckedCreateInput) {
-        return await this.prisma.ticket.create({
-            data: ticket
-        })
-    }
+  async create(ticket: Prisma.TicketUncheckedCreateInput) {
+    return await this.prisma.ticket.create({
+      data: ticket,
+    });
+  }
 
-    async updateStatus(ticket_id: number, status: TicketStatus) {
-        return await this.prisma.ticket.update({
-            where: {id: ticket_id},
-            data:
-                {
-                    status: status
-                }
-
-        })
-    }
-
+  async updateStatus(ticket_id: number, status: TicketStatus) {
+    console.log(ticket_id);
+    return await this.prisma.ticket.update({
+      where: { id: ticket_id },
+      data: {
+        status: status,
+      },
+    });
+  }
 }

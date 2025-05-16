@@ -211,13 +211,14 @@ model ScheduleModificationRequest {
   createdAt  DateTime @default(now())
 }
 
-model Ticket{
+model Ticket {
   id                     Int @id @default(autoincrement())
   type                   String
   old_lesson_id          Int
-  new_lesson_id          Int
+  new_lesson_id          Int?
   user_id                Int
   status                 TicketStatus @default(pending)
+  description            String @default("")
 
   created_date           DateTime @default(now())
   updated_date           DateTime @default(now())
@@ -225,7 +226,7 @@ model Ticket{
   updated_by_user_id     Int?
 
   old_lesson Schedule @relation("OldLesson", fields: [old_lesson_id], references: [id])
-  new_lesson Schedule @relation("NewLesson", fields: [new_lesson_id], references: [id])
+  new_lesson Schedule? @relation("NewLesson", fields: [new_lesson_id], references: [id])
   user       User   @relation(fields: [user_id], references: [id])
   created_by User  @relation("TicketModificationCreatedBy", fields: [created_by_user_id], references: [id])
   updated_by User? @relation("TicketModificationUpdatedBy", fields: [updated_by_user_id], references: [id])
