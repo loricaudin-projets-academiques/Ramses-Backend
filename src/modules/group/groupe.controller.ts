@@ -31,13 +31,14 @@ export class GroupeController {
     if (!user) {
       return null;
     }
-    this.userService.checkPermissions(user, [
-      {
-        roleToDenied: Role.STUDENT,
-        httpException: UnauthorizedException,
-        message: "Un étudiant n'a pas accès aux groupes."
-      }
-    ]);
+    // this.userService.checkPermissions(user, [
+    //   {
+    //     roleToDenied: Role.STUDENT,
+    //     httpException: UnauthorizedException,
+    //     message: "Un étudiant n'a pas accès aux groupes."
+    //   }
+    // ]);
+    // TODO : eliott
     if (!Number(id)) {
       throw new BadRequestException(`Invalid Group ID: ${id}`)
     }
@@ -49,11 +50,11 @@ export class GroupeController {
     @Session() session: Record<string, any>,
   ) {
     
-    const user = await this.userService.getUserWithSession(session);
-    if (!user) {
-      return null;
-    }
-    await this.groupeService.checkPermission(user);
+    // const user = await this.userService.getUserWithSession(session);
+    // if (!user) {
+    //   return null;
+    // }
+    // await this.groupeService.checkPermission(user);
     
     return this.groupeService.getAllGroupes();
   }
@@ -67,7 +68,8 @@ export class GroupeController {
     if (!user) {
       return null;
     }
-    await this.groupeService.checkPermission(user);
+    // await this.groupeService.checkPermission(user);
+    // TODO : eliott
     return this.groupeService.createGroupe(body);
   }
   @Put(':id')
@@ -80,7 +82,8 @@ export class GroupeController {
     if (!user) {
       return null;
     }
-    await this.groupeService.checkPermission(user);
+    // await this.groupeService.checkPermission(user);
+    // TODO : eliott
     if (!Number(id)) {
       throw new BadRequestException(`Invalid Group ID: ${id}`)
     }
@@ -96,7 +99,8 @@ export class GroupeController {
     if (!user) {
       throw new UnauthorizedException(`Vous n'êtes plus connecté`);
     }
-    await this.groupeService.checkPermission(user);
+    // await this.groupeService.checkPermission(user);
+    // TODO : eliott
     if (!Number(id)) {
       throw new BadRequestException(`Invalid Group ID: ${id}`)
     }

@@ -159,7 +159,7 @@ export class CompanyService {
     const opts = { fields, delimiter: ';' };
     const parser = new Parser(opts);
     try {
-      const csv = parser.parse(company.contact_employes, opts);
+      const csv = parser.parse(company.contact_employes);
       const csvPath = projectPath('tmp', 'contacts.csv');
       const dirPath = projectPath('tmp');
       if (!fs.existsSync(dirPath)) {
@@ -182,7 +182,7 @@ export class CompanyService {
     const opts = { fields,delimiter: ';' };
     const parser = new Parser(opts);
     try {
-      const csv = parser.parse(company.map(c => c.contact_employes).flat(), opts);
+      const csv = parser.parse(company.map(c => c.contact_employes).flat());
       const csvPath = projectPath('tmp', 'contacts.csv');
       const dirPath = projectPath('tmp');
       if (!fs.existsSync(dirPath)) {

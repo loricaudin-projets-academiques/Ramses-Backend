@@ -1,5 +1,5 @@
 import { ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
-import { Note, Role, User } from '@prisma/client';
+import { Note, Role, User, UserRole } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateUserDTO } from "./dto/create-user-dto";
 
@@ -7,19 +7,12 @@ import { CreateUserDTO } from "./dto/create-user-dto";
 export class UserService {
     constructor(private prisma: PrismaService) { }
 
-    async getAllStudentsWithRole(role: Role): Promise<User[] | null> {
-        return this.prisma.user.findMany({
-            where: { role },
-            include: this.getIncludes()
-        });
-    }
-
-    async getUsersByRole(role: Role): Promise<User[]> {
-        return this.prisma.user.findMany({
-          where: { role: role },
-        });
-      }
-
+    // async getAllStudentsWithRole(role: Role): Promise<User[] | null> {
+    //     return this.prisma.user.findMany({
+    //         where: { role: role },
+    //         include: this.getIncludes(),
+    //     });
+    // }
 
     /**
      * Permet d'obtenir un utilisateur selon son identifiant interne
@@ -50,8 +43,7 @@ export class UserService {
      * @param data Les données de l'utilisateur (identifiant CAS, nom, email et rôle)
      * @returns L'utilisateur récemment créé.
      */
-    async createUser(data: CreateUserDTO): Promise<User> {
-        data = this.refactorCreateDto(data);
+    async createUser(data: User): Promise<User> {
         return this.prisma.user.create({
             data: data,
             include: this.getIncludes()
@@ -84,15 +76,7 @@ export class UserService {
     }
 
     async editUserRole(userId: string, role: Role) {
-        await this.prisma.user.update({
-            where: {
-                id: userId
-            },
-            data: {
-                role: role
-            },
-            include: this.getIncludes()
-        });
+        
     }
 
     async editUserGroup(userId: string, groupId: number | null) {
@@ -107,8 +91,7 @@ export class UserService {
             });
     }
 
-    async updateUserAdmin(id: string, data: CreateUserDTO): Promise<User> {
-        data = this.refactorCreateDto(data);
+    async updateUserAdmin(id: string, data: User): Promise<User> {
         return this.prisma.user.update({
             where: { id },
             data: data,
@@ -129,11 +112,23 @@ export class UserService {
         session.casId = undefined;
     }
 
-    async getAllUsers(role?:Role): Promise<User[]> {
-        return this.prisma.user.findMany({
-            where: role ? { role } : {},
-            include: this.getIncludes()
-        })
+    async getAllUsers(): Promise<User[]> {
+        return this.prisma.user.findMany({});
+    }
+
+    async getUsersByRole(role: Role): Promise<User[] | null> {
+        const allUserRole = await this.prisma.userRole.findMany({
+            where: { roleId: role.id }
+        });
+
+        const response = [];
+        allUserRole.forEach((userRole) => {
+            const user = this.prisma.user.findUnique({
+                where: { id: userRole.userId }
+            });
+            response.push(user);
+        });
+        return response;
     }
 
     async deleteUserById(id: string): Promise<User> {
@@ -199,14 +194,6 @@ export class UserService {
             }
         })
     }
-
-    public async getAllUserAdmin(): Promise<User[]> {
-        return this.prisma.user.findMany({
-            where: {
-                role: 'ADMIN'
-            }
-        });
-    }
     //################################## Methode pour le RGPD ##################################\\
 
 
@@ -218,6 +205,28 @@ export class UserService {
             // @ts-ignore
             const formattedUsers: CreateUserDTO[] = users.map(cleanObject);
 
+            // Vérification que l'utilisateur n'existe pas déjà dans la base de données (en regardant l'email et le casId)
+            const usersInDB: User[] = await this.prisma.user.findMany({
+                where: {
+                    email: {in: formattedUsers.map(u => u.email)},
+                    casId: {in: formattedUsers.map(u => u.casId)}
+                },
+                include: this.getIncludes()
+            });
+
+            const emailsInDB = usersInDB.map(u => u.email)
+            const casIdInDB = usersInDB.map(u => u.casId)
+
+            let i = 0
+            while (i < formattedUsers.length) {
+                if (emailsInDB.includes(formattedUsers[i].email) || casIdInDB.includes(formattedUsers[i].casId)) {
+                    console.log(formattedUsers[i])
+                    formattedUsers.splice(i, 1)
+                } else {
+                    i++
+                }
+            }
+
             await this.prisma.user.createMany({
                 data: formattedUsers
             });
@@ -228,39 +237,24 @@ export class UserService {
                 include: this.getIncludes()
             });
         } catch (error) {
-            const message = `Erreur venant de la colonne ${error.meta.field_name} : `;
+            const message = `Erreur : ${error.message}`;
             throw new ConflictException(message);
-        }
-    }
-
-    getRoleFromAffiliation(affiliation: string): Role | null {
-        switch (affiliation.toLowerCase()) {
-            case 'admin':
-                return Role.ADMIN;
-            case 'professeur':
-            case 'teacher':
-                return Role.TEACHER;
-            case 'etudiant':
-            case 'student':
-                return Role.STUDENT;
-            case 'staff':
-                return Role.STAFF;
-            default:
-                return null;
         }
     }
 
     checkPermissions(user: User, rolesToDenied: { roleToDenied: Role, httpException: any, message?: string, idToCheck?: string }[]): void {
         rolesToDenied.forEach(roleToDenied => {
-            if (user.role === roleToDenied.roleToDenied) {
-                if (roleToDenied.idToCheck) {
-                    if (roleToDenied.idToCheck !== user.id) {
-                        throw new roleToDenied.httpException(roleToDenied.message ? roleToDenied.message : 'Vous n\'avez pas accès à cette espace');
-                    }
-                } else {
-                    throw new roleToDenied.httpException(roleToDenied.message ? roleToDenied.message : 'Vous n\'avez pas accès à cette espace');
-                }
-            }
+            // if (user.role === roleToDenied.roleToDenied) {
+            //     if (roleToDenied.idToCheck) {
+            //         if (roleToDenied.idToCheck !== user.id) {
+            //             throw new roleToDenied.httpException(roleToDenied.message ? roleToDenied.message : 'Vous n\'avez pas accès à cette espace');
+            //         }
+            //     } else {
+            //         throw new roleToDenied.httpException(roleToDenied.message ? roleToDenied.message : 'Vous n\'avez pas accès à cette espace');
+            //     }
+            // }
+
+            // TODO : eliott
         })
     }
 
@@ -273,13 +267,12 @@ export class UserService {
             receivedMails: true,
             notes: true,
             group: true,
-            secondRole: true,
             affectations: true,
             consent: true,
             availabilities: true,
             competences: true,
             grades: true,
-            documents:true,
+            documents: true,
             disponibilites: true,
             notificationRgpd: true,
             notifications: true,
@@ -287,6 +280,7 @@ export class UserService {
             rgpdLogs: true,
             receivedMessages: true,
             sentMessages: true,
+            role: true,
         }
     }
 
@@ -302,19 +296,13 @@ export class UserService {
         } else {
             data.groupId = Number(data.groupId);
         }
-        if (!data.secondRoleId) {
-            const { secondRoleId, ...rest } = data;
-            data = rest;
-        } else {
-            data.secondRoleId = Number(data.secondRoleId);
-        }
         if (!data.resourceCode) {
             const { resourceCode, ...rest } = data;
             data = rest;
         } else {
             data.resourceCode = Number(data.resourceCode);
         }
-        return data
+        return data;
     }
 
 
