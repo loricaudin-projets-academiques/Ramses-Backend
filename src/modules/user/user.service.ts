@@ -7,6 +7,7 @@ import { CreateUserDTO } from "./dto/create-user-dto";
 export class UserService {
     constructor(private prisma: PrismaService) { }
 
+    
     // async getAllStudentsWithRole(role: Role): Promise<User[] | null> {
     //     return this.prisma.user.findMany({
     //         where: { role: role },
