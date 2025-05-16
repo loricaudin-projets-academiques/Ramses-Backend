@@ -5,31 +5,31 @@ import { GroupService } from './group.service';
 
 @Controller('groups')
 export class GroupController {
-  constructor(private readonly groupService: GroupService) {}
+    constructor(private readonly groupService: GroupService) {}
 
-  @Post()
-  create(@Body() dto: CreateGroupDto) {
-    return this.groupService.createGroup(dto);
-  }
+    @Post()
+    create(@Body() dto: CreateGroupDto) {
+        return this.groupService.createGroup(dto);
+    }
 
-  @Get()
-  getAll(@Query('includeArchived') includeArchived?: string) {
-    const includeArchivedBool = includeArchived === 'true';
-    return this.groupService.getAllGroups(includeArchivedBool);
-  }
+    @Get()
+    getAll(@Query('includeArchived') includeArchived?: string) {
+        const includeArchivedBool = includeArchived === 'true';
+        return this.groupService.getAllGroups(includeArchivedBool);
+    }
 
-  @Get(':id')
-  getOne(@Param('id') id: number) {
-    return this.groupService.getGroupById(+id);
-  }
+    @Get(':id')
+    getOne(@Param('id') id: number) {
+        return this.groupService.getGroupById(+id);
+    }
 
-  @Put(':id')
-  update(@Param('id') id: number, @Body() dto: UpdateGroupDto) {
-    return this.groupService.updateGroup(+id, dto);
-  }
+    @Put(':id')
+    update(@Param('id') id: number, @Body() dto: UpdateGroupDto) {
+        return this.groupService.updateGroup(+id, dto);
+    }
 
-  @Put(':id/archive')
-  archive(@Param('id') id: number) {
-    return this.groupService.archiveGroup(+id);
-  }
+    @Put(':id/archive')
+    archive(@Param('id') id: number) {
+        return this.groupService.archiveGroup(+id);
+    }
 }

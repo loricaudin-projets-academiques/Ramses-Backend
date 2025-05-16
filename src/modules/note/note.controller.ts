@@ -25,7 +25,7 @@ import { AuthBlockGuard } from '../common/guards/auth.block.guard';
 export class NoteController {
     constructor(
         private readonly noteService: NoteService,
-        private readonly userService: UserService
+        private readonly userService: UserService,
     ) {}
     @Get('teacher/:teacherId')
     async getNotesOfTeacher(
@@ -35,7 +35,7 @@ export class NoteController {
     ) {
         const user = await this.userService.getUserWithSession(session);
         if (!Number(teacherId)) {
-            throw new BadRequestException(`Invalid User ID: ${teacherId}`)
+            throw new BadRequestException(`Invalid User ID: ${teacherId}`);
         }
         // this.userService.checkPermissions(user, [{
         //     roleToDenied: Role.STUDENT,
@@ -49,14 +49,14 @@ export class NoteController {
         //     message: "Vous n'avez pas accès à cette ressource."
         // }]);
         // TODO : eliott
-        count = !(count == "false" || count == undefined);
+        count = !(count == 'false' || count == undefined);
         return this.noteService.getNotesOfTeacher(teacherId, count);
     }
     @Get('teacher')
     async getMyNotes(
         @Session() session: Record<string, any>,
         @Query('count') count?: boolean | string,
-    ){
+    ) {
         const user = await this.userService.getUserWithSession(session);
         // this.userService.checkPermissions(user, [{
         //     roleToDenied:Role.STUDENT,
@@ -64,14 +64,14 @@ export class NoteController {
         //     message: "Un étudiant n'a pas accès aux notes."
         // }]);
         // TODO : eliott
-        count = !(count == "false" || count == undefined);
+        count = !(count == 'false' || count == undefined);
 
         return this.noteService.getNotesOfTeacher(user.id, count);
     }
     @Get(':id/details')
     async getNoteById(
         @Session() session: Record<string, any>,
-        @Param('id') id: string
+        @Param('id') id: string,
     ) {
         const user = await this.userService.getUserWithSession(session);
 
@@ -89,7 +89,7 @@ export class NoteController {
         // ]);
         // TODO : eliott
         if (!Number(id)) {
-            throw new BadRequestException(`Invalid Note ID: ${id}`)
+            throw new BadRequestException(`Invalid Note ID: ${id}`);
         }
         const note = await this.noteService.getNoteById(Number(id));
         if (!note) {
@@ -125,8 +125,8 @@ export class NoteController {
     async updateNoteById(
         @Session() session: Record<string, any>,
         @Param('id') id: string,
-        @Body() body: UpdateNoteDTO
-    ){
+        @Body() body: UpdateNoteDTO,
+    ) {
         const user = await this.userService.getUserWithSession(session);
         // this.userService.checkPermissions(user, [{
         //     roleToDenied: Role.STUDENT,
@@ -136,7 +136,7 @@ export class NoteController {
         // TODO : eliott
 
         if (!Number(id)) {
-            throw new BadRequestException(`Invalid Note ID: ${id}`)
+            throw new BadRequestException(`Invalid Note ID: ${id}`);
         }
         // this.userService.checkPermissions(user, [
         //     {
@@ -152,7 +152,7 @@ export class NoteController {
     @Delete(':id')
     async deleteNoteById(
         @Session() session: Record<string, any>,
-        @Param('id') id: string
+        @Param('id') id: string,
     ) {
         const user = await this.userService.getUserWithSession(session);
         // this.userService.checkPermissions(user, [{
@@ -162,7 +162,7 @@ export class NoteController {
         // }]);
         // TODO : eliott
         if (!Number(id)) {
-            throw new BadRequestException(`Invalid Note ID: ${id}`)
+            throw new BadRequestException(`Invalid Note ID: ${id}`);
         }
         const note = await this.noteService.getNoteById(Number(id));
         // this.userService.checkPermissions(user, [
@@ -175,5 +175,4 @@ export class NoteController {
         // TODO : eliott
         return this.noteService.deleteNoteById(Number(id));
     }
-
 }

@@ -1,11 +1,16 @@
-import { ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import {
+    ConflictException,
+    Injectable,
+    NotFoundException,
+    UnauthorizedException,
+} from '@nestjs/common';
 import { Note, Role, User, UserRole } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
-import { CreateUserDTO } from "./dto/create-user-dto";
+import { CreateUserDTO } from './dto/create-user-dto';
 
 @Injectable()
 export class UserService {
-    constructor(private prisma: PrismaService) { }
+    constructor(private prisma: PrismaService) {}
 
     
     // async getAllStudentsWithRole(role: Role): Promise<User[] | null> {
@@ -23,7 +28,7 @@ export class UserService {
     async getUserById(id: string): Promise<User | null> {
         return this.prisma.user.findUnique({
             where: { id: id },
-            include: this.getIncludes()
+            include: this.getIncludes(),
         });
     }
 
@@ -35,7 +40,7 @@ export class UserService {
     async getUserByCasId(casId: string): Promise<User | null> {
         return this.prisma.user.findUnique({
             where: { casId },
-            include: this.getIncludes()
+            include: this.getIncludes(),
         });
     }
 
@@ -47,7 +52,7 @@ export class UserService {
     async createUser(data: User): Promise<User> {
         return this.prisma.user.create({
             data: data,
-            include: this.getIncludes()
+            include: this.getIncludes(),
         });
     }
 
@@ -59,11 +64,15 @@ export class UserService {
     async getUsersInGroupById(groupId: number): Promise<User[] | null> {
         return this.prisma.user.findMany({
             where: { groupId },
-            include: this.getIncludes()
-        })
+            include: this.getIncludes(),
+        });
     }
 
-    async getUsersFilter(role?: Role, groupId?: number, take?: number): Promise<User[]> {
+    async getUsersFilter(
+        role?: Role,
+        groupId?: number,
+        take?: number,
+    ): Promise<User[]> {
         const filters: Record<string, any> = {};
 
         if (role) filters.role = role;
@@ -72,35 +81,35 @@ export class UserService {
         return this.prisma.user.findMany({
             where: filters,
             take,
-            include: this.getIncludes()
+            include: this.getIncludes(),
         });
     }
 
-    async editUserRole(userId: string, role: Role) {
-        
-    }
+    async editUserRole(userId: string, role: Role) {}
 
     async editUserGroup(userId: string, groupId: number | null) {
-            await this.prisma.user.update({
-                where: {
-                    id: userId,
-                },
-                data: {
-                    groupId: groupId,
-                },
-                include: this.getIncludes()
-            });
+        await this.prisma.user.update({
+            where: {
+                id: userId,
+            },
+            data: {
+                groupId: groupId,
+            },
+            include: this.getIncludes(),
+        });
     }
 
     async updateUserAdmin(id: string, data: User): Promise<User> {
         return this.prisma.user.update({
             where: { id },
             data: data,
-            include: this.getIncludes()
-        })
+            include: this.getIncludes(),
+        });
     }
 
-    async getUserWithSession(session: Record<string, any>): Promise<User | null> {
+    async getUserWithSession(
+        session: Record<string, any>,
+    ): Promise<User | null> {
         const casId = session.casId;
 
         if (!casId) {
@@ -119,13 +128,13 @@ export class UserService {
 
     async getUsersByRole(role: Role): Promise<User[] | null> {
         const allUserRole = await this.prisma.userRole.findMany({
-            where: { roleId: role.id }
+            where: { roleId: role.id },
         });
 
         const response = [];
         allUserRole.forEach((userRole) => {
             const user = this.prisma.user.findUnique({
-                where: { id: userRole.userId }
+                where: { id: userRole.userId },
             });
             response.push(user);
         });
@@ -134,57 +143,67 @@ export class UserService {
 
     async deleteUserById(id: string): Promise<User> {
         return this.prisma.user.delete({
-            where: { id }
-        })
+            where: { id },
+        });
     }
 
     async deleteAllDataUserByUserId(userId: string): Promise<void> {
         await this.prisma.$transaction(async (prisma) => {
-          await prisma.absence.deleteMany({ where: { userId } });
-          await prisma.grade.deleteMany({ where: { studentId: userId } });
-          await prisma.availability.deleteMany({ where: { userId } });
-          await prisma.schedule.deleteMany({ where: { teacherId: userId } });
-          await prisma.mail.deleteMany({ where: { senderId: userId } });
-          await prisma.mail.deleteMany({ where: { recipientId: userId } });
-          await prisma.notification.deleteMany({ where: { userId } });
-          await prisma.rgpdLog.deleteMany({ where: { userId } });
-          await prisma.availability.deleteMany({ where: { userId } });
-          await prisma.oldPersonalData.deleteMany({ where: { userId } });
-          await prisma.consentLog.deleteMany({ where: { userId } });
-          await prisma.notificationRgpd.deleteMany({ where: { userId } });
-          await prisma.messageRgpd.deleteMany({ where: { senderId: userId } });
-          await prisma.messageRgpd.deleteMany({ where: { receiverId: userId } });
+            await prisma.absence.deleteMany({ where: { userId } });
+            await prisma.grade.deleteMany({ where: { studentId: userId } });
+            await prisma.availability.deleteMany({ where: { userId } });
+            await prisma.schedule.deleteMany({ where: { teacherId: userId } });
+            await prisma.mail.deleteMany({ where: { senderId: userId } });
+            await prisma.mail.deleteMany({ where: { recipientId: userId } });
+            await prisma.notification.deleteMany({ where: { userId } });
+            await prisma.rgpdLog.deleteMany({ where: { userId } });
+            await prisma.availability.deleteMany({ where: { userId } });
+            await prisma.oldPersonalData.deleteMany({ where: { userId } });
+            await prisma.consentLog.deleteMany({ where: { userId } });
+            await prisma.notificationRgpd.deleteMany({ where: { userId } });
+            await prisma.messageRgpd.deleteMany({
+                where: { senderId: userId },
+            });
+            await prisma.messageRgpd.deleteMany({
+                where: { receiverId: userId },
+            });
 
-          await prisma.user.delete({ where: { id: userId } });
+            await prisma.user.delete({ where: { id: userId } });
         });
-      }
-
-    //################################## Methode pour le RGPD ##################################\\
-    public async updateFirstName(userId: string, firstName: string): Promise<any> {
-        return this.prisma.user.update({
-            where: { id: userId },
-            data: {
-                firstName: firstName
-            }
-        })
     }
 
-    public async updateLastName(userId: string, lastName: string): Promise<any> {
+    //################################## Methode pour le RGPD ##################################\\
+    public async updateFirstName(
+        userId: string,
+        firstName: string,
+    ): Promise<any> {
         return this.prisma.user.update({
             where: { id: userId },
             data: {
-                lastName: lastName
-            }
-        })
+                firstName: firstName,
+            },
+        });
+    }
+
+    public async updateLastName(
+        userId: string,
+        lastName: string,
+    ): Promise<any> {
+        return this.prisma.user.update({
+            where: { id: userId },
+            data: {
+                lastName: lastName,
+            },
+        });
     }
 
     public async updateEmail(userId: string, email: string): Promise<any> {
         return this.prisma.user.update({
             where: { id: userId },
             data: {
-                email: email
-            }
-        })
+                email: email,
+            },
+        });
     }
 
     public async updateDateBorn(userId: string, dateBorn: Date): Promise<any> {
@@ -192,16 +211,17 @@ export class UserService {
             where: { id: userId },
             data: {
                 dateBorn: new Date(dateBorn),
-            }
-        })
+            },
+        });
     }
     //################################## Methode pour le RGPD ##################################\\
-
 
     async addManyUsersCSV(users: CreateUserDTO[]) {
         try {
             const cleanObject = (obj: CreateUserDTO) =>
-                Object.fromEntries(Object.entries(obj).filter(([k, v]) => v !== null));
+                Object.fromEntries(
+                    Object.entries(obj).filter(([k, v]) => v !== null),
+                );
 
             // @ts-ignore
             const formattedUsers: CreateUserDTO[] = users.map(cleanObject);
@@ -209,33 +229,36 @@ export class UserService {
             // Vérification que l'utilisateur n'existe pas déjà dans la base de données (en regardant l'email et le casId)
             const usersInDB: User[] = await this.prisma.user.findMany({
                 where: {
-                    email: {in: formattedUsers.map(u => u.email)},
-                    casId: {in: formattedUsers.map(u => u.casId)}
+                    email: { in: formattedUsers.map((u) => u.email) },
+                    casId: { in: formattedUsers.map((u) => u.casId) },
                 },
-                include: this.getIncludes()
+                include: this.getIncludes(),
             });
 
-            const emailsInDB = usersInDB.map(u => u.email)
-            const casIdInDB = usersInDB.map(u => u.casId)
+            const emailsInDB = usersInDB.map((u) => u.email);
+            const casIdInDB = usersInDB.map((u) => u.casId);
 
-            let i = 0
+            let i = 0;
             while (i < formattedUsers.length) {
-                if (emailsInDB.includes(formattedUsers[i].email) || casIdInDB.includes(formattedUsers[i].casId)) {
-                    console.log(formattedUsers[i])
-                    formattedUsers.splice(i, 1)
+                if (
+                    emailsInDB.includes(formattedUsers[i].email) ||
+                    casIdInDB.includes(formattedUsers[i].casId)
+                ) {
+                    console.log(formattedUsers[i]);
+                    formattedUsers.splice(i, 1);
                 } else {
-                    i++
+                    i++;
                 }
             }
 
             await this.prisma.user.createMany({
-                data: formattedUsers
+                data: formattedUsers,
             });
             return await this.prisma.user.findMany({
                 where: {
-                    email: {in: formattedUsers.map(u => u.email)}
+                    email: { in: formattedUsers.map((u) => u.email) },
                 },
-                include: this.getIncludes()
+                include: this.getIncludes(),
             });
         } catch (error) {
             const message = `Erreur : ${error.message}`;
@@ -243,8 +266,16 @@ export class UserService {
         }
     }
 
-    checkPermissions(user: User, rolesToDenied: { roleToDenied: Role, httpException: any, message?: string, idToCheck?: string }[]): void {
-        rolesToDenied.forEach(roleToDenied => {
+    checkPermissions(
+        user: User,
+        rolesToDenied: {
+            roleToDenied: Role;
+            httpException: any;
+            message?: string;
+            idToCheck?: string;
+        }[],
+    ): void {
+        rolesToDenied.forEach((roleToDenied) => {
             // if (user.role === roleToDenied.roleToDenied) {
             //     if (roleToDenied.idToCheck) {
             //         if (roleToDenied.idToCheck !== user.id) {
@@ -254,9 +285,8 @@ export class UserService {
             //         throw new roleToDenied.httpException(roleToDenied.message ? roleToDenied.message : 'Vous n\'avez pas accès à cette espace');
             //     }
             // }
-
             // TODO : eliott
-        })
+        });
     }
 
     getIncludes() {
@@ -282,7 +312,7 @@ export class UserService {
             receivedMessages: true,
             sentMessages: true,
             role: true,
-        }
+        };
     }
 
     refactorCreateDto(data: CreateUserDTO) {
@@ -306,12 +336,16 @@ export class UserService {
         return data;
     }
 
-
-    async updateUserProfileDescription(id: string, newDescription: string): Promise<User> {
+    async updateUserProfileDescription(
+        id: string,
+        newDescription: string,
+    ): Promise<User> {
         const user = await this.prisma.user.findUnique({ where: { id } });
 
         if (!user) {
-        throw new NotFoundException(`L'utilisateur avec l'ID ${id} n'existe pas !`);
+            throw new NotFoundException(
+                `L'utilisateur avec l'ID ${id} n'existe pas !`,
+            );
         }
 
         return this.prisma.user.update({
@@ -319,7 +353,4 @@ export class UserService {
             data: { profileDescription: newDescription },
         });
     }
-
-
-
 }

@@ -6,6 +6,6 @@ import { UserRoleController } from './user-role.controller';
 @Module({
     imports: [PrismaModule],
     providers: [UserRoleService],
-    controllers: [UserRoleController]
+    controllers: [UserRoleController],
 })
 export class UserRoleModule {}

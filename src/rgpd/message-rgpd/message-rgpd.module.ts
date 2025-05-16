@@ -7,6 +7,6 @@ import { RoleService } from 'src/modules/role/role.service';
 
 @Module({
     controllers: [MessageRgpdController],
-    providers: [PrismaService, MessageRgpdService, UserService, RoleService]
+    providers: [PrismaService, MessageRgpdService, UserService, RoleService],
 })
-export class MessageRgpdModule { }
+export class MessageRgpdModule {}

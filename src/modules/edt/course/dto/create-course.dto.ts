@@ -3,4 +3,3 @@ export class CreateCourseDto {
     description?: string;
     credits?: number;
 }
-  

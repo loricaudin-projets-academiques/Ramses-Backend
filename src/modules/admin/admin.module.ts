@@ -2,14 +2,20 @@ import { Module } from '@nestjs/common';
 import { AdminService } from './admin.service';
 import { AdminController } from './admin.controller';
 import { UserService } from '../user/user.service';
-import { NoteService } from "../note/note.service";
-import { GroupeService } from "../group/groupe.service";
+import { NoteService } from '../note/note.service';
+import { GroupeService } from '../group/groupe.service';
 import { PrismaModule } from '../../prisma/prisma.module';
 import { ResourceApogeeService } from '../resource-apogee/resource-apogee.service';
 
 @Module({
-  imports: [PrismaModule],
-  providers: [AdminService, UserService, NoteService, GroupeService, ResourceApogeeService],
-  controllers: [AdminController]
+    imports: [PrismaModule],
+    providers: [
+        AdminService,
+        UserService,
+        NoteService,
+        GroupeService,
+        ResourceApogeeService,
+    ],
+    controllers: [AdminController],
 })
 export class AdminModule {}

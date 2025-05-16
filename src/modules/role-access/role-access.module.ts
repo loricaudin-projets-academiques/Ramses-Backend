@@ -6,6 +6,6 @@ import { RoleAccessController } from './role-access.controller';
 @Module({
     imports: [PrismaModule],
     providers: [RoleAccessService],
-    controllers: [RoleAccessController]
+    controllers: [RoleAccessController],
 })
 export class RoleAccessModule {}

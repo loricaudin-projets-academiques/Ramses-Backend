@@ -5,37 +5,39 @@ import { UpdateAvailabilityDto } from './dto/update-availability.dto';
 
 @Controller('availabilities')
 export class AvailabilityController {
-  constructor(private readonly availabilityService: AvailabilityService) {}
+    constructor(private readonly availabilityService: AvailabilityService) {}
 
-  @Post()
-  create(@Body() dto: CreateAvailabilityDto) {
-    return this.availabilityService.createAvailability(dto);
-  }
+    @Post()
+    create(@Body() dto: CreateAvailabilityDto) {
+        return this.availabilityService.createAvailability(dto);
+    }
 
-  @Get()
-  getAll(@Query('includeArchived') includeArchived?: string) {
-    // Convertit la chaîne "true" ou "false" en un booléen
-    const includeArchivedBool = includeArchived === 'true';
-    return this.availabilityService.getAllAvailabilities(includeArchivedBool);
-  }
+    @Get()
+    getAll(@Query('includeArchived') includeArchived?: string) {
+        // Convertit la chaîne "true" ou "false" en un booléen
+        const includeArchivedBool = includeArchived === 'true';
+        return this.availabilityService.getAllAvailabilities(
+            includeArchivedBool,
+        );
+    }
 
-  @Get(':id')
-  getOne(@Param('id') id: number) {
-    return this.availabilityService.getAvailabilityById(+id);
-  }
+    @Get(':id')
+    getOne(@Param('id') id: number) {
+        return this.availabilityService.getAvailabilityById(+id);
+    }
 
-  @Get('teacher/:userId')
-  getByTeacher(@Param('userId') userId: string) {
-    return this.availabilityService.getAvailabilitiesByTeacher(userId);
-  }
+    @Get('teacher/:userId')
+    getByTeacher(@Param('userId') userId: string) {
+        return this.availabilityService.getAvailabilitiesByTeacher(userId);
+    }
 
-  @Put(':id')
-  update(@Param('id') id: number, @Body() dto: UpdateAvailabilityDto) {
-    return this.availabilityService.updateAvailability(+id, dto);
-  }
+    @Put(':id')
+    update(@Param('id') id: number, @Body() dto: UpdateAvailabilityDto) {
+        return this.availabilityService.updateAvailability(+id, dto);
+    }
 
-  @Put(':id/archive')
-  archive(@Param('id') id: number) {
-    return this.availabilityService.archiveAvailability(+id);
-  }
+    @Put(':id/archive')
+    archive(@Param('id') id: number) {
+        return this.availabilityService.archiveAvailability(+id);
+    }
 }
