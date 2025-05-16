@@ -44,15 +44,15 @@ export class EmailTemplateController {
     @Post('send/:name')
     async sendEmailWithTemplate(
         @Param('name') templateName: string,
-        @Body() data: { userIds: string[], variables: Record<string, string>, isNotification?: boolean }
+        @Body() data: { to: string | string[], variables: Record<string, string>, isNotification?: boolean }
     ) {
-        if (!data.userIds || data.userIds.length === 0) {
+        if (!data.to) {
             throw new BadRequestException('Au moins un ID utilisateur doit être fourni');
         }
-        
+
         return this.emailTemplateService.sendEmailWithTemplate(
             templateName,
-            data.userIds,
+            data.to,
             data.variables,
             data.isNotification || false
         );
@@ -62,23 +62,23 @@ export class EmailTemplateController {
     async scheduleEmailWithTemplate(
         @Param('name') templateName: string,
         @Body() data: {
-            userIds: string[],
+            to: string | string[],
             variables: Record<string, string>,
             scheduledTime: string | number,
             isNotification?: boolean
         }
     ) {
-        if (!data.userIds || data.userIds.length === 0) {
+        if (!data.to) {
             throw new BadRequestException('Au moins un ID utilisateur doit être fourni');
         }
-        
+
         const scheduledTime = typeof data.scheduledTime === 'string'
             ? new Date(data.scheduledTime)
             : data.scheduledTime;
 
         return this.emailTemplateService.scheduleEmailWithTemplate(
             templateName,
-            data.userIds,
+            data.to,
             data.variables,
             scheduledTime,
             data.isNotification || false
@@ -89,19 +89,19 @@ export class EmailTemplateController {
     async scheduleEmailWithTemplateMinutes(
         @Param('name') templateName: string,
         @Body() data: {
-            userIds: string[],
+            to: string | string[],
             variables: Record<string, string>,
             minutes: number,
             isNotification?: boolean
         }
     ) {
-        if (!data.userIds || data.userIds.length === 0) {
+        if (!data.to) {
             throw new BadRequestException('Au moins un ID utilisateur doit être fourni');
         }
-        
+
         return this.emailTemplateService.scheduleEmailWithTemplateMinutes(
             templateName,
-            data.userIds,
+            data.to,
             data.variables,
             data.minutes,
             data.isNotification || false

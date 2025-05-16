@@ -15,29 +15,49 @@ export class MailService {
     private prisma: PrismaService,
     private configService: ConfigService,
   ) {
-    const mailgun = new Mailgun(formData);
+    const apiKey = this.configService.get<string>('MAILGUN_API_KEY');
+    const domain = this.configService.get<string>('MAILGUN_DOMAIN');
+    const fromEmail = this.configService.get<string>('MAILGUN_FROM_EMAIL') || 'noreply@ramses.site';
+    const fromName = this.configService.get<string>('MAILGUN_FROM_NAME') || 'Ramses';
+
+    if (!apiKey || !domain) {
+      console.error('Mailgun configuration is missing');
+      throw new Error('Mailgun configuration is missing');
+    }
+
+    const mailgun = new Mailgun(FormData);
     this.mailgun = mailgun.client({
       username: 'api',
-      key: this.configService.get('MAILGUN_API_KEY'),
+      key: apiKey,
+      url: "https://api.eu.mailgun.net"
     });
-    this.domain = this.configService.get('MAILGUN_DOMAIN');
-    this.fromEmail = this.configService.get('MAILGUN_FROM_EMAIL');
-    this.fromName = this.configService.get('MAILGUN_FROM_NAME');
+    this.domain = domain;
+    this.fromEmail = fromEmail;
+    this.fromName = fromName;
+  }
+
+  /**
+   * Normalise un ID utilisateur ou une liste d'IDs en tableau
+   */
+  private normalizeUserIds(to: string | string[]): string[] {
+    return Array.isArray(to) ? to : [to];
   }
 
   /**
    * Filtre les utilisateurs en fonction de leurs préférences de notification/mail
-   * @param userIds Liste des IDs utilisateurs à filtrer
+   * @param to ID utilisateur ou liste d'IDs à filtrer
    * @param isNotification Si c'est une notification (true) ou un email (false)
    * @returns Liste des adresses email des utilisateurs qui peuvent recevoir le message
    */
-  private async filterUsers(userIds: string[], isNotification: boolean = false): Promise<string[]> {
+  private async filterUsers(to: string | string[], isNotification: boolean = false): Promise<string[]> {
+    const userIds = this.normalizeUserIds(to);
+
     const users = await this.prisma.user.findMany({
       where: {
         id: { in: userIds },
         // Filtre en fonction du type de message
-        ...(isNotification 
-          ? { canBeNotified: true } 
+        ...(isNotification
+          ? { canBeNotified: true }
           : { canBeMailContacted: true })
       },
       select: {
@@ -49,18 +69,18 @@ export class MailService {
   }
 
   /**
-   * Envoie un email simple à plusieurs utilisateurs
+   * Envoie un email simple à un ou plusieurs utilisateurs
    */
   async sendSimpleEmail(
-    userIds: string[],
+    to: string | string[],
     subject: string,
     text: string,
     isNotification: boolean = false,
     html?: string,
   ): Promise<any> {
     // Filtrer les utilisateurs selon leurs préférences
-    const recipients = await this.filterUsers(userIds, isNotification);
-    
+    const recipients = await this.filterUsers(to, isNotification);
+
     if (recipients.length === 0) {
       return { success: false, message: 'Aucun destinataire autorisé à recevoir ce message' };
     }
@@ -88,7 +108,7 @@ export class MailService {
    * Programme l'envoi d'un email à une date/heure spécifique
    */
   async scheduleEmail(
-    userIds: string[],
+    to: string | string[],
     subject: string,
     text: string,
     scheduledTime: Date | number,
@@ -96,8 +116,8 @@ export class MailService {
     html?: string,
   ): Promise<any> {
     // Filtrer les utilisateurs selon leurs préférences
-    const recipients = await this.filterUsers(userIds, isNotification);
-    
+    const recipients = await this.filterUsers(to, isNotification);
+
     if (recipients.length === 0) {
       return { success: false, message: 'Aucun destinataire autorisé à recevoir ce message' };
     }
@@ -131,7 +151,7 @@ export class MailService {
    * Programme l'envoi d'un email dans un délai en minutes
    */
   async scheduleEmailMinutes(
-    userIds: string[],
+    to: string | string[],
     subject: string,
     text: string,
     minutes: number,
@@ -140,6 +160,6 @@ export class MailService {
   ): Promise<any> {
     const now = new Date();
     const scheduledTime = new Date(now.getTime() + minutes * 60000);
-    return this.scheduleEmail(userIds, subject, text, scheduledTime, isNotification, html);
+    return this.scheduleEmail(to, subject, text, scheduledTime, isNotification, html);
   }
 }

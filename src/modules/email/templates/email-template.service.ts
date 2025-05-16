@@ -108,14 +108,14 @@ export class EmailTemplateService {
     /**
      * Envoie un email en utilisant un template et en remplaçant les variables
      * @param templateName Nom du template à utiliser
-     * @param userIds Liste d'ID utilisateurs
+     * @param to ID utilisateur ou liste d'IDs
      * @param variables Les variables à remplacer dans le template
      * @param isNotification Si c'est une notification (true) ou un email standard (false)
      * @returns Résultat de l'envoi
      */
     async sendEmailWithTemplate(
         templateName: string,
-        userIds: string[],
+        to: string | string[],
         variables: Record<string, string>,
         isNotification: boolean = false
     ): Promise<any> {
@@ -128,13 +128,13 @@ export class EmailTemplateService {
         const html = template.html ? this.replaceVariables(template.html, template, variables) : undefined;
 
         // Envoyer l'email
-        return this.mailService.sendSimpleEmail(userIds, subject, text, isNotification, html);
+        return this.mailService.sendSimpleEmail(to, subject, text, isNotification, html);
     }
 
     /**
      * Programme l'envoi d'un email avec template pour une date future
      * @param templateName Nom du template à utiliser
-     * @param userIds Liste d'ID utilisateurs
+     * @param to ID utilisateur ou liste d'IDs
      * @param variables Les variables à remplacer dans le template
      * @param scheduledTime Date et heure d'envoi
      * @param isNotification Si c'est une notification (true) ou un email standard (false)
@@ -142,7 +142,7 @@ export class EmailTemplateService {
      */
     async scheduleEmailWithTemplate(
         templateName: string,
-        userIds: string[],
+        to: string | string[],
         variables: Record<string, string>,
         scheduledTime: Date | number,
         isNotification: boolean = false
@@ -156,13 +156,13 @@ export class EmailTemplateService {
         const html = template.html ? this.replaceVariables(template.html, template, variables) : undefined;
 
         // Programmer l'email
-        return this.mailService.scheduleEmail(userIds, subject, text, scheduledTime, isNotification, html);
+        return this.mailService.scheduleEmail(to, subject, text, scheduledTime, isNotification, html);
     }
 
     /**
      * Programme l'envoi d'un email avec template dans un nombre spécifié de minutes
      * @param templateName Nom du template à utiliser
-     * @param userIds Liste d'ID utilisateurs
+     * @param to ID utilisateur ou liste d'IDs
      * @param variables Les variables à remplacer dans le template
      * @param inMinutes Nombre de minutes avant l'envoi
      * @param isNotification Si c'est une notification (true) ou un email standard (false)
@@ -170,7 +170,7 @@ export class EmailTemplateService {
      */
     async scheduleEmailWithTemplateMinutes(
         templateName: string,
-        userIds: string[],
+        to: string | string[],
         variables: Record<string, string>,
         inMinutes: number,
         isNotification: boolean = false
@@ -184,6 +184,6 @@ export class EmailTemplateService {
         const html = template.html ? this.replaceVariables(template.html, template, variables) : undefined;
 
         // Programmer l'email
-        return this.mailService.scheduleEmailMinutes(userIds, subject, text, inMinutes, isNotification, html);
+        return this.mailService.scheduleEmailMinutes(to, subject, text, inMinutes, isNotification, html);
     }
 }

@@ -3,7 +3,7 @@ import { MailService } from 'src/utils/mail.service';
 import { AuthBlockGuard } from 'src/modules/common/guards/auth.block.guard';
 
 class SendEmailDto {
-  userIds: string[]; // Liste d'IDs utilisateurs au lieu de "to"
+  to: string | string[]; // Un ID utilisateur ou une liste d'IDs
   subject: string;
   text: string;
   html?: string;
@@ -28,12 +28,12 @@ export class EmailController {
    */
   @Post('send')
   async sendEmail(@Body() emailData: SendEmailDto) {
-    if (!emailData.userIds || emailData.userIds.length === 0) {
+    if (!emailData.to) {
       throw new BadRequestException('Au moins un ID utilisateur doit être fourni');
     }
     
     return this.mailService.sendSimpleEmail(
-      emailData.userIds,
+      emailData.to,
       emailData.subject,
       emailData.text,
       emailData.isNotification,
@@ -46,7 +46,7 @@ export class EmailController {
    */
   @Post('schedule')
   async scheduleEmail(@Body() emailData: ScheduleEmailDto) {
-    if (!emailData.userIds || emailData.userIds.length === 0) {
+    if (!emailData.to) {
       throw new BadRequestException('Au moins un ID utilisateur doit être fourni');
     }
     
@@ -55,7 +55,7 @@ export class EmailController {
       : emailData.scheduledTime;
       
     return this.mailService.scheduleEmail(
-      emailData.userIds,
+      emailData.to,
       emailData.subject,
       emailData.text,
       scheduledTime,
@@ -69,12 +69,12 @@ export class EmailController {
    */
   @Post('schedule-minutes')
   async scheduleEmailMinutes(@Body() emailData: ScheduleEmailMinutesDto) {
-    if (!emailData.userIds || emailData.userIds.length === 0) {
+    if (!emailData.to) {
       throw new BadRequestException('Au moins un ID utilisateur doit être fourni');
     }
     
     return this.mailService.scheduleEmailMinutes(
-      emailData.userIds,
+      emailData.to,
       emailData.subject,
       emailData.text,
       emailData.minutes,
