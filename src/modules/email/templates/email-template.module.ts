@@ -8,6 +8,6 @@ import { MailModule } from 'src/utils/mail.module';
     imports: [PrismaModule, MailModule],
     controllers: [EmailTemplateController],
     providers: [EmailTemplateService],
-    exports: [EmailTemplateService]
+    exports: [EmailTemplateService],
 })
-export class EmailTemplateModule { }
+export class EmailTemplateModule {}

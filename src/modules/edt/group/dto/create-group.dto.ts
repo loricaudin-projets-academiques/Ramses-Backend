@@ -1,7 +1,6 @@
-import {Semester} from "@prisma/client";
+import { Semester } from '@prisma/client';
 
 export class CreateGroupDto {
     name: string;
-    semester?: Semester
+    semester?: Semester;
 }
-  

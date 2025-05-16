@@ -6,4 +6,3 @@ export class UpdateScheduleDto {
     teacherId?: string;
     groupId?: number;
 }
-  

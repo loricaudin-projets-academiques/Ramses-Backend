@@ -5,34 +5,47 @@ import { UpdateYearDto } from './dto/update-year.dto';
 
 @Injectable()
 export class YearService {
-  constructor(private prisma: PrismaService) {}
+    constructor(private prisma: PrismaService) {}
 
-  create(createYearDto: CreateYearDto) {
-    return this.prisma.years.create({
-      data: createYearDto,
-    });
-  }
+    create(createYearDto: CreateYearDto) {
+        return this.prisma.years.create({
+            data: createYearDto,
+        });
+    }
 
-  findAll() {
-    return this.prisma.years.findMany();
-  }
+    findAll() {
+        return this.prisma.years.findMany();
+    }
 
-  findOne(id: number) {
-    return this.prisma.years.findUnique({
-      where: { id },
-    });
-  }
+    findOne(id: number) {
+        return this.prisma.years.findUnique({
+            where: { id },
+        });
+    }
 
-  update(id: number, updateYearDto: UpdateYearDto) {
-    return this.prisma.years.update({
-      where: { id },
-      data: updateYearDto,
-    });
-  }
+    async findByStartYear(startYear: Date) {
+        return this.prisma.years.findMany({
+            where: {
+                startYear: {
+                    gte: new Date(startYear), // début de l'année
+                    lt: new Date(
+                        new Date(startYear).getTime() + 24 * 60 * 60 * 1000,
+                    ), // fin de l'année
+                },
+            },
+        });
+    }
 
-  remove(id: number) {
-    return this.prisma.years.delete({
-      where: { id },
-    });
-  }
+    update(id: number, updateYearDto: UpdateYearDto) {
+        return this.prisma.years.update({
+            where: { id },
+            data: updateYearDto,
+        });
+    }
+
+    remove(id: number) {
+        return this.prisma.years.delete({
+            where: { id },
+        });
+    }
 }

@@ -4,7 +4,6 @@ export class UpdateAvailabilityDto {
     startTime?: Date;
     endTime?: Date;
     room?: string;
-    roomType?: string;         // Enum RoomType
+    roomType?: string; // Enum RoomType
     availabilityLevel?: string; // Enum AvailabilityLevel
 }
-  

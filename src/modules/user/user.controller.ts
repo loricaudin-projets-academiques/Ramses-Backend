@@ -15,12 +15,12 @@ import {
     UnauthorizedException,
     UseGuards,
 } from '@nestjs/common';
-import { Role, User, UserRole } from "@prisma/client";
+import { Role, User, UserRole } from '@prisma/client';
 import { AuthBlockGuard } from '../common/guards/auth.block.guard';
-import { UpdateGroupeDto } from "../group/dto/update-groupe-dto";
+import { UpdateGroupeDto } from '../group/dto/update-groupe-dto';
 import { CreateUserDTO } from './dto/create-user-dto';
 import { EditUserDTO } from './dto/update-user-dto';
-import { UserService } from "./user.service";
+import { UserService } from './user.service';
 import { GetUserDTO } from './dto/get-user-dto';
 
 @Controller('user')
@@ -37,7 +37,9 @@ export class UserController {
      * @returns Un Promise de liste d'utilisateurs
      */
     @Get('users/get-many')
-    async getUsersFiltered(@Query() query: { role?: string; groupId?: string, take?: string; }): Promise<User[] | null> {
+    async getUsersFiltered(
+        @Query() query: { role?: string; groupId?: string; take?: string },
+    ): Promise<User[] | null> {
         let take = 20; // 20 take par défaut
         let role: Role;
         let groupId: number;
@@ -47,45 +49,45 @@ export class UserController {
             // if (!role) {
             //     throw new BadRequestException(`Invalid role: ${query.role}`);
             // }
-
             // TODO : eliott réécrire
         }
 
         //Check group
-        if(query.groupId !== undefined) {
+        if (query.groupId !== undefined) {
             groupId = Number(query.groupId);
             if (!groupId) {
-                throw new BadRequestException(`Invalid group ID: ${query.groupId}`);
+                throw new BadRequestException(
+                    `Invalid group ID: ${query.groupId}`,
+                );
             }
         }
 
-        if(Number(query.take)) {
+        if (Number(query.take)) {
             take = Number(query.take);
         }
 
-        return this.userService.getUsersFilter(role, groupId, take)
+        return this.userService.getUsersFilter(role, groupId, take);
     }
 
     @Get(':role')
     async getUsers(@Param('role') role: Role): Promise<User[]> {
-      if (role) {
-        return this.userService.getUsersByRole(role);
-      }
-      return this.userService.getAllUsers();
+        if (role) {
+            return this.userService.getUsersByRole(role);
+        }
+        return this.userService.getAllUsers();
     }
-  
 
     @Get(':id/show')
     async getUserById(@Param('id') id: string) {
         const convertedId = Number(id);
 
         if (!convertedId) {
-            throw new BadRequestException(`Invalid User ID: ${convertedId}`)
+            throw new BadRequestException(`Invalid User ID: ${convertedId}`);
         }
 
         const result = await this.userService.getUserById(id);
 
-        if(!result) {
+        if (!result) {
             throw new NotFoundException(`User not found. ID: ${id}`);
         }
 
@@ -97,9 +99,8 @@ export class UserController {
     async editUserInfo(
         @Session() session: Record<string, any>,
         @Param('id') id: string,
-        @Body() updateUserDTO: EditUserDTO
+        @Body() updateUserDTO: EditUserDTO,
     ) {
-
         const currentUser = await this.userService.getUserWithSession(session);
         // this.userService.checkPermissions(currentUser, [{
         //     roleToDenied:Role.STUDENT,
@@ -113,7 +114,7 @@ export class UserController {
         // }]);
         // TODO : eliott
         if (updateUserDTO.groupId !== undefined) {
-            await this.userService.editUserGroup(id, updateUserDTO.groupId)
+            await this.userService.editUserGroup(id, updateUserDTO.groupId);
         }
 
         if (updateUserDTO.role !== undefined) {
@@ -122,15 +123,12 @@ export class UserController {
             // if (remapped !== undefined) {
             //     await this.userService.editUserRole(id, remapped);
             // }
-
             // TODO : eliott réécrire
         }
     }
 
     @Get('/session')
-    async getCurrentUser(
-        @Session() session: Record<string, any>,
-    ) {
+    async getCurrentUser(@Session() session: Record<string, any>) {
         return this.userService.getUserWithSession(session);
     }
 
@@ -138,26 +136,32 @@ export class UserController {
     async getConnectedUser(
         @Session() session: Record<string, any>,
         @Body() body: GetUserDTO,
-    ){
+    ) {
         session.casId = body.casId;
         let user = await this.userService.getUserByCasId(body.casId);
         if (user == null) {
-            throw new HttpException(`Vous n'êtes pas autorisé à accéder à cette application. Veuillez contacter l'administrateur système.`, 403);
+            throw new HttpException(
+                `Vous n'êtes pas autorisé à accéder à cette application. Veuillez contacter l'administrateur système.`,
+                403,
+            );
         }
         return user;
     }
 
     @Delete('/session_remove')
-    async removeCurrentUserSession(
-        @Session() session: Record<string, any>
-    ) {
-        await this.userService.removeUserSession(session)
+    async removeCurrentUserSession(@Session() session: Record<string, any>) {
+        await this.userService.removeUserSession(session);
     }
 
-
     @Put(':id')
-    async updateUserProfileDescription(@Param('id') id: string, @Body() updateUserDto: EditUserDTO): Promise<User>{
-        const user = this.userService.updateUserProfileDescription(id, updateUserDto.profileDescription)
+    async updateUserProfileDescription(
+        @Param('id') id: string,
+        @Body() updateUserDto: EditUserDTO,
+    ): Promise<User> {
+        const user = this.userService.updateUserProfileDescription(
+            id,
+            updateUserDto.profileDescription,
+        );
 
         return user;
     }

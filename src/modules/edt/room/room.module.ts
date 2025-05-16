@@ -5,7 +5,6 @@ import { PrismaService } from 'src/prisma/prisma.service';
 
 @Module({
     providers: [RoomService, PrismaService],
-    controllers: [RoomController]
+    controllers: [RoomController],
 })
 export class RoomModule {}
-

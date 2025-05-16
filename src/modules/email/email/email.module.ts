@@ -3,7 +3,7 @@ import { EmailController } from './email.controller';
 import { MailModule } from 'src/utils/mail.module';
 
 @Module({
-  imports: [MailModule],
-  controllers: [EmailController],
+    imports: [MailModule],
+    controllers: [EmailController],
 })
-export class EmailModule { }
+export class EmailModule {}
