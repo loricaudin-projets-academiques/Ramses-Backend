@@ -89,6 +89,7 @@ model User {
   demiGroup              Group?     @relation("DemiGroupStudents", fields: [demiGroupId], references: [id])
   demiGroupId            Int?
   canBeNotified          Boolean    @default(false)
+  canBeMailContacted     Boolean    @default(true)
 
   ressource        Ressource[]
   notifications    Notification[]

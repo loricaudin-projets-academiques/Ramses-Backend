@@ -6,4 +6,4 @@ import { MailModule } from 'src/utils/mail.module';
   imports: [MailModule],
   controllers: [EmailController],
 })
-export class EmailModule {}
+export class EmailModule { }
