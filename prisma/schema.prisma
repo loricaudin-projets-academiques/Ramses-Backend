@@ -51,34 +51,16 @@ enum StateNotif {
 
 model Access {
   id       Int    @id @default(autoincrement())
-  name     String
+  name     String @unique()
   description String?
-  role        RoleAccess[] @relation("RoleAccessToAccess")
-}
-
-model RoleAccess {
-  id       Int   @id @default(autoincrement())
-  roleId   Int
-  role     Role  @relation("RoleAccessToRole", fields: [roleId], references: [id])
-  accessId Int
-  access   Access @relation("RoleAccessToAccess", fields: [accessId], references: [id])
-  createdAt DateTime @default(now())
+  role        Role[] @relation("RoleAccess")
 }
 
 model Role {
   id       Int    @id @default(autoincrement())
   name     String @unique
-  users UserRole[] @relation("UserRoleToRole")
-  access RoleAccess[] @relation("RoleAccessToRole")
-}
-
-model UserRole {
-  id       String    @id @default(uuid())
-  userId   String
-  user     User   @relation("UserRoleToUser",fields: [userId], references: [id])
-  roleId   Int
-  role     Role   @relation("UserRoleToRole", fields: [roleId], references: [id])
-  createdAt DateTime @default(now())
+  user User[]     @relation("UserRole")
+  access Access[] @relation("RoleAccess")
 }
 
 model User {
@@ -88,7 +70,7 @@ model User {
   lastName               String?
   dateBorn               DateTime   @default(now())
   email                  String     @unique
-  role                   UserRole[] @relation("UserRoleToUser")
+  role                   Role[]     @relation("UserRole")
   resourceCode           Int?       @unique
   createdAt              DateTime   @default(now())
   updatedAt              DateTime   @updatedAt

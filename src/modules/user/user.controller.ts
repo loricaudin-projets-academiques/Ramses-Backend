@@ -15,65 +15,40 @@ import {
     UnauthorizedException,
     UseGuards,
 } from '@nestjs/common';
-import { Role, User, UserRole } from "@prisma/client";
+import { User } from '@prisma/client';
 import { AuthBlockGuard } from '../common/guards/auth.block.guard';
-import { UpdateGroupeDto } from "../group/dto/update-groupe-dto";
-import { CreateUserDTO } from './dto/create-user-dto';
 import { EditUserDTO } from './dto/update-user-dto';
-import { UserService } from "./user.service";
+import { UserService } from './user.service';
 import { GetUserDTO } from './dto/get-user-dto';
 
 @Controller('user')
 export class UserController {
     constructor(private readonly userService: UserService) {}
 
-    /**
-     * Permet d'obtenir une liste d'utilisateurs selon plusieurs paramètres:
-     * Groupe, Role, et quantité à récupérer
-     * @param query La liste des paramètres
-     * @param {string} query.role - (Optional) Les rôles de l'utilisateur
-     * @param {string} query.groupId - (Optional) L'identifiant interne du groupe (écrit sous forme d'entier)
-     * @param {string} query.take - (Optional) Le nombre d'utilisateurs à récupérer. 20 par défaut
-     * @returns Un Promise de liste d'utilisateurs
-     */
-    @Get('users/get-many')
-    async getUsersFiltered(@Query() query: { role?: string; groupId?: string, take?: string; }): Promise<User[] | null> {
-        let take = 20; // 20 take par défaut
-        let role: Role;
-        let groupId: number;
-        // Check role
-        if (query.role !== undefined) {
-            // role = this.userService.getRoleFromAffiliation(query.role); // TODO : Filter by roles
-            // if (!role) {
-            //     throw new BadRequestException(`Invalid role: ${query.role}`);
-            // }
-
-            // TODO : eliott réécrire
-        }
-
-        //Check group
-        if(query.groupId !== undefined) {
-            groupId = Number(query.groupId);
-            if (!groupId) {
-                throw new BadRequestException(`Invalid group ID: ${query.groupId}`);
-            }
-        }
-
-        if(Number(query.take)) {
-            take = Number(query.take);
-        }
-
-        return this.userService.getUsersFilter(role, groupId, take)
+    @Get('/')
+    async getAllUsers(): Promise<User[]> {
+        return this.userService.getAllUsers();
     }
 
-    @Get(':role')
-    async getUsers(@Param('role') role: Role): Promise<User[]> {
-      if (role) {
-        return this.userService.getUsersByRole(role);
-      }
-      return this.userService.getAllUsers();
+    @Get('/role/:roleId')
+    async getAllUsersByRoleId(@Param('roleId') roleId: number) {
+        return this.userService.getAllUsersByRoleId(roleId);
     }
-  
+
+    @Put('/:id/add/relation/role/:roleId')
+    async addRoleAtUser(
+        @Param('roleId') roleId: number,
+        @Param('id') userId: string,
+    ) {
+        this.addRoleAtUser(roleId, userId);
+    }
+    @Put('/:id/delete/relation/role/:roleId')
+    async deleteRoleAtUser(
+        @Param('roleId') roleId: number,
+        @Param('id') userId: string,
+    ) {
+        this.deleteRoleAtUser(roleId, userId);
+    }
 
     @Get(':id/show')
     async getUserById(@Param('id') id: string) {
@@ -85,7 +60,7 @@ export class UserController {
 
         const result = await this.userService.getUserById(id);
 
-        if(!result) {
+        if (!result) {
             throw new NotFoundException(`User not found. ID: ${id}`);
         }
 
@@ -128,9 +103,7 @@ export class UserController {
     }
 
     @Get('/session')
-    async getCurrentUser(
-        @Session() session: Record<string, any>,
-    ) {
+    async getCurrentUser(@Session() session: Record<string, any>) {
         return this.userService.getUserWithSession(session);
     }
 
@@ -140,23 +113,27 @@ export class UserController {
         @Body() body: GetUserDTO,
     ){
         session.casId = body.casId;
-        let user = await this.userService.getUserByCasId(body.casId);
+        const user = await this.userService.getUserByCasId(body.casId);
         if (user == null) {
-            throw new HttpException(`Vous n'êtes pas autorisé à accéder à cette application. Veuillez contacter l'administrateur système.`, 403);
+            throw new HttpException(
+                `Vous n'êtes pas autorisé à accéder à cette application. Veuillez contacter l'administrateur système.`,
+                403,
+            );
         }
         return user;
     }
 
     @Delete('/session_remove')
-    async removeCurrentUserSession(
-        @Session() session: Record<string, any>
-    ) {
+    async removeCurrentUserSession(@Session() session: Record<string, any>) {
         await this.userService.removeUserSession(session)
     }
 
 
     @Put(':id')
-    async updateUserProfileDescription(@Param('id') id: string, @Body() updateUserDto: EditUserDTO): Promise<User>{
+    async updateUserProfileDescription(
+        @Param('id') id: string,
+        @Body() updateUserDto: EditUserDTO,
+    ): Promise<User> {
         const user = this.userService.updateUserProfileDescription(id, updateUserDto.profileDescription)
 
         return user;

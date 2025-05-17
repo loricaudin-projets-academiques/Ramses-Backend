@@ -40,7 +40,7 @@ export class MessageRgpdService {
         };
         // TODO pour eliott: modifier pour ne plus passer par role
         const role = await this.roleController.getRoleByName('ADMIN');
-        const userAdmin: User[] = await this.userService.getUsersByRole(role);
+        const userAdmin: User[] = await this.userService.getAllUsersByRoleId(role.id);
         if (userAdmin.length > 0) {
             const newMessage = await this.createMessage(
                 message,
@@ -125,7 +125,7 @@ export class MessageRgpdService {
         userId: string,
     ): Promise<MessageRgpd[]> {
         const role = await this.roleController.getRoleByName('ADMIN');
-        const userAdmin: User[] = await this.userService.getUsersByRole(role);
+        const userAdmin: User[] = await this.userService.getAllUsersByRoleId(role.id);
         const adminId = userAdmin[0].id;
         let messageTab: MessageRgpd[] = [];
         for (const message of this.firstMessageWarning) {
