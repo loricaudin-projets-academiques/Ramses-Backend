@@ -117,7 +117,7 @@ export class AdminController {
         const user = await this.userService.getUserWithSession(session);
         // await this.checkPermission(user);
         // TODO : eliott
-        return this.userService.getUsersByRole(role);
+        return this.userService.getAllUsersByRoleId(role.id);
     }
 
 
