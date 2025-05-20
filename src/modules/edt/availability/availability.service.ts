@@ -49,7 +49,6 @@ export class AvailabilityService {
 
     return this.prisma.availability.findMany({
       where: { userId },
-      include: { user: true },
     });
   }
 
@@ -77,8 +76,8 @@ export class AvailabilityService {
       try {
         data.forEach(async item => {
           if (item.id) {
-            console.log(item.availabilityLevel)
-            this.prisma.availability.upsert({
+
+            await this.prisma.availability.upsert({
               where: {
                 id: item.id
               },
@@ -90,20 +89,23 @@ export class AvailabilityService {
                 userId: user.id,
                 ...item as Prisma.AvailabilityUncheckedCreateInput
               }
+              
             })
+
           }
           else {
-            this.prisma.availability.create({
+            await this.prisma.availability.create({
               data: {
                 userId: user.id,
                 ...item as Prisma.AvailabilityUncheckedCreateInput
               }
             })
+
           }
         })
       }
-      catch {
-        console.log("error")
+      catch (e) {
+        console.log("error " + e)
         throw new error("error during save availability")
       }
 
