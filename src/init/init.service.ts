@@ -92,7 +92,6 @@ export class InitService {
       // await this.insertContactEmployee();
       await this.insertUsers();
       this.insertSchedule();
-      this.insertOffers();
 
       console.log('Initialisation terminée avec succès !');
     } catch (error) {
@@ -248,32 +247,32 @@ export class InitService {
     console.log('Données des emplois du temps insérées avec succès !');
   }
 
-  async insertOffers() {
-    try {
-      const offersData = JSON.parse(await fs.readFile('./src/init/offers.json', 'utf-8'));
+  // async insertOffers() {
+  //   try {
+  //     const offersData = JSON.parse(await fs.readFile('./src/init/offers.json', 'utf-8'));
 
-      for (const offer of offersData) {
-        await this.prisma.offer.create({
-          data: {
-            title: offer.title,
-            description: offer.description,
-            location: offer.location,
-            contractType: offer.contractType,
-            startDate: new Date(offer.startDate),
-            duration: offer.duration,
-            status: offer.status,
-            student: offer.studentId ? { connect: { id: offer.studentId } } : undefined,
-            company: offer.company_id ? { connect: { id_company: offer.company_id } } : undefined,
-          }
-        });
-      }
+  //     for (const offer of offersData) {
+  //       await this.prisma.offer.create({
+  //         data: {
+  //           title: offer.title,
+  //           description: offer.description,
+  //           location: offer.location,
+  //           contractType: offer.contractType,
+  //           startDate: new Date(offer.startDate),
+  //           duration: offer.duration,
+  //           status: offer.status,
+  //           student: offer.studentId ? { connect: { id: offer.studentId } } : undefined,
+  //           company: offer.company_id ? { connect: { id_company: offer.company_id } } : undefined,
+  //         }
+  //       });
+  //     }
 
-      console.log(`${offersData.length} offres insérées avec succès`);
-    } catch (error) {
-      console.error('Erreur lors de l\'insertion des offres :', error);
-      throw new Error('Échec de l\'insertion des offres');
-    }
-  }
+  //     console.log(`${offersData.length} offres insérées avec succès`);
+  //   } catch (error) {
+  //     console.error('Erreur lors de l\'insertion des offres :', error);
+  //     throw new Error('Échec de l\'insertion des offres');
+  //   }
+  // }
 
   async insertUsers() {
     try {
@@ -288,8 +287,6 @@ export class InitService {
 
       const emailsInDB = usersInDB.map(u => u.email)
       const casIdInDB = usersInDB.map(u => u.casId)
-
-      let i = 0
 
       for (const user of usersData) {
         if (!emailsInDB.includes(user.email) && !casIdInDB.includes(user.casId)) {
