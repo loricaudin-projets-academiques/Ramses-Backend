@@ -98,7 +98,7 @@ export class UserService {
         });
     }
 
-    async addRoleAtUser(roleId: number, userId: string ): Promise<void> {
+    async addRoleAtUser(roleId: number, userId: string): Promise<void> {
         this.prisma.user.update({
             where: { id: userId },
             data: {
@@ -110,7 +110,7 @@ export class UserService {
             },
         });
     }
-    async deleteRoleAtUser(roleId: number, userId: string ): Promise<void> {
+    async deleteRoleAtUser(roleId: number, userId: string): Promise<void> {
         this.prisma.user.update({
             where: { id: userId },
             data: {
@@ -124,15 +124,15 @@ export class UserService {
     }
 
     async editUserGroup(userId: string, groupId: number | null) {
-            await this.prisma.user.update({
-                where: {
+        await this.prisma.user.update({
+            where: {
                 id: userId,
-                },
-                data: {
-                    groupId: groupId,
-                },
-                include: this.getIncludes()
-            });
+            },
+            data: {
+                groupId: groupId,
+            },
+            include: this.getIncludes()
+        });
     }
 
     async updateUserAdmin(id: string, data: User): Promise<User> {
