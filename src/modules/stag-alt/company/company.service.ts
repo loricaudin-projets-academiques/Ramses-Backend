@@ -137,6 +137,15 @@ export class CompanyService {
     return result ? true : false;
   }
 
+  async setCompanyValidated(companyId: string, validated: boolean): Promise<boolean> {
+    var result = this.prisma.company.update({
+      where: { id_company: companyId },
+      data: { validated }
+    });
+
+    return result ? true : false;
+  }
+
   async setContactEmployeeStatus(contactId: string, status: StatusCompany): Promise<boolean> {
     var result = this.prisma.contactEmployee.update({
       where: { contact_id: contactId },
