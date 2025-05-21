@@ -35,11 +35,11 @@ export class TicketService {
   }
 
   async updateStatus(ticket_id: number, status: TicketStatus) {
-    console.log(ticket_id);
     return await this.prisma.ticket.update({
       where: { id: ticket_id },
       data: {
         status: status,
+        updated_date: new Date(),
       },
     });
   }
