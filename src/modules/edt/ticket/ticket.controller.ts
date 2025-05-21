@@ -16,6 +16,11 @@ export class TicketController {
     return this.ticketService.getAll();
   }
 
+  @Get('/:groupId')
+  getByGroup(@Param('groupId') groupId: number) {
+    return this.ticketService.getByGroup(+groupId);
+  }
+
   @Put()
   updateStatus(
     @Query() { ticket_id, status }: { ticket_id: number; status: TicketStatus },
