@@ -25,7 +25,7 @@ export class CalendarController {
   }
 
   @Get('disponibility')
-  async getCalendarDisponibility(@Query('schedule') scheduleId: number, @Query('startDate') startDate: Date, @Query('endDate') endDate: Date){
-    return this.calendarService.getDisponibility(scheduleId, startDate, endDate)
+  async getCalendarDisponibility(@Query('lessonId') lessonId: number, @Query('startDate') startDate: Date, @Query('endDate') endDate: Date){
+    return this.calendarService.getDisponibility(lessonId, startDate, endDate)
   }
 }

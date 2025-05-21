@@ -186,5 +186,4 @@ export class RoomService {
             return parseInt(yearA, 10) - parseInt(yearB, 10);
           });
       }
-
 }
