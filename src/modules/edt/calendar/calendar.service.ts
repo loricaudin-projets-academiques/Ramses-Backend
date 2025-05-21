@@ -264,7 +264,7 @@ export class CalendarService {
 
   //#region New
 
-  async getDisponibility(scheduleId: number, startDate: Date, endDate: Date) {
+  async getDisponibility(scheduleId: number, startDate: Date, endDate: Date): Promise<disponibility[]> {
     const start = new Date(startDate);
     start.setUTCHours(0, 0, 1, 0);
     const end = new Date(endDate);
@@ -305,7 +305,6 @@ export class CalendarService {
       orderBy: { startTime: 'asc' },
     });
     
-// return listSchedule
     //initialisation des disponibility à une liste pleine
     let listdisponibility: disponibility[] = this.initialiseDisponibility(startDate)
 
@@ -322,8 +321,8 @@ export class CalendarService {
     });
 
     //recupérer les salle libres 
-    return await this.getAvailableRooms(listdisponibility)
-    // return listdisponibility;
+    // return await this.getAvailableRooms(listdisponibility)
+    return listdisponibility;
   }
 
   private initialiseDisponibility(startTime: Date): disponibility[] {
@@ -348,7 +347,6 @@ export class CalendarService {
           sDate1.setHours(sDate1.getHours() + 1, 30);
           eDate1.setHours(eDate1.getHours() + 1, 30);
           const cours1: disponibility = {
-            room: [],
             startTime: sDate1,
             endTime: eDate1
           }
@@ -360,7 +358,6 @@ export class CalendarService {
 
         // Ajout de l'objet à la liste
         const cours: disponibility = {
-          room: [],
           startTime: sDate,
           endTime: eDate
         };
@@ -400,32 +397,12 @@ export class CalendarService {
     return list
   }
 
-  private async getAvailableRooms(list: disponibility[]) {
-    for(let dispo of list){
-      const availableRooms: Room[] = await this.prisma.room.findMany({
-        where: {
-          NOT: {
-            Schedule: {
-              some: {
-                startTime: { gte: dispo.startTime, lte: dispo.endTime },
-              },
-            },
-          },
-        },
-      });
-      console.log(dispo)
-      console.log(availableRooms)
-      dispo.room = availableRooms
-    }
-    
-    return list
 
-  } 
 
   //#endregion
 }
 export interface disponibility {
   startTime: Date,
   endTime: Date,
-  room: Room[]
+  // room: Room[]
 }

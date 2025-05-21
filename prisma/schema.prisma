@@ -30,7 +30,7 @@ enum RoomType {
 enum AvailabilityLevel {
   LOW
   MEDIUM
-  HIGHT
+  HIGH
 }
 
 enum TypeData {
