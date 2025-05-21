@@ -4,6 +4,7 @@ import {
     Controller,
     Delete,
     Get,
+    HttpException,
     NotFoundException,
     Param,
     Post,
@@ -14,12 +15,13 @@ import {
     UnauthorizedException,
     UseGuards,
 } from '@nestjs/common';
-import { Role, User } from "@prisma/client";
+import { Role, User, UserRole } from "@prisma/client";
 import { AuthBlockGuard } from '../common/guards/auth.block.guard';
 import { UpdateGroupeDto } from "../group/dto/update-groupe-dto";
 import { CreateUserDTO } from './dto/create-user-dto';
 import { EditUserDTO } from './dto/update-user-dto';
 import { UserService } from "./user.service";
+import { GetUserDTO } from './dto/get-user-dto';
 
 @Controller('user')
 export class UserController {
@@ -29,7 +31,7 @@ export class UserController {
      * Permet d'obtenir une liste d'utilisateurs selon plusieurs paramètres:
      * Groupe, Role, et quantité à récupérer
      * @param query La liste des paramètres
-     * @param {string} query.role - (Optional) Le rôle de l'utilisateur (TEACHER, STUDENT, etc...)
+     * @param {string} query.role - (Optional) Les rôles de l'utilisateur
      * @param {string} query.groupId - (Optional) L'identifiant interne du groupe (écrit sous forme d'entier)
      * @param {string} query.take - (Optional) Le nombre d'utilisateurs à récupérer. 20 par défaut
      * @returns Un Promise de liste d'utilisateurs
@@ -40,11 +42,13 @@ export class UserController {
         let role: Role;
         let groupId: number;
         // Check role
-        if(query.role !== undefined) {
-            role = this.userService.getRoleFromAffiliation(query.role);
-            if (!role) {
-                throw new BadRequestException(`Invalid role: ${query.role}`);
-            }
+        if (query.role !== undefined) {
+            // role = this.userService.getRoleFromAffiliation(query.role); // TODO : Filter by roles
+            // if (!role) {
+            //     throw new BadRequestException(`Invalid role: ${query.role}`);
+            // }
+
+            // TODO : eliott réécrire
         }
 
         //Check group
@@ -97,26 +101,29 @@ export class UserController {
     ) {
 
         const currentUser = await this.userService.getUserWithSession(session);
-        this.userService.checkPermissions(currentUser, [{
-            roleToDenied:Role.STUDENT,
-            httpException: UnauthorizedException,
-            message: "Un étudiant ne peut pas modifier un user."
-        },
-        {
-            roleToDenied: Role.TEACHER,
-            httpException: UnauthorizedException,
-            message: "Un professeur ne peut pas modifier un user."
-        }]);
+        // this.userService.checkPermissions(currentUser, [{
+        //     roleToDenied:Role.STUDENT,
+        //     httpException: UnauthorizedException,
+        //     message: "Un étudiant ne peut pas modifier un user."
+        // },
+        // {
+        //     roleToDenied: Role.TEACHER,
+        //     httpException: UnauthorizedException,
+        //     message: "Un professeur ne peut pas modifier un user."
+        // }]);
+        // TODO : eliott
         if (updateUserDTO.groupId !== undefined) {
             await this.userService.editUserGroup(id, updateUserDTO.groupId)
         }
 
         if (updateUserDTO.role !== undefined) {
             // Hack de merde, censé être un rôle dans le DTO sauf que le body le passe en string car c'est du JSON
-            const remapped = this.userService.getRoleFromAffiliation(updateUserDTO.role);
-            if (remapped !== undefined) {
-                await this.userService.editUserRole(id, remapped);
-            }
+            // const remapped = this.userService.getRoleFromAffiliation(updateUserDTO.role.name);
+            // if (remapped !== undefined) {
+            //     await this.userService.editUserRole(id, remapped);
+            // }
+
+            // TODO : eliott réécrire
         }
     }
 
@@ -127,23 +134,17 @@ export class UserController {
         return this.userService.getUserWithSession(session);
     }
 
-    @Post('/getorcreate')
-    async getOrCreateUser(
+    @Post('/get-connected-user')
+    async getConnectedUser(
         @Session() session: Record<string, any>,
-        @Body() body: CreateUserDTO,
+        @Body() body: GetUserDTO,
     ){
-        session.casId = body.casId
+        session.casId = body.casId;
         let user = await this.userService.getUserByCasId(body.casId);
         if (user == null) {
-            user = await this.userService.createUser({
-                casId: body.casId,
-                firstName: body.firstName,
-                lastName: body.lastName,
-                email: body.email,
-                role: this.userService.getRoleFromAffiliation(body.role)
-            })
+            throw new HttpException(`Vous n'êtes pas autorisé à accéder à cette application. Veuillez contacter l'administrateur système.`, 403);
         }
-        return user
+        return user;
     }
 
     @Delete('/session_remove')

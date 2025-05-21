@@ -27,6 +27,6 @@ module.exports = {
     '@typescript-eslint/no-explicit-any': 'off',
     'no-unused-vars': 'warn',
     'no-console': 'off',
-    "endOfLine": "auto"
+    "endOfLine": 0
   },
 };

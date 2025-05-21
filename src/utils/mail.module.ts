@@ -1,10 +1,14 @@
 import { Module } from '@nestjs/common';
 import { MailService } from './mail.service';
+import { PrismaModule } from 'src/prisma/prisma.module';
 import { ConfigModule } from '@nestjs/config';
 
 @Module({
-    imports: [ConfigModule],
+    imports: [
+        PrismaModule, 
+        ConfigModule,
+    ],
     providers: [MailService],
-    exports: [MailService]
+    exports: [MailService],
 })
 export class MailModule { }

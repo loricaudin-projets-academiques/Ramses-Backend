@@ -15,9 +15,10 @@ export class AffectationService {
         where: { id: createAffectationDto.enseignantId }
       });
 
-      if (!enseignant || enseignant.role !== Role.TEACHER) {
-        throw new BadRequestException(`Enseignant #${createAffectationDto.enseignantId} non trouvé ou n'est pas un professeur`);
-      }
+      // if (!enseignant || enseignant.role !== Role.TEACHER) {
+      //   throw new BadRequestException(`Enseignant #${createAffectationDto.enseignantId} non trouvé ou n'est pas un professeur`);
+      // }
+      // TODO : eliott
 
       // Vérifier si la ressource existe
      const ressource = await this.prisma.ressource.findUnique({

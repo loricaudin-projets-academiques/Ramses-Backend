@@ -2,12 +2,12 @@
     "rooms": [
         {
             "id": "9113",
-            "nom": "S04",
+            "nom": "S04 - Petite salle de réunion",
             "type": "AUTRE"
         },
         {
             "id": "126",
-            "nom": "S18",
+            "nom": "S18 - TP Réseau",
             "type": "RESEAU"
         },
         {
@@ -17,7 +17,7 @@
         },
         {
             "id": "132",
-            "nom": "S23",
+            "nom": "S23 - TP réseau",
             "type": "RESEAU"
         },
         {
@@ -98,11 +98,6 @@
         {
             "id": "131",
             "nom": "S25",
-            "type": "TD"
-        },
-        {
-            "id": "16664",
-            "nom": "Salle ISTIL 204",
             "type": "TD"
         }
     ],
