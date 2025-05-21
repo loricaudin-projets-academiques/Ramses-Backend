@@ -84,7 +84,7 @@ export class InitService {
         await this.prisma.room.upsert({
           where: { resourceId: Number(room.id) },
           update: { name: room.nom }, // Update existing room
-          create: { resourceId: Number(room.id), name: room.nom, type: "CLASSROOM" },
+          create: { resourceId: Number(room.id), name: room.nom, type: room.type },
         });
       }
       
