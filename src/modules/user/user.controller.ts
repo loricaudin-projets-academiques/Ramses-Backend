@@ -52,7 +52,7 @@ export class UserController {
 
     @Get(':id/show')
     async getUserById(@Param('id') id: string) {
-        const convertedId = Number(id);
+        const convertedId = id
 
         if (!convertedId) {
             throw new BadRequestException(`Invalid User ID: ${convertedId}`)
