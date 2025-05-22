@@ -12,13 +12,17 @@ export class TicketController {
   }
 
   @Get()
-  getAll() {
-    return this.ticketService.getAll();
-  }
-
-  @Get('/:groupId')
-  getByGroup(@Param('groupId') groupId: number) {
-    return this.ticketService.getByGroup(+groupId);
+  get(
+    @Query()
+    {
+      groupId,
+      teacherId,
+    }: {
+      groupId: string | undefined;
+      teacherId: string | undefined;
+    },
+  ) {
+    return this.ticketService.get(groupId, teacherId);
   }
 
   @Put()

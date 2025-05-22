@@ -6,36 +6,34 @@ import { PrismaService } from 'src/prisma/prisma.service';
 export class TicketService {
   constructor(private prisma: PrismaService) {}
 
-  async getAll() {
-    return await this.prisma.ticket.findMany({
-      include: {
-        user: true,
-        old_lesson: {
-          include: {
-            teacher: true,
-            group: true,
-            room: true,
-          },
-        },
-        new_lesson: {
-          include: {
-            teacher: true,
-            group: true,
-            room: true,
-          },
-        },
-      },
-    });
-  }
+  async get(groupId: string | undefined, teacherId: string | undefined) {
+    const groupCondition =
+      groupId !== undefined
+        ? [
+            {
+              OR: [
+                { old_lesson: { groupId: +groupId } },
+                { new_lesson: { groupId: +groupId } },
+              ],
+            },
+          ]
+        : [];
 
-  async getByGroup(groupId: number) {
-    console.log(groupId);
+    const teacherCondition =
+      teacherId !== undefined
+        ? [
+            {
+              OR: [
+                { old_lesson: { teacherId: +teacherId } },
+                { new_lesson: { teacherId: +teacherId } },
+              ],
+            },
+          ]
+        : [];
+
     return await this.prisma.ticket.findMany({
       where: {
-        OR: [
-          { old_lesson: { groupId: groupId } },
-          { new_lesson: { groupId: groupId } },
-        ],
+        AND: [...groupCondition, ...teacherCondition],
       },
       include: {
         user: true,
