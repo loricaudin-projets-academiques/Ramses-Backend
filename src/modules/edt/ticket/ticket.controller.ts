@@ -12,8 +12,17 @@ export class TicketController {
   }
 
   @Get()
-  getAll() {
-    return this.ticketService.getAll();
+  get(
+    @Query()
+    {
+      groupId,
+      teacherId,
+    }: {
+      groupId: string | undefined;
+      teacherId: string | undefined;
+    },
+  ) {
+    return this.ticketService.get(groupId, teacherId);
   }
 
   @Put()
