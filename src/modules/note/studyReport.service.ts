@@ -1,11 +1,13 @@
-import { Injectable } from '@nestjs/common';
+import {Injectable} from '@nestjs/common';
 import pdfMake from 'pdfmake/build/pdfmake';
 import * as pdfFonts from 'pdfmake/build/vfs_fonts';
 import * as AdmZip from 'adm-zip';
 import * as fs from 'fs';
 import * as path from 'path';
-import { TDocumentDefinitions } from 'pdfmake/interfaces';
+import {TDocumentDefinitions} from 'pdfmake/interfaces';
 import {lessonDescription, lessonsName, StudentData} from './dto/generate-study-report-dto';
+import {MailService} from "../../utils/mail.service";
+
 const PdfPrinter = require('pdfmake');
 
 const fonts = {
@@ -24,22 +26,44 @@ export class StudyReportService {
     private readonly LOGO_PATH = path.join(process.cwd(), 'src/assets/img/logoIUT.png');
     private readonly PAGE_MARGIN = 50;
 
-    async generateReports(fileData: StudentData[]): Promise<Buffer> {
+    constructor(private readonly mailService: MailService) {
+    }
+
+    async generateReports(fileData: StudentData[]) {
         try {
-            const zip = new AdmZip();
             const logoBase64 = await this.getLogoAsBase64();
             console.log(`Génération de ${fileData.length} rapports...`);
-            await Promise.all(
-                fileData.map(data => this.generateSingleReport(data, logoBase64, zip))
-            );
-            if (zip.getEntries().length === 0) {
-                throw new Error('Aucun fichier ajouté au ZIP');
-            }
-            return zip.toBuffer();
+
+            await Promise.all(fileData.map(async (data) => {
+                const pdfBuffer = await this.generateSingleReportAsBuffer(data, logoBase64);
+                await this.sendReportByMail(data, pdfBuffer);
+            }));
+
+            return { message: "Tous les rapports ont été envoyés par email avec succès" };
         } catch (error) {
             console.error('Error generating reports:', error);
             throw error;
         }
+    }
+
+    async sendReportByMail(fileData: StudentData, pdfBuffer) {
+        if (!fileData.Mails_etu) {
+            console.log(`Erreur lors de l'envoi du mail, ${fileData.Prénom} n'a pas d'adresse mail.`)
+            return;
+        }
+        console.log(`sending report to ${fileData.Prénom} `)
+
+        const pdfPath = path.join(process.cwd(), `Avis_poursuite_etude_${fileData["Nom"]}_${fileData["Prénom"]}_${fileData["ID"]}.pdf`);
+        fs.writeFileSync(pdfPath, pdfBuffer);
+        console.log(`PDF saved to ${pdfPath}`);
+
+        await this.mailService.sendEmailWithAttachment(
+            fileData.Mails_etu,
+            "Votre fiche avis poursuite d'études",
+            "Bonjour,\n\nVeuillez trouver ci-joint votre fiche avis poursuite d'études.\n\nCordialement,\nLe département informatique",
+            pdfBuffer,
+            `Avis_poursuite_etude_${fileData["Nom"]}_${fileData["Prénom"]}_${fileData["ID"]}.pdf`
+        );
     }
 
     private async getLogoAsBase64(): Promise<string> {
@@ -47,9 +71,9 @@ export class StudyReportService {
         return `data:image/png;base64,${logoBuffer.toString('base64')}`;
     }
 
-    private async generateSingleReport(data: StudentData, logoBase64: string, zip: AdmZip): Promise<void> {
+    private async generateSingleReportAsBuffer(data: StudentData, logoBase64: string): Promise<Buffer> {
         const lightGray = '#f2f2f2';
-        const docDefinition: TDocumentDefinitions  = {
+        const docDefinition: TDocumentDefinitions = {
             pageSize: 'A4',
             pageMargins: [this.PAGE_MARGIN, this.PAGE_MARGIN, this.PAGE_MARGIN, this.PAGE_MARGIN],
             content: [
@@ -97,10 +121,10 @@ export class StudyReportService {
                         widths: ['auto', '*', 'auto', 'auto', 'auto', 'auto', 'auto'],
                         body: [
                             [
-                                { text: 'NOM - Prénom : ', colSpan: 1 },
+                                {text: 'NOM - Prénom : ', colSpan: 1},
                                 {
                                     text: [
-                                        { text: data.Nom.toUpperCase(), bold: true },
+                                        {text: data.Nom.toUpperCase(), bold: true},
                                         ' ',
                                         data.Prénom
                                     ],
@@ -128,17 +152,17 @@ export class StudyReportService {
                             ],
                             [
                                 'Parcours BUT2',
-                                { text: data.Parcours_BUT2 || '?', colSpan: 6 },
+                                {text: data.Parcours_BUT2 || '?', colSpan: 6},
                                 '', '', '', '', ''
                             ],
                             [
                                 'Parcours BUT3',
-                                { text: data.Parcours_BUT3 || '?', colSpan: 6 },
+                                {text: data.Parcours_BUT3 || '?', colSpan: 6},
                                 '', '', '', '', ''
                             ],
                             [
                                 "Si mobilité à l'étranger (lieu, durée)",
-                                { text: '', colSpan: 6 },
+                                {text: '', colSpan: 6},
                                 '', '', '', '', ''
                             ]
                         ]
@@ -147,13 +171,16 @@ export class StudyReportService {
                 {
                     text: [
                         "Le département informatique se limite à fournir des ",
-                        { text: "moyennes", bold: true },
+                        {text: "moyennes", bold: true},
                         " et des ",
-                        { text: "classements", bold: true },
+                        {text: "classements", bold: true},
                         " pour les ",
-                        { text: "regroupements", bold: true },
+                        {text: "regroupements", bold: true},
                         " suivants de matières par année (BUT 1 et BUT 2) et pour le semestre 5 (BUT 3), ",
-                        { text: "sans émettre d'avis sur la poursuite d'études des étudiants ni fournir d'autres documents que celui-ci", bold: true },
+                        {
+                            text: "sans émettre d'avis sur la poursuite d'études des étudiants ni fournir d'autres documents que celui-ci",
+                            bold: true
+                        },
                         "."
                     ],
                     style: 'paragraph',
@@ -164,153 +191,161 @@ export class StudyReportService {
                         widths: ['auto', '*', 'auto', 'auto', 'auto', 'auto'],
                         body: [
                             [
-                                { text: '', border: [false, false, false, false] },
-                                { text: 'BUT 1', colSpan: 2, alignment: 'center', fillColor: lightGray },
+                                {text: '', border: [false, false, false, false]},
+                                {text: 'BUT 1', colSpan: 2, alignment: 'center', fillColor: lightGray},
                                 '',
-                                { text: '', fillColor: lightGray },
-                                { text: 'BUT 2', colSpan: 2, alignment: 'center', fillColor: lightGray },
+                                {text: '', fillColor: lightGray},
+                                {text: 'BUT 2', colSpan: 2, alignment: 'center', fillColor: lightGray},
                                 '',
                             ],
                             [
-                                { text: '', border: [false, false, false, false] },
-                                { text: 'Moy.\n(/20)', alignment: 'center', fillColor: lightGray },
-                                { text: 'Rang\n(/' + data.Effectif_BUT1 + ')', alignment: 'center', fillColor: lightGray },
-                                { text: '', fillColor: lightGray },
-                                { text: 'Moy.\n(/20)', alignment: 'center', fillColor: lightGray },
-                                { text: 'Rang\n(/' + data.Effectif_BUT2 + ')', alignment: 'center', fillColor: lightGray },
+                                {text: '', border: [false, false, false, false]},
+                                {text: 'Moy.\n(/20)', alignment: 'center', fillColor: lightGray},
+                                {
+                                    text: 'Rang\n(/' + data.Effectif_BUT1 + ')',
+                                    alignment: 'center',
+                                    fillColor: lightGray
+                                },
+                                {text: '', fillColor: lightGray},
+                                {text: 'Moy.\n(/20)', alignment: 'center', fillColor: lightGray},
+                                {
+                                    text: 'Rang\n(/' + data.Effectif_BUT2 + ')',
+                                    alignment: 'center',
+                                    fillColor: lightGray
+                                },
                             ],
                             [
                                 {
                                     text: [
-                                        { text: lessonsName.PROGRAMMATION, bold: true },
+                                        {text: lessonsName.PROGRAMMATION, bold: true},
                                         '\n',
                                         lessonDescription.progBUT1
                                     ]
                                 },
-                                { text: this.formatNumber(data.ProgrammationBUT1), alignment: 'center' },
-                                { text: data.RangProgBUT1, alignment: 'center' },
+                                {text: this.formatNumber(data.ProgrammationBUT1), alignment: 'center'},
+                                {text: data.RangProgBUT1, alignment: 'center'},
                                 {
                                     text: [
-                                        { text: lessonsName.PROGRAMMATION, bold: true },
+                                        {text: lessonsName.PROGRAMMATION, bold: true},
                                         '\n',
                                         lessonDescription.progBUT2
                                     ]
                                 },
-                                { text: this.formatNumber(data.ProgrammationBUT2), alignment: 'center' },
-                                { text: data.RangProgBUT2, alignment: 'center' },
+                                {text: this.formatNumber(data.ProgrammationBUT2), alignment: 'center'},
+                                {text: data.RangProgBUT2, alignment: 'center'},
                             ],
                             [
                                 {
                                     text: [
-                                        { text: lessonsName.DONNEES, bold: true },
+                                        {text: lessonsName.DONNEES, bold: true},
                                         '\n',
                                         lessonDescription.donneesBUT1
                                     ]
                                 },
-                                { text: this.formatNumber(data.ProgrammationBUT1), alignment: 'center' },
-                                { text: data.RangDonnBUT1, alignment: 'center' },
+                                {text: this.formatNumber(data.ProgrammationBUT1), alignment: 'center'},
+                                {text: data.RangDonnBUT1, alignment: 'center'},
                                 {
                                     text: [
-                                        { text: lessonsName.DONNEES, bold: true },
+                                        {text: lessonsName.DONNEES, bold: true},
                                         '\n',
                                         lessonDescription.donneesBUT2
                                     ]
                                 },
-                                { text: this.formatNumber(data.ProgrammationBUT2), alignment: 'center' },
-                                { text: data.RangDonnBUT2, alignment: 'center' },
+                                {text: this.formatNumber(data.ProgrammationBUT2), alignment: 'center'},
+                                {text: data.RangDonnBUT2, alignment: 'center'},
                             ],
                             [
                                 {
                                     text: [
-                                        { text: lessonsName.ASR, bold: true },
+                                        {text: lessonsName.ASR, bold: true},
                                         '\n',
                                         lessonDescription.ASRBUT1
                                     ]
                                 },
-                                { text: this.formatNumber(data.ASRBUT1), alignment: 'center' },
-                                { text: data.RangASRBUT1, alignment: 'center' },
+                                {text: this.formatNumber(data.ASRBUT1), alignment: 'center'},
+                                {text: data.RangASRBUT1, alignment: 'center'},
                                 {
                                     text: [
-                                        { text: lessonsName.ASR, bold: true },
+                                        {text: lessonsName.ASR, bold: true},
                                         '\n',
                                         lessonDescription.ASRBUT2
                                     ]
                                 },
-                                { text: this.formatNumber(data.ASRBUT2), alignment: 'center' },
-                                { text: data.RangASRBUT2, alignment: 'center' },
+                                {text: this.formatNumber(data.ASRBUT2), alignment: 'center'},
+                                {text: data.RangASRBUT2, alignment: 'center'},
                             ],
                             [
                                 {
                                     text: [
-                                        { text: lessonsName.MATHS, bold: true },
+                                        {text: lessonsName.MATHS, bold: true},
                                         '\n',
                                         lessonDescription.mathsBUT1
                                     ]
                                 },
-                                { text: this.formatNumber(data.MathsBUT1), alignment: 'center' },
-                                { text: data.RangMathsBUT1, alignment: 'center' },
+                                {text: this.formatNumber(data.MathsBUT1), alignment: 'center'},
+                                {text: data.RangMathsBUT1, alignment: 'center'},
                                 {
                                     text: [
-                                        { text: lessonsName.MATHS, bold: true },
+                                        {text: lessonsName.MATHS, bold: true},
                                         '\n',
                                         lessonDescription.mathsBUT2
                                     ]
                                 },
-                                { text: this.formatNumber(data.MathsBUT2), alignment: 'center' },
-                                { text: data.RangMathsBUT2, alignment: 'center' },
+                                {text: this.formatNumber(data.MathsBUT2), alignment: 'center'},
+                                {text: data.RangMathsBUT2, alignment: 'center'},
                             ],
                             [
-                                { text: lessonsName.ANGLAIS, bold: true },
-                                { text: this.formatNumber(data.AnglaisBUT1), alignment: 'center' },
-                                { text: data.RangAnglaisBUT1, alignment: 'center' },
-                                { text: lessonsName.ANGLAIS, bold: true },
-                                { text: this.formatNumber(data.AnglaisBUT2), alignment: 'center' },
-                                { text: data.RangAnglaisBUT2, alignment: 'center' },
+                                {text: lessonsName.ANGLAIS, bold: true},
+                                {text: this.formatNumber(data.AnglaisBUT1), alignment: 'center'},
+                                {text: data.RangAnglaisBUT1, alignment: 'center'},
+                                {text: lessonsName.ANGLAIS, bold: true},
+                                {text: this.formatNumber(data.AnglaisBUT2), alignment: 'center'},
+                                {text: data.RangAnglaisBUT2, alignment: 'center'},
                             ],
                             [
                                 {
                                     text: [
-                                        { text: lessonsName.EGO, bold: true },
+                                        {text: lessonsName.EGO, bold: true},
                                         '\n',
                                         lessonDescription.EGOBUT1
                                     ]
                                 },
-                                { text: this.formatNumber(data.EGOBUT1), alignment: 'center' },
-                                { text: data.RangEGOBUT1, alignment: 'center' },
+                                {text: this.formatNumber(data.EGOBUT1), alignment: 'center'},
+                                {text: data.RangEGOBUT1, alignment: 'center'},
                                 {
                                     text: [
-                                        { text: lessonsName.EGO, bold: true },
+                                        {text: lessonsName.EGO, bold: true},
                                         '\n',
                                         lessonDescription.EGOBUT2
                                     ]
                                 },
-                                { text: this.formatNumber(data.EGOBUT2), alignment: 'center' },
-                                { text: data.RangEGOBUT2, alignment: 'center' },
+                                {text: this.formatNumber(data.EGOBUT2), alignment: 'center'},
+                                {text: data.RangEGOBUT2, alignment: 'center'},
                             ],
                             [
                                 {
                                     text: [
-                                        { text: lessonsName.COMMUNICATION, bold: true },
+                                        {text: lessonsName.COMMUNICATION, bold: true},
                                         '\n',
                                         lessonDescription.commBUT1
                                     ]
                                 },
-                                { text: this.formatNumber(data.CommunicationBUT1), alignment: 'center' },
-                                { text: data.RangCommBUT1, alignment: 'center' },
+                                {text: this.formatNumber(data.CommunicationBUT1), alignment: 'center'},
+                                {text: data.RangCommBUT1, alignment: 'center'},
                                 {
                                     text: [
-                                        { text: lessonsName.COMMUNICATION, bold: true },
+                                        {text: lessonsName.COMMUNICATION, bold: true},
                                         '\n',
                                         lessonDescription.commBUT2
                                     ]
                                 },
-                                { text: this.formatNumber(data.CommunicationBUT2), alignment: 'center' },
-                                { text: data.RangCommBUT2, alignment: 'center' },
+                                {text: this.formatNumber(data.CommunicationBUT2), alignment: 'center'},
+                                {text: data.RangCommBUT2, alignment: 'center'},
                             ],
                         ],
                     }
                 },
-                { text: '', pageBreak: 'before' },
+                {text: '', pageBreak: 'before'},
                 {
                     columns: [
                         {
@@ -328,89 +363,89 @@ export class StudyReportService {
                         widths: ['auto', '*', 'auto'],
                         body: [
                             [
-                                { text: '', border: [false, false, false, false] },
-                                { text: 'BUT3 - S5', colSpan: 2, align: 'center', fillColor: lightGray },
-                                { text: '', fillColor: lightGray },
+                                {text: '', border: [false, false, false, false]},
+                                {text: 'BUT3 - S5', colSpan: 2, alignment: 'center', fillColor: lightGray},
+                                {text: '', fillColor: lightGray},
                             ],
                             [
-                                { text: '', border: [false, false, false, false] },
-                                { text: 'Moy. (/20)', align: 'center', fillColor: lightGray },
-                                { text: 'Rang (/' + data.Effectif_BUT3 + ')' , fillColor: lightGray },
+                                {text: '', border: [false, false, false, false]},
+                                {text: 'Moy. (/20)', alignment: 'center', fillColor: lightGray},
+                                {text: 'Rang (/' + data.Effectif_BUT3 + ')', fillColor: lightGray},
                             ],
                             [
                                 {
                                     text: [
-                                        { text: lessonsName.PROGRAMMATION, bold: true },
+                                        {text: lessonsName.PROGRAMMATION, bold: true},
                                         '\n',
                                         lessonDescription.progBUT3
                                     ]
                                 },
-                                { text: this.formatNumber(data.ProgrammationBUT3), alignment: 'center' },
-                                { text: data.RangProgBUT2, alignment: 'center' },
+                                {text: this.formatNumber(data.ProgrammationBUT3), alignment: 'center'},
+                                {text: data.RangProgBUT2, alignment: 'center'},
                             ],
                             [
                                 {
                                     text: [
-                                        { text: lessonsName.DONNEES, bold: true },
+                                        {text: lessonsName.DONNEES, bold: true},
                                         '\n',
                                         lessonDescription.donneesBUT3
                                     ]
                                 },
-                                { text: this.formatNumber(data.DonneesBUT3), alignment: 'center' },
-                                { text: data.RangDonnBUT3, alignment: 'center' },
+                                {text: this.formatNumber(data.DonneesBUT3), alignment: 'center'},
+                                {text: data.RangDonnBUT3, alignment: 'center'},
                             ],
                             [
                                 {
                                     text: [
-                                        { text: lessonsName.ASR, bold: true },
+                                        {text: lessonsName.ASR, bold: true},
                                         '\n',
                                         lessonDescription.ASRBUT3
                                     ]
                                 },
-                                { text: this.formatNumber(data.ASRBUT3), alignment: 'center' },
-                                { text: data.RangASRBUT3, alignment: 'center' },
+                                {text: this.formatNumber(data.ASRBUT3), alignment: 'center'},
+                                {text: data.RangASRBUT3, alignment: 'center'},
                             ],
                             [
                                 {
                                     text: [
-                                        { text: lessonsName.MATHS, bold: true },
+                                        {text: lessonsName.MATHS, bold: true},
                                         '\n',
                                         lessonDescription.mathsBUT3
                                     ]
                                 },
-                                { text: this.formatNumber(data.MathsBUT3), alignment: 'center' },
-                                { text: data.RangMathsBUT3, alignment: 'center' },
+                                {text: this.formatNumber(data.MathsBUT3), alignment: 'center'},
+                                {text: data.RangMathsBUT3, alignment: 'center'},
                             ],
                             [
-                                { text: lessonsName.ANGLAIS, bold: true },
-                                { text: this.formatNumber(data.AnglaisBUT3), alignment: 'center' },
-                                { text: data.RangAnglaisBUT3, alignment: 'center' },
+                                {text: lessonsName.ANGLAIS, bold: true},
+                                {text: this.formatNumber(data.AnglaisBUT3), alignment: 'center'},
+                                {text: data.RangAnglaisBUT3, alignment: 'center'},
                             ],
                             [
                                 {
                                     text: [
-                                        { text: lessonsName.EGO, bold: true },
+                                        {text: lessonsName.EGO, bold: true},
                                         '\n',
                                         lessonDescription.EGOBUT3
                                     ]
                                 },
-                                { text: this.formatNumber(data.EGOBUT3), alignment: 'center' },
-                                { text: data.EGOBUT3, alignment: 'center' },
+                                {text: this.formatNumber(data.EGOBUT3), alignment: 'center'},
+                                {text: data.EGOBUT3, alignment: 'center'},
                             ],
                             [
                                 {
                                     text: [
-                                        { text: lessonsName.COMMUNICATION, bold: true },
+                                        {text: lessonsName.COMMUNICATION, bold: true},
                                         '\n',
                                         lessonDescription.commBUT3
                                     ]
                                 },
-                                { text: this.formatNumber(data.CommunicationBUT3), alignment: 'center' },
-                                { text: data.RangCommBUT3, alignment: 'center' },
+                                {text: this.formatNumber(data.CommunicationBUT3), alignment: 'center'},
+                                {text: data.RangCommBUT3, alignment: 'center'},
                             ],
                             [
-                                { text: 'Nombre d\'absences injustifiées' },
-                                { text: data.Nb_ABI_S5 ?? 0, alignment: 'center', colSpan: 2 },
+                                {text: 'Nombre d\'absences injustifiées'},
+                                {text: data.Nb_ABI_S5 ?? 0, alignment: 'center', colSpan: 2},
                                 '',
                             ]
                         ]
@@ -458,15 +493,14 @@ export class StudyReportService {
             }
         };
 
-            const pdfDoc = printer.createPdfKitDocument(docDefinition);
-            const chunks: Buffer[] = [];
+        const pdfDoc = printer.createPdfKitDocument(docDefinition);
+        const chunks: Buffer[] = [];
 
         return new Promise((resolve, reject) => {
             pdfDoc.on('data', (chunk) => chunks.push(chunk));
             pdfDoc.on('end', () => {
                 const buffer = Buffer.concat(chunks);
-                zip.addFile(`fiche_poursuite_${data["ID"]}.pdf`, buffer);
-                resolve();
+                resolve(buffer);
             });
             pdfDoc.on('error', reject);
             pdfDoc.end();

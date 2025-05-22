@@ -5,9 +5,10 @@ import {PrismaModule} from "../../prisma/prisma.module";
 import {UserService} from "../user/user.service";
 import {GroupeService} from "../group/groupe.service";
 import {StudyReportService} from "./studyReport.service";
+import {MailModule} from "../../utils/mail.module";
 
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, MailModule],
   providers: [NoteService, UserService, GroupeService, StudyReportService],
   controllers: [NoteController]
 })
