@@ -165,15 +165,22 @@ export class NoteService {
     refactorCreateDto(data: CreateNoteDto) {
         // @ts-ignore
         if (data.isDeposited === '') {
-            data.isDeposited = false
+            data.isDeposited = false;
         }
-        data.assignedTeacherId = data.assignedTeacherId
-        data.groupId = parseInt(data.groupId.toString())
-        data.subjectId = parseInt(data.subjectId.toString())
-        data.depositDateTime = new Date(data.depositDateTime)
-        data.testDateTime = new Date(data.testDateTime)
-        return data
+
+        data.assignedTeacherId = data.assignedTeacherId;
+        data.groupId = parseInt(data.groupId.toString());
+        data.subjectId = parseInt(data.subjectId.toString());
+        data.depositDateTime = new Date(data.depositDateTime);
+        data.testDateTime = new Date(data.testDateTime);
+
+        delete (data as any).assignedTeacher;
+        delete (data as any).group;
+        delete (data as any).subject;
+
+        return data;
     }
+
     getIncludes() {
         return {
             assignedTeacher: true,
