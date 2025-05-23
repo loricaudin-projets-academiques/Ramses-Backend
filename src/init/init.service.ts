@@ -4,17 +4,19 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import * as fs from 'fs/promises'; // Utilisation de la version asynchrone
 import { CalendarService } from 'src/modules/edt/calendar/calendar.service';
 import { DateTime } from 'luxon';
-import { User } from '@prisma/client';
+import { Access, Role, User } from '@prisma/client';
+import { RoleService } from 'src/modules/role/role.service';
+import { AccessService } from 'src/modules/access/access.service';
+import { UserService } from 'src/modules/user/user.service';
 
 @Injectable()
 export class InitService {
-  constructor(private prisma: PrismaService, private calendar: CalendarService) { }
+  constructor(private prisma: PrismaService, private calendar: CalendarService, private roleService: RoleService, private accessService: AccessService, private userService: UserService) { }
 
   async init() {
     try {
-
-      const groupsData = JSON.parse(await fs.readFile('./src/init/groups.json', 'utf-8')).groups;
-      const teachersData = JSON.parse(await fs.readFile('./src/init/teachers.json', 'utf-8')).teachers;
+      // const groupsData = JSON.parse(await fs.readFile('./src/init/groups.json', 'utf-8')).groups;
+      // const teachersData = JSON.parse(await fs.readFile('./src/init/teachers.json', 'utf-8')).teachers;
       const roomsData = JSON.parse(await fs.readFile('./src/init/room.json', 'utf-8')).rooms;
       const resourcesData = JSON.parse(await fs.readFile('./src/init/resourcesapogee.json', 'utf-8')).resources;
 
@@ -28,25 +30,25 @@ export class InitService {
         })
       }
 
-      for (const group of groupsData) {
-        await this.prisma.group.upsert({
-          where: {
-            resourceCode: group.resourceCode,
-          },
-          update: {
-            name: group.name,
-            semester: group.semester,
-          },
-          create: {
-            resourceCode: group.resourceCode,
-            name: group.name,
-            semester: group.semestre,
-            resourceModules: {
-              connect: group.resourceModules.map((id) => ({ id })),
-            },
-          },
-        })
-      }
+      // for (const group of groupsData) {
+      //   await this.prisma.group.upsert({
+      //     where: {
+      //       resourceCode: group.resourceCode,
+      //     },
+      //     update: {
+      //       name: group.name,
+      //       semester: group.semester,
+      //     },
+      //     create: {
+      //       resourceCode: group.resourceCode,
+      //       name: group.name,
+      //       semester: group.semestre,
+      //       resourceModules: {
+      //         connect: group.resourceModules.map((id) => ({ id })),
+      //       },
+      //     },
+      //   })
+      // }
 
       /* for (const teacher of teachersData) {
         const existingUser = await this.prisma.user.findUnique({
@@ -91,8 +93,12 @@ export class InitService {
       // await this.insertCompanies();
       // await this.insertContactEmployee();
       await this.insertUsers();
-      this.insertSchedule();
-      this.insertOffers();
+      await this.insertSchedule();
+      // await this.insertOffers();
+      await this.insertRole();
+      await this.insertAccess();
+      await this.insertRelationUserRole();
+      await this.insertRelationRolesAccess();
 
       console.log('Initialisation terminée avec succès !');
     } catch (error) {
@@ -106,6 +112,8 @@ export class InitService {
       await this.prisma.offer.deleteMany({});
       await this.prisma.schedule.deleteMany({});
       await this.prisma.user.deleteMany({});
+      await this.prisma.role.deleteMany({});
+      await this.prisma.access.deleteMany({});
       await this.prisma.group.deleteMany({});
       await this.prisma.room.deleteMany({});
       await this.prisma.company.deleteMany({});
@@ -277,7 +285,7 @@ export class InitService {
 
   async insertUsers() {
     try {
-      const usersData = JSON.parse(await fs.readFile('./src/init/users.json', 'utf-8'));
+      const usersData = JSON.parse(await fs.readFile('./src/init/users.json', 'utf-8')).users;
 
       // Vérification que l'utilisateur n'existe pas déjà dans la base de données (en regardant l'email et le casId)
       const usersInDB: User[] = await this.prisma.user.findMany({
@@ -289,21 +297,25 @@ export class InitService {
       const emailsInDB = usersInDB.map(u => u.email)
       const casIdInDB = usersInDB.map(u => u.casId)
 
-      let i = 0
-
       for (const user of usersData) {
         if (!emailsInDB.includes(user.email) && !casIdInDB.includes(user.casId)) {
           await this.prisma.user.create({
             data: {
               id: user.id,
+              casId: user.casId,
               firstName: user.firstName,
               lastName: user.lastName,
-              email: user.email,
-              role: user.role,
-              casId: user.casId || null,
               dateBorn: user.dateBorn || new Date(),
-              resourceCode: user.resourceCode || null,
-              profileDescription: user.profileDescription || null,
+              email: user.email,
+              role: {},
+              resourceCode: user.resourceCode,
+              absences: {},
+              notes: {},
+              schedules: {},
+              studentStages: {},
+              sentMails: {},
+              receivedMails: {},
+              profileDescription: user.profileDescription,
             }
           });
         }
@@ -353,5 +365,46 @@ export class InitService {
     }
 
     console.log(`${contacts.length} contacts insérés avec succès`);
+  }
+
+  async insertRole() {
+    const dataRoles = await fs.readFile('./src/init/roles.json', 'utf-8');
+    const roles = JSON.parse(dataRoles).roles;
+    for (const role of roles) {
+      await this.roleService.createRole(role.name);
+    }
+  }
+
+  async insertAccess() {
+    const dataAccess = await fs.readFile('./src/init/access.json', 'utf-8');
+    const access = JSON.parse(dataAccess).access;
+    for (const acces of access){
+      await this.prisma.access.create({
+        data: {
+          name: acces.name,
+          description: acces.description,
+        }
+      })
+    }
+  }
+
+  async insertRelationRolesAccess() {
+    const dataRelations = await fs.readFile('./src/init/relationrolesaccess.json', 'utf-8');
+    const relations = JSON.parse(dataRelations).relationRolesAccess;
+    for (const relation of relations) {
+      const role: Role = await this.roleService.getRoleByName(relation.roleName);
+      const access: Access = await this.accessService.getAccessByName(relation.accessName);
+      await this.roleService.addAccessAtRole(access.id, role.id);
+    }
+  }
+
+  async insertRelationUserRole() {
+    const dataRelations = await fs.readFile('./src/init/relationusersroles.json', 'utf-8');
+    const relations = JSON.parse(dataRelations).relationUsersRoles;
+    for (const relation of relations) {
+      const role: Role = await this.roleService.getRoleByName(relation.roleName);
+      const user: User = await this.userService.getUserByCasId(relation.userCasId);
+      await this.roleService.addUserAtRole(user.id, role.id);
+    }
   }
 }

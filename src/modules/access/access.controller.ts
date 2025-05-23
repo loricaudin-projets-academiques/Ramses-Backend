@@ -26,7 +26,7 @@ export class AccessController {
     }
     @Put('/:id/add/relation/role/:roleId')
     async addRoleAtAccess(
-        @Param('rolerId') roleId: number,
+        @Param('roleId') roleId: number,
         @Param('id') accessId: number,
     ) {
         this.accessService.addRoleAtAccess(roleId, accessId);

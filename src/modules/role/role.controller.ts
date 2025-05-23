@@ -1,6 +1,5 @@
 import { Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
 import { RoleService } from './role.service';
-import { access } from 'fs';
 
 @Controller('role')
 export class RoleController {
@@ -25,31 +24,40 @@ export class RoleController {
     async createRole(@Param('name') name: string) {
         this.roleService.createRole(name);
     }
-    @Put('/:id/update/:description')
-    async updateRole(
-        @Param('id') id: number,
-        @Param('description') description: string,
-    ) {
-        this.roleService.updateRole(id, description);
+    @Put('/:id/update/:name')
+    async updateRole(@Param('id') id: number, @Param('name') name: string) {
+        this.roleService.updateRole(id, name);
     }
     @Delete('/:id/delete')
     async deleteRole(@Param('id') id: number) {
         this.roleService.deleteRole(id);
     }
     @Put('/:id/add/relation/access/:accessId')
-    async addAccessAtRole(@Param(':accessId') accessId: number, @Param(':id') roleId: number) {
+    async addAccessAtRole(
+        @Param(':accessId') accessId: number,
+        @Param(':id') roleId: number,
+    ) {
         this.roleService.addAccessAtRole(accessId, roleId);
     }
-    @Put('/:id/delete/relation/access')
-    async deleteAccessAtRole(@Param(':accessId') accessId: number, @Param(':id') roleId: number) {
+    @Put('/:id/delete/relation/access/:accessId')
+    async deleteAccessAtRole(
+        @Param(':accessId') accessId: number,
+        @Param(':id') roleId: number,
+    ) {
         this.roleService.deleteAccessAtRole(accessId, roleId);
     }
-    @Put('/:id/add/relation/user/:accessId')
-    async addUserAtRole(@Param(':accessId') userId: string, @Param(':id') roleId: number) {
+    @Put('/:id/add/relation/user/:userId')
+    async addUserAtRole(
+        @Param(':userId') userId: string,
+        @Param(':id') roleId: number,
+    ) {
         this.roleService.addUserAtRole(userId, roleId);
     }
-    @Put('/:id/delete/relation/user/:accessId')
-    async deleteUserAtRole(@Param(':accessId') userId: string, @Param(':id') roleId: number) {
+    @Put('/:id/delete/relation/user/:userId')
+    async deleteUserAtRole(
+        @Param(':userId') userId: string,
+        @Param(':id') roleId: number,
+    ) {
         this.roleService.deleteUserAtRole(userId, roleId);
     }
 }

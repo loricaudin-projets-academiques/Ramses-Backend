@@ -1,0 +1,15 @@
+{
+    "relationRolesAccess":
+    [
+        {"roleName":"Gestionnaire absence", "accessName":"consultation absence"},
+        {"roleName":"Gestionnaire absence", "accessName":"création absence"},
+        {"roleName":"Gestionnaire absence", "accessName":"acceptation absence"},
+        {"roleName":"Gestionnaire absence", "accessName":"rejet absence"},
+        {"roleName":"Admin", "accessName":"consultation absence"},
+        {"roleName":"Admin", "accessName":"création absence"},
+        {"roleName":"Admin", "accessName":"acceptation absence"},
+        {"roleName":"Admin", "accessName":"rejet absence"},
+        {"roleName":"Elève", "accessName":"consultation absence"}
+        
+    ]
+}

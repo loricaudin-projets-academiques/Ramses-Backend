@@ -1,0 +1,7 @@
+{
+    "relationUsersRoles":
+    [
+        {"roleName": "Admin","userCasId": "p2203596"},
+        {"roleName": "Admin","userCasId": "p2203124"}
+    ]
+}
