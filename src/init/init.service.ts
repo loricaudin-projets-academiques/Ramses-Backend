@@ -256,32 +256,32 @@ export class InitService {
     console.log('Données des emplois du temps insérées avec succès !');
   }
 
-  async insertOffers() {
-    try {
-      const offersData = JSON.parse(await fs.readFile('./src/init/offers.json', 'utf-8'));
+  // async insertOffers() {
+  //   try {
+  //     const offersData = JSON.parse(await fs.readFile('./src/init/offers.json', 'utf-8'));
 
-      for (const offer of offersData) {
-        await this.prisma.offer.create({
-          data: {
-            title: offer.title,
-            description: offer.description,
-            location: offer.location,
-            contractType: offer.contractType,
-            startDate: new Date(offer.startDate),
-            duration: offer.duration,
-            status: offer.status,
-            student: offer.studentId ? { connect: { id: offer.studentId } } : undefined,
-            company: offer.company_id ? { connect: { id_company: offer.company_id } } : undefined,
-          }
-        });
-      }
+  //     for (const offer of offersData) {
+  //       await this.prisma.offer.create({
+  //         data: {
+  //           title: offer.title,
+  //           description: offer.description,
+  //           location: offer.location,
+  //           contractType: offer.contractType,
+  //           startDate: new Date(offer.startDate),
+  //           duration: offer.duration,
+  //           status: offer.status,
+  //           student: offer.studentId ? { connect: { id: offer.studentId } } : undefined,
+  //           company: offer.company_id ? { connect: { id_company: offer.company_id } } : undefined,
+  //         }
+  //       });
+  //     }
 
-      console.log(`${offersData.length} offres insérées avec succès`);
-    } catch (error) {
-      console.error('Erreur lors de l\'insertion des offres :', error);
-      throw new Error('Échec de l\'insertion des offres');
-    }
-  }
+  //     console.log(`${offersData.length} offres insérées avec succès`);
+  //   } catch (error) {
+  //     console.error('Erreur lors de l\'insertion des offres :', error);
+  //     throw new Error('Échec de l\'insertion des offres');
+  //   }
+  // }
 
   async insertUsers() {
     try {
