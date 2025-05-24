@@ -28,6 +28,7 @@ export class AvailabilityService {
       where: includeArchived ? {} : { availabilityLevel: { not: 'LOW' } },
       include: { user: {
         select:{
+          id: true,
           firstName: true,
           lastName: true,
           email: true,
@@ -56,6 +57,15 @@ export class AvailabilityService {
 
     return this.prisma.availability.findMany({
       where: { userId },
+      include: { user: {
+        select:{
+          id: true,
+          firstName: true,
+          lastName: true,
+          email: true,
+          casId: true
+        }
+      } },
     });
   }
 

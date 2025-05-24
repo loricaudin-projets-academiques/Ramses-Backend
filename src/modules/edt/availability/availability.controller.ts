@@ -6,7 +6,7 @@ import { Availability, CreateAvailability } from './dto/availability';
 
 @Controller('availability')
 export class AvailabilityController {
-  constructor(private readonly availabilityService: AvailabilityService) {}
+  constructor(private readonly availabilityService: AvailabilityService) { }
 
   @Post()
   create(@Body() availability: CreateAvailability) {
@@ -30,11 +30,16 @@ export class AvailabilityController {
   /**
    * Retournes les availability d'un professeur
    * @param userId id du teacher
-   * @returns 
+   * @returns all si pas de userID
    */
   @Get('teacher/:userId')
-  getByTeacher(@Param('userId') userId: number) {
-    return this.availabilityService.getAvailabilityByTeacher(+userId);
+  getByTeacher(@Param('userId') userId?: number) {
+    if (userId != -1) {
+      return this.availabilityService.getAvailabilityByTeacher(+userId);
+    }
+    else {
+      return this.availabilityService.getAllAvailabilities();
+    }
   }
 
   @Put(':id')
@@ -54,7 +59,7 @@ export class AvailabilityController {
    * @returns 
    */
   @Put('save/:userId')
-  saveMany(@Param('userId') userId: string, @Body() dto: UpdateAvailabilityDto[]){
-     return this.availabilityService.saveManyAvailability(parseInt(userId), dto)
+  saveMany(@Param('userId') userId: string, @Body() dto: UpdateAvailabilityDto[]) {
+    return this.availabilityService.saveManyAvailability(parseInt(userId), dto)
   }
 }
