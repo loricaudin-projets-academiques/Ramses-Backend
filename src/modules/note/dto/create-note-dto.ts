@@ -1,5 +1,5 @@
 export class CreateNoteDto {
-    assignedTeacherId: number;
+    assignedTeacherId: string;
     groupId: number;
     isDeposited?:boolean
     subjectId: number;

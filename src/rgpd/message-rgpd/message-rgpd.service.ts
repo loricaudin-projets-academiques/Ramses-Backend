@@ -4,70 +4,79 @@ import { UserService } from 'src/modules/user/user.service';
 import { User, MessageRgpd } from '@prisma/client';
 import { RetourMessageModel } from './dto/retour-message.model';
 import { RoleMessageRgpd } from '@prisma/client';
+import { RoleService } from 'src/modules/role/role.service';
 
 @Injectable()
 export class MessageRgpdService {
-
-    constructor(private prismaService: PrismaService,
-        private userService: UserService
-    ) { }
-
-    private firstMessageWarning: { id: number, message: string }[] = [
+    constructor(
+        private prismaService: PrismaService,
+        private userService: UserService,
+        private roleController: RoleService
+    ) {}
+    private firstMessageWarning: { id: number; message: string }[] = [
         {
             id: 1,
-            message: "Bonjour"
+            message: 'Bonjour',
         },
         {
             id: 2,
-            message: "Je suis votre assistance utilisateur"
+            message: 'Je suis votre assistance utilisateur',
         },
         {
             id: 3,
-            message: "Mon but est de vous aider en cas de problème lié à vos droits selon le RGPD, ainsi que de répondre à vos question et à faciliter l’éxécution de vos droits de rétractation"
-        }
+            message:
+                'Mon but est de vous aider en cas de problème lié à vos droits selon le RGPD, ainsi que de répondre à vos question et à faciliter l’éxécution de vos droits de rétractation',
+        },
     ];
 
-    public async sendMessageNotByAdmin(userId: number, message: string): Promise<RetourMessageModel> {
+    public async sendMessageNotByAdmin(
+        userId: string,
+        message: string,
+    ): Promise<RetourMessageModel> {
         const resultat: RetourMessageModel = {
             state: false,
             message: "erreur lors de l'envoie du message",
-            value: undefined
-        }
-        const userAdmin: User[] = await this.userService.getAllUserAdmin();
+            value: undefined,
+        };
+        // TODO pour eliott: modifier pour ne plus passer par role
+        const role = await this.roleController.getRoleByName('ADMIN');
+        const userAdmin: User[] = await this.userService.getAllUsersByRoleId(role.id);
         if (userAdmin.length > 0) {
-            const newMessage = await this.createMessage(message, userId, userAdmin[0].id, 'NOTADMIN');
+            const newMessage = await this.createMessage(
+                message,
+                userId,
+                userAdmin[0].id,
+                'NOTADMIN',
+            );
             resultat.state = true;
-            resultat.message = "message envoyé";
+            resultat.message = 'message envoyé';
             resultat.value = newMessage;
         } else {
             resultat.state = false;
-            resultat.message = "Le service support à l'aide aux utilisateurs n'est pas disponible";
+            resultat.message =
+                "Le service support à l'aide aux utilisateurs n'est pas disponible";
         }
         return resultat;
     }
 
-    public async getAllMessageByUserId(userId: number): Promise<RetourMessageModel> {
+    public async getAllMessageByUserId(
+        userId: string,
+    ): Promise<RetourMessageModel> {
         const resultat: RetourMessageModel = {
             state: false,
             message: "erreur lors de l'envoie du message",
-            value: undefined
-        }
+            value: undefined,
+        };
         const user: User = await this.userService.getUserById(userId);
         let message = await this.prismaService.messageRgpd.findMany({
             where: {
                 OR: [
                     {
-                        AND: [
-                            { senderId: userId },
-                            { sendByWho: 'NOTADMIN' }
-                        ]
+                        AND: [{ senderId: userId }, { sendByWho: 'NOTADMIN' }],
                     },
                     {
-                        AND: [
-                            { receiverId: userId },
-                            { sendByWho: 'ADMIN' }
-                        ]
-                    }
+                        AND: [{ receiverId: userId }, { sendByWho: 'ADMIN' }],
+                    },
                 ],
             },
             orderBy: {
@@ -75,120 +84,149 @@ export class MessageRgpdService {
             },
         });
 
-        if (user.role == 'ADMIN') {
-            const adminMessages = message.filter(message => message.sendByWho === 'ADMIN');
-            const newAdminMessage: MessageRgpd[] = [];
-            for (const newMessageAdmin of adminMessages) {
-                newAdminMessage.push({
-                    id: newMessageAdmin.id,
-                    message: newMessageAdmin.message,
-                    senderId: 0,
-                    receiverId: newMessageAdmin.receiverId,
-                    view: newMessageAdmin.view,
-                    sendByWho: newMessageAdmin.sendByWho,
-                    createdAt: newMessageAdmin.createdAt
-                })
-            }
+        // if (user.role == 'ADMIN') {
+        //     const adminMessages = message.filter(message => message.sendByWho === 'ADMIN');
+        //     const newAdminMessage: MessageRgpd[] = [];
+        //     for (const newMessageAdmin of adminMessages) {
+        //         newAdminMessage.push({
+        //             id: newMessageAdmin.id,
+        //             message: newMessageAdmin.message,
+        //             senderId: "",
+        //             receiverId: newMessageAdmin.receiverId,
+        //             view: newMessageAdmin.view,
+        //             sendByWho: newMessageAdmin.sendByWho,
+        //             createdAt: newMessageAdmin.createdAt
+        //         })
+        //     }
 
-            const userMessages = message.filter(message => message.sendByWho === 'NOTADMIN');
-            message = [...newAdminMessage, ...userMessages].sort((a, b) =>
-                new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-            );
-        }
+        //     const userMessages = message.filter(message => message.sendByWho === 'NOTADMIN');
+        //     message = [...newAdminMessage, ...userMessages].sort((a, b) =>
+        //         new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+        //     );
+        // }
+
+        // TODO : eliott
 
         if (message.length > 0) {
             resultat.state = true;
-            resultat.message = "Tous les messages ont été obtenue";
+            resultat.message = 'Tous les messages ont été obtenue';
             resultat.value = message;
             return resultat;
         } else {
             resultat.state = true;
-            resultat.message = "Aucun message, ajout de messages prédéfinis";
-            resultat.value = await this.sendFirstMessageIntroductionToUser(userId);
+            resultat.message = 'Aucun message, ajout de messages prédéfinis';
+            resultat.value =
+                await this.sendFirstMessageIntroductionToUser(userId);
             return resultat;
         }
     }
 
-    private async sendFirstMessageIntroductionToUser(userId: number): Promise<MessageRgpd[]> {
-        const userAdmin: User[] = await this.userService.getAllUserAdmin();
+    private async sendFirstMessageIntroductionToUser(
+        userId: string,
+    ): Promise<MessageRgpd[]> {
+        const role = await this.roleController.getRoleByName('ADMIN');
+        const userAdmin: User[] = await this.userService.getAllUsersByRoleId(role.id);
         const adminId = userAdmin[0].id;
         let messageTab: MessageRgpd[] = [];
         for (const message of this.firstMessageWarning) {
-            const newMessage = await this.createMessage(message.message, adminId, userId, 'ADMIN');
+            const newMessage = await this.createMessage(
+                message.message,
+                adminId,
+                userId,
+                'ADMIN',
+            );
             messageTab.push(newMessage);
         }
         return messageTab;
     }
 
-    public async sendMessageByAdmin(adminId: number, userId: number, message: string): Promise<RetourMessageModel> {
+    public async sendMessageByAdmin(
+        adminId: string,
+        userId: string,
+        message: string,
+    ): Promise<RetourMessageModel> {
         try {
-            const newMessage = await this.createMessage(message, adminId, userId, 'ADMIN');
+            const newMessage = await this.createMessage(
+                message,
+                adminId,
+                userId,
+                'ADMIN',
+            );
             const retour: RetourMessageModel = {
                 state: true,
-                message: "message envoyé",
-                value: newMessage
-            }
+                message: 'message envoyé',
+                value: newMessage,
+            };
             return retour;
         } catch (error) {
             const retour: RetourMessageModel = {
                 state: false,
                 message: "erreur lors de l'envoie du message",
-                value: undefined
-            }
+                value: undefined,
+            };
             return retour;
         }
     }
 
-    public async createMessage(message: string, senderId: number, receiverId: number, sendByWho: RoleMessageRgpd): Promise<MessageRgpd> {
+    public async createMessage(
+        message: string,
+        senderId: string,
+        receiverId: string,
+        sendByWho: RoleMessageRgpd,
+    ): Promise<MessageRgpd> {
         return this.prismaService.messageRgpd.create({
             data: {
                 message,
                 senderId,
                 receiverId,
-                sendByWho
-            }
+                sendByWho,
+            },
         });
     }
 
-    public async getHowManyMessageNotReadForUser(userId: number): Promise<{ notif: number }> {
-        const notif = { notif: 0 }
+    public async getHowManyMessageNotReadForUser(
+        userId: string,
+    ): Promise<{ notif: number }> {
+        const notif = { notif: 0 };
         const message = await this.prismaService.messageRgpd.findMany({
             where: {
                 AND: [
                     { receiverId: userId },
                     { sendByWho: 'ADMIN' },
-                    { view: false }
-                ]
-            }
+                    { view: false },
+                ],
+            },
         });
         notif.notif = message.length;
         return notif;
     }
 
-    public async getHowManyMessageNotReadForAdmin(userId: number): Promise<{ notif: number }> {
-        const notif = { notif: 0 }
+    public async getHowManyMessageNotReadForAdmin(
+        userId: string,
+    ): Promise<{ notif: number }> {
+        const notif = { notif: 0 };
         const message = await this.prismaService.messageRgpd.findMany({
             where: {
                 AND: [
                     { senderId: userId },
                     { sendByWho: 'NOTADMIN' },
-                    { view: false }
-                ]
-            }
+                    { view: false },
+                ],
+            },
         });
         notif.notif = message.length;
         return notif;
     }
 
-    public async resetNotifMessageForUser(userId: number): Promise<void> {
+    public async resetNotifMessageForUser(userId: string): Promise<void> {
         const messages = await this.prismaService.messageRgpd.findMany({
             where: {
                 AND: [
                     { receiverId: userId },
                     { sendByWho: 'ADMIN' },
-                    { view: false }
-                ]
-            }
+                    { view: false },
+                ],
+            },
         });
 
         const result = [];
@@ -198,15 +236,15 @@ export class MessageRgpdService {
         }
     }
 
-    public async resetNotifMessageForAdmin(userId: number): Promise<void> {
+    public async resetNotifMessageForAdmin(userId: string): Promise<void> {
         const messages = await this.prismaService.messageRgpd.findMany({
             where: {
                 AND: [
                     { senderId: userId },
                     { sendByWho: 'NOTADMIN' },
-                    { view: false }
-                ]
-            }
+                    { view: false },
+                ],
+            },
         });
 
         const result = [];
@@ -223,4 +261,3 @@ export class MessageRgpdService {
         });
     }
 }
-

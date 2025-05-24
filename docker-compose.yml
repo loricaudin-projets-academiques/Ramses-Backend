@@ -1,29 +1,63 @@
-version: '3.8'
 services:
-  mysql:
-    image: mysql:latest
-    container_name: mysql-ramses
-    environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: ramses
-      MYSQL_USER: db
-      MYSQL_PASSWORD: db
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
     ports:
-      - "3306:3306"
-    volumes:
-      - mysql_data_ramses:/var/lib/mysql
+      - "3000:3000"
+      - "5555:5555"
+    command: npm run start:dev
+    environment:
+      DATABASE_URL: "postgresql://postgres:root@db:5432/ramses_db"
+      SESSION_SECRET: "un truc secret"
+      CAS_URL: "https://cas.univ-lyon1.fr/cas"
 
-  phpmyadmin:
-    image: phpmyadmin/phpmyadmin:latest
-    container_name: phpmyadmin_ramses
-    environment:
-      PMA_HOST: mysql-ramses
-      PMA_PORT: 3306
-      MYSQL_ROOT_PASSWORD: root
-    ports:
-      - "8080:80"
+      MAILGUN_API_KEY: "09384ba0764c46de7915a2fb9ec5d667-e71583bb-c1ff2b42"
+      MAILGUN_DOMAIN: "mg.ramses12.site"
+      MAILGUN_FROM_EMAIL: "no-reply@ramses12.site"
+      MAILGUN_FROM_NAME: "Ramses"
+      MAILGUN_PERSONNAL_GAME: "Ramses"
+      
+    networks:
+      - ramses-network
     depends_on:
-      - mysql
+      db:
+        condition: service_healthy
+    develop:
+      watch:
+        - action: sync
+          path: ./src
+          target: /app/src
+          ignore:
+            - node_modules/
+        - action: rebuild
+          path: package.json
+    volumes:
+      - .:/app
+      - /app/node_modules
+
+  db:
+    image: postgres:13
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: ramses_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - ramses-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
 volumes:
-  mysql_data_ramses:
+  postgres_data:
+
+networks:
+  ramses-network:
+    driver: bridge
+    external: true

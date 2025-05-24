@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateScheduleDto } from './dto/create-schedule.dto';
 import { UpdateScheduleDto } from './dto/update-schedule.dto';
@@ -16,15 +16,13 @@ export class ScheduleService {
       where: includeArchived ? {} : { course: { status: { not: 'archived' } } },
       include: { teacher: true, group: true },
     });
-  }  
+  }
 
   async getScheduleById(id: number) {
     return this.prisma.schedule.findUnique({
-      where: { id }, 
+      where: { id },
     });
   }
-  
-  
 
   async updateSchedule(id: number, data: UpdateScheduleDto) {
     return this.prisma.schedule.update({
@@ -56,7 +54,7 @@ export class ScheduleService {
     });
   }
 
-  async getValidatedHoursByProfessor(teacherId: number): Promise<
+  async getValidatedHoursByProfessor(teacherId: string): Promise<
   { resourceId: number; hours: { CM: number; TD: number; TP: number } }[]
 > {
   // Récupérer toutes les sessions validées pour ce professeur
@@ -91,7 +89,7 @@ export class ScheduleService {
 }
 
 // Nouvelle fonction : récupère pour un professeur, pour chaque ressource, les détails de la ressource et les heures validées
-async getValidatedHoursForAllResources(teacherId: number): Promise<
+async getValidatedHoursForAllResources(teacherId: string): Promise<
   { resource: any; validatedHours: { CM: number; TD: number; TP: number } }[]
 > {
   const validated = await this.getValidatedHoursByProfessor(teacherId);
@@ -114,7 +112,7 @@ async getValidatedHoursForAllResources(teacherId: number): Promise<
   return results;
 }
 
-async getValidatedHoursForResource(teacherId: number, ressourceId: number): Promise<{ CM: number; TD: number; TP: number }> {
+async getValidatedHoursForResource(teacherId: string, ressourceId: number): Promise<{ CM: number; TD: number; TP: number }> {
   // Récupérer toutes les sessions validées pour ce professeur et cette ressource
   const sessions = await this.prisma.schedule.findMany({
     where: {
@@ -147,7 +145,7 @@ async getValidatedHoursForResource(teacherId: number, ressourceId: number): Prom
 }
 
   
-   async getPendingSessionsForProfessor(teacherId: number): Promise<any[]> {
+   async getPendingSessionsForProfessor(teacherId: string): Promise<any[]> {
     return await this.prisma.schedule.findMany({
       where: {
         teacherId,

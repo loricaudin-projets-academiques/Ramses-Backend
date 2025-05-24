@@ -2,17 +2,20 @@ import { Controller, Get, Post, ParseIntPipe, Param } from '@nestjs/common';
 import { MessageRgpdService } from './message-rgpd.service';
 import { UserService } from 'src/modules/user/user.service';
 import { RetourMessageModel } from './dto/retour-message.model';
+import { RoleService } from 'src/modules/role/role.service';
 
 @Controller('message-rgpd')
 export class MessageRgpdController {
 
     constructor(private messageRgpdService: MessageRgpdService,
-        private userService: UserService
+        private userService: UserService,
+        private roleService: RoleService
     ) { }
 
     @Get('message-normale-user/:userId')
-    async getMessageForNormalUser(@Param('userId', ParseIntPipe) userId: number): Promise<RetourMessageModel> {
-        const admin = await this.userService.getAllUserAdmin();
+    async getMessageForNormalUser(@Param('userId', ParseIntPipe) userId: string): Promise<RetourMessageModel> {
+        const role = await this.roleService.getRoleByName('ADMIN');
+        const admin = await this.userService.getAllUsersByRoleId(role.id);
         if (admin.length > 0) {
             return await this.messageRgpdService.getAllMessageByUserId(userId);
         } else {
@@ -27,7 +30,7 @@ export class MessageRgpdController {
 
     @Post('send-message-by-user/:userId/:message')
     async sendMessageByNormalUser(
-        @Param('userId', ParseIntPipe) userId: number,
+        @Param('userId', ParseIntPipe) userId: string,
         @Param('message') message: string
     ): Promise<RetourMessageModel> {
         return await this.messageRgpdService.sendMessageNotByAdmin(userId, message);
@@ -35,14 +38,14 @@ export class MessageRgpdController {
 
     @Post('send-message-by-admin/:adminId/:userId/:message')
     async sendMessageByAdmin(
-        @Param('adminId', ParseIntPipe) adminId: number,
-        @Param('userId', ParseIntPipe) userId: number,
+        @Param('adminId', ParseIntPipe) adminId: string,
+        @Param('userId', ParseIntPipe) userId: string,
         @Param('message') message: string): Promise<RetourMessageModel> {
         return await this.messageRgpdService.sendMessageByAdmin(adminId, userId, message);
     }
 
     @Get('notif-message-for-user/:userId')
-    async getHowManyMessageNotReadByUser(@Param('userId', ParseIntPipe) userId: number): Promise<{ notif: number }> {
+    async getHowManyMessageNotReadByUser(@Param('userId', ParseIntPipe) userId: string): Promise<{ notif: number }> {
         try {
             return await this.messageRgpdService.getHowManyMessageNotReadForUser(userId);
         } catch (error) {
@@ -51,7 +54,7 @@ export class MessageRgpdController {
     }
 
     @Get('notif-message-for-admin/:userId')
-    async getHowManyMessageNotReadByAdmin(@Param('userId', ParseIntPipe) userId: number): Promise<{ notif: number }> {
+    async getHowManyMessageNotReadByAdmin(@Param('userId', ParseIntPipe) userId: string): Promise<{ notif: number }> {
         try {
             return await this.messageRgpdService.getHowManyMessageNotReadForAdmin(userId);
         } catch (error) {
@@ -60,12 +63,12 @@ export class MessageRgpdController {
     }
 
     @Post('notif-view-reset-for-user/:userId')
-    async resetAllNotificationForUser(@Param('userId', ParseIntPipe) userId: number): Promise<any> {
+    async resetAllNotificationForUser(@Param('userId', ParseIntPipe) userId: string): Promise<any> {
         return await this.messageRgpdService.resetNotifMessageForUser(userId);
     }
 
     @Post('notif-view-reset-for-admin/:userId')
-    async resetAllNotificationForAdmin(@Param('userId', ParseIntPipe) userId: number): Promise<any> {
+    async resetAllNotificationForAdmin(@Param('userId', ParseIntPipe) userId: string): Promise<any> {
         return await this.messageRgpdService.resetNotifMessageForAdmin(userId);
     }
 }

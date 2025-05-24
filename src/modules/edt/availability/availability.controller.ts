@@ -33,9 +33,9 @@ export class AvailabilityController {
    * @returns all si pas de userID
    */
   @Get('teacher/:userId')
-  getByTeacher(@Param('userId') userId?: number) {
-    if (userId != -1) {
-      return this.availabilityService.getAvailabilityByTeacher(+userId);
+  getByTeacher(@Param('userId') userId?: string) {
+    if (userId != "") {
+      return this.availabilityService.getAvailabilityByTeacher(userId);
     }
     else {
       return this.availabilityService.getAllAvailabilities();

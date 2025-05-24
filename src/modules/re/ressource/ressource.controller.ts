@@ -34,6 +34,6 @@ export class RessourceController {
 
   @Get('by-teacher/:teacherId')
 async getResourcesByTeacher(@Param('teacherId') teacherId: string) {
-  return await this.ressourceService.getResourcesByTeacher(+teacherId);
+  return await this.ressourceService.getResourcesByTeacher(teacherId);
 }
 }

@@ -2,13 +2,13 @@
     "rooms": [
         {
             "id": "9113",
-            "nom": "S04",
-            "type": "CLASSROOM"
+            "nom": "S04 - Petite salle de réunion",
+            "type": "AUTRE"
         },
         {
             "id": "126",
-            "nom": "S18",
-            "type": "COMPUTER_LAB"
+            "nom": "S18 - TP Réseau",
+            "type": "RESEAU"
         },
         {
             "id": "134",
@@ -17,8 +17,8 @@
         },
         {
             "id": "132",
-            "nom": "S23",
-            "type": "COMPUTER_LAB"
+            "nom": "S23 - TP réseau",
+            "type": "RESEAU"
         },
         {
             "id": "118",

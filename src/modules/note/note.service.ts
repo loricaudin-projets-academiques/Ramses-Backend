@@ -49,14 +49,14 @@ export class NoteService {
         return this.prisma.note.update({
             where: {
                 id: id,
-                assignedTeacherId: parseInt(data.assignedTeacherId.toString())
+                assignedTeacherId: data.assignedTeacherId
             },
             data,
             include: this.getIncludes()
         });
     }
 
-    async getNotesOfTeacher(teacherId: number, count?:boolean): Promise<Note[] | number> {
+    async getNotesOfTeacher(teacherId: string, count?:boolean): Promise<Note[] | number> {
 
         const notes = await this.prisma.note.findMany({
             where: {
@@ -154,7 +154,7 @@ export class NoteService {
         if (data.isDeposited === '') {
             data.isDeposited = false
         }
-        data.assignedTeacherId = parseInt(data.assignedTeacherId.toString())
+        data.assignedTeacherId = data.assignedTeacherId
         data.groupId = parseInt(data.groupId.toString())
         data.subjectId = parseInt(data.subjectId.toString())
         data.depositDateTime = new Date(data.depositDateTime)

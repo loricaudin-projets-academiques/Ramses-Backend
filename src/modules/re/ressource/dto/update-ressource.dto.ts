@@ -34,8 +34,7 @@ export class UpdateRessourceDto {
 
      
      @IsOptional()
-     @IsInt()
-    teacherId?: number;
+    teacherId?: string;
     
   }
   

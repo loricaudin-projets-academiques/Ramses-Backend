@@ -1,0 +1,13 @@
+{
+    "roles":
+    [
+        {"name":"Admin"},
+        {"name": "Elève"},
+        {"name": "Professeur"},
+        {"name": "Staff"},
+        {"name": "Responsable RGPD"},
+        {"name": "Délégué"},
+        {"name": "Chef"},
+        {"name": "Gestionnaire absence"}
+    ]
+}
