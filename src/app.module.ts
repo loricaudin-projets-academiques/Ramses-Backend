@@ -29,6 +29,7 @@ import { YearModule } from './modules/year/year.module';
 import { MailModule } from './utils/mail.module';
 import { EmailTemplateModule } from './modules/email/templates/email-template.module';
 import { EmailModule } from './modules/email/email/email.module';
+import { NotesReminderModule } from './modules/notes-reminder/notes-reminder.module';
 @Module({
   imports: [
     RessourceModule,
@@ -55,6 +56,7 @@ import { EmailModule } from './modules/email/email/email.module';
     MailModule,
     EmailTemplateModule,
     EmailModule,
+    NotesReminderModule,
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService, SecondRoleService],

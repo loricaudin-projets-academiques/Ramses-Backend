@@ -97,4 +97,8 @@ Puis faites les commandes suivantes.
 - Créer un module : `nest generate module <module>`
 - Créer un service : `nest generate service <module>`
 - Créer un controller : `nest generate controller <module>`
-  
+
+## Documentation des modules
+
+<a name="modules-documentation"></a>
+- [Notes Reminder](src/modules/notes-reminder/README.md) - Service automatisé de rappel des échéances de dépôt de notes
