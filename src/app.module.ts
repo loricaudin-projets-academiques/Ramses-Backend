@@ -24,9 +24,10 @@ import { OldPersonalDataModule } from './rgpd/old-personal-data/old-personal-dat
 
 import { AbsenceModule } from './modules/absence/absence.module';
 import { TicketModule } from './modules/edt/ticket/ticket.module';
+import { StatistiquesModule } from './statistiques/statistiques.module';
 
 @Module({
-  imports: [RessourceModule, PlanificationModule, MaquetteModule, OldPersonalDataModule, ConsentModule , PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), GroupeModule, NoteModule, AdminModule, RgpdModule, SecondRoleModule, OfferModule, EdtModule, InitModule, AbsenceModule, PDFMailerModule],
+  imports: [RessourceModule, PlanificationModule, MaquetteModule, OldPersonalDataModule, ConsentModule , PrismaModule, UserModule, ConfigModule.forRoot({ isGlobal: true }), GroupeModule, NoteModule, AdminModule, RgpdModule, SecondRoleModule, OfferModule, EdtModule, InitModule, AbsenceModule, PDFMailerModule, StatistiquesModule],
   controllers: [AppController],
   providers: [AppService, PrismaService, SecondRoleService],
 })
