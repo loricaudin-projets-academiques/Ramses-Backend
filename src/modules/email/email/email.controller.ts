@@ -21,7 +21,7 @@ class ScheduleEmailMinutesDto extends SendEmailDto {
 @Controller('emails')
 @UseGuards(AuthBlockGuard)
 export class EmailController {
-  constructor(private readonly mailService: MailService) {}
+  constructor(private readonly mailService: MailService) { }
 
   /**
    * Envoie un email simple immédiatement
@@ -31,7 +31,7 @@ export class EmailController {
     if (!emailData.to) {
       throw new BadRequestException('Au moins un ID utilisateur doit être fourni');
     }
-    
+
     return this.mailService.sendSimpleEmail(
       emailData.to,
       emailData.subject,
@@ -49,11 +49,11 @@ export class EmailController {
     if (!emailData.to) {
       throw new BadRequestException('Au moins un ID utilisateur doit être fourni');
     }
-    
-    const scheduledTime = typeof emailData.scheduledTime === 'string' 
+
+    const scheduledTime = typeof emailData.scheduledTime === 'string'
       ? new Date(emailData.scheduledTime)
       : emailData.scheduledTime;
-      
+
     return this.mailService.scheduleEmail(
       emailData.to,
       emailData.subject,
@@ -72,7 +72,7 @@ export class EmailController {
     if (!emailData.to) {
       throw new BadRequestException('Au moins un ID utilisateur doit être fourni');
     }
-    
+
     return this.mailService.scheduleEmailMinutes(
       emailData.to,
       emailData.subject,
