@@ -126,7 +126,7 @@ export class NotesReminderService {
     const formattedDeadline = deadlineDate.toLocaleDateString('fr-FR');
 
     const notesList = notes.map(note =>
-      `- ${note.subject.label} (Test du ${new Date(note.testDateTime).toLocaleDateString('fr-FR')})`
+      `- ${note.subject.label} (Test du ${new Date(note.testDateTime).toLocaleDateString('fr-FR')})${note.linkTomuss ? `\n  Lien Tomuss: ${note.linkTomuss}` : ''}`
     ).join('\n');
 
     const subject = `Rappel : Notes à déposer avant le ${formattedDeadline}`;
