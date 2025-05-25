@@ -6,7 +6,7 @@
 
 */
 -- AlterTable
-ALTER TABLE `Availability` MODIFY `availabilityLevel` ENUM('LOW', 'MEDIUM', 'HIGHT') NOT NULL DEFAULT 'LOW';
+ALTER TABLE `Availability` MODIFY `availabilityLevel` ENUM('LOW', 'MEDIUM', 'HIGH') NOT NULL DEFAULT 'LOW';
 
 -- CreateIndex
 CREATE UNIQUE INDEX `ResourceApogee_codeApogee_key` ON `ResourceApogee`(`codeApogee`);
