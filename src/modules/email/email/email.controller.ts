@@ -1,4 +1,10 @@
-import { Controller, Post, Body, UseGuards, BadRequestException } from '@nestjs/common';
+import {
+    Controller,
+    Post,
+    Body,
+    UseGuards,
+    BadRequestException,
+} from '@nestjs/common';
 import { MailService } from 'src/utils/mail.service';
 import { AuthBlockGuard } from 'src/modules/common/guards/auth.block.guard';
 
