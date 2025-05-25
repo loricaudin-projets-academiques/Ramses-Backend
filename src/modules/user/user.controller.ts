@@ -42,6 +42,7 @@ export class UserController {
     ) {
         this.addRoleAtUser(roleId, userId);
     }
+
     @Put('/:id/delete/relation/role/:roleId')
     async deleteRoleAtUser(
         @Param('roleId') roleId: number,
@@ -50,12 +51,20 @@ export class UserController {
         this.deleteRoleAtUser(roleId, userId);
     }
 
+    // @Get(':role')
+    // async getUsers(@Param('role') role: String): Promise<User[]> {
+    //     if (role) {
+    //         return this.userService.getUsersByRole(role as Role);
+    //     }
+    //     return this.userService.getAllUsers();
+    // }
+
     @Get(':id/show')
     async getUserById(@Param('id') id: string) {
-        const convertedId = id
+        const convertedId = id;
 
         if (!convertedId) {
-            throw new BadRequestException(`Invalid User ID: ${convertedId}`)
+            throw new BadRequestException(`Invalid User ID: ${convertedId}`);
         }
 
         const result = await this.userService.getUserById(id);
@@ -72,9 +81,8 @@ export class UserController {
     async editUserInfo(
         @Session() session: Record<string, any>,
         @Param('id') id: string,
-        @Body() updateUserDTO: EditUserDTO
+        @Body() updateUserDTO: EditUserDTO,
     ) {
-
         const currentUser = await this.userService.getUserWithSession(session);
         // this.userService.checkPermissions(currentUser, [{
         //     roleToDenied:Role.STUDENT,
@@ -88,7 +96,7 @@ export class UserController {
         // }]);
         // TODO : eliott
         if (updateUserDTO.groupId !== undefined) {
-            await this.userService.editUserGroup(id, updateUserDTO.groupId)
+            await this.userService.editUserGroup(id, updateUserDTO.groupId);
         }
 
         if (updateUserDTO.role !== undefined) {
@@ -97,7 +105,6 @@ export class UserController {
             // if (remapped !== undefined) {
             //     await this.userService.editUserRole(id, remapped);
             // }
-
             // TODO : eliott réécrire
         }
     }
@@ -111,7 +118,7 @@ export class UserController {
     async getConnectedUser(
         @Session() session: Record<string, any>,
         @Body() body: GetUserDTO,
-    ){
+    ) {
         session.casId = body.casId;
         const user = await this.userService.getUserByCasId(body.casId);
         if (user == null) {
@@ -125,16 +132,18 @@ export class UserController {
 
     @Delete('/session_remove')
     async removeCurrentUserSession(@Session() session: Record<string, any>) {
-        await this.userService.removeUserSession(session)
+        await this.userService.removeUserSession(session);
     }
-
 
     @Put(':id')
     async updateUserProfileDescription(
         @Param('id') id: string,
         @Body() updateUserDto: EditUserDTO,
     ): Promise<User> {
-        const user = this.userService.updateUserProfileDescription(id, updateUserDto.profileDescription)
+        const user = this.userService.updateUserProfileDescription(
+            id,
+            updateUserDto.profileDescription,
+        );
 
         return user;
     }
