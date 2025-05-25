@@ -5,7 +5,6 @@ services:
       dockerfile: Dockerfile
     ports:
       - "3000:3000"
-      - "5555:5555"
     command: npm run start:dev
     environment:
       DATABASE_URL: "postgresql://postgres:root@db:5432/ramses_db"
@@ -46,6 +45,21 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+  
+  prisma-studio:
+    image: node:latest
+    environment:
+      DATABASE_URL: "postgresql://postgres:root@db:5432/ramses_db"
+    depends_on:
+      - db
+    working_dir: /app
+    volumes:
+      - .:/app
+    ports:
+      - "5555:5555"
+    networks:
+      - ramses-network
+    command: ["npx", "prisma", "studio"]
 
 volumes:
   postgres_data:

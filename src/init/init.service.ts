@@ -295,6 +295,7 @@ export class InitService {
 
       for (const user of usersData) {
         if (!emailsInDB.includes(user.email) && !casIdInDB.includes(user.casId)) {
+          console.log(user.groupId);
           await this.prisma.user.create({
             data: {
               id: user.id,
@@ -305,9 +306,10 @@ export class InitService {
               casId: user.casId || null,
               dateBorn: user.dateBorn || new Date(),
               resourceCode: user.resourceCode || null,
-              isVacataire: user.isVacataire || false,
-              status: user.status || "active",
               profileDescription: user.profileDescription || null,
+              group: user.groupId
+                ? { connect: { id: parseInt(user.groupId) } }
+                : undefined,
               secondRole: user.secondRoleId
                 ? { connect: { id: user.secondRoleId } }
                 : undefined,

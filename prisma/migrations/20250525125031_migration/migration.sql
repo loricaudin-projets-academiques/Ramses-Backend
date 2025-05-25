@@ -1,7 +1,4 @@
 -- CreateEnum
-CREATE TYPE "Role" AS ENUM ('ADMIN', 'TEACHER', 'STUDENT', 'STAFF');
-
--- CreateEnum
 CREATE TYPE "RoleMessageRgpd" AS ENUM ('ADMIN', 'NOTADMIN');
 
 -- CreateEnum
@@ -26,10 +23,16 @@ CREATE TYPE "ScheduleModificationRequestType" AS ENUM ('MOVE', 'CHANGE', 'DELETE
 CREATE TYPE "Semester" AS ENUM ('AUTOMNE', 'PRINTEMPS', 'ANNEE');
 
 -- CreateEnum
+CREATE TYPE "CompanyTag" AS ENUM ('PARTNER', 'CREATED');
+
+-- CreateEnum
 CREATE TYPE "OfferStatus" AS ENUM ('OPEN', 'FILLED', 'CLOSED', 'CANCELLED');
 
 -- CreateEnum
 CREATE TYPE "OfferContractType" AS ENUM ('INTERNSHIP', 'APPRENTICESHIP');
+
+-- CreateEnum
+CREATE TYPE "Role" AS ENUM ('ADMIN', 'TEACHER', 'STUDENT', 'STAFF');
 
 -- CreateEnum
 CREATE TYPE "StatusCompany" AS ENUM ('RH', 'DIRECTOR', 'CTO');
@@ -54,10 +57,12 @@ CREATE TABLE "User" (
     "role" "Role" NOT NULL,
     "secondRoleId" INTEGER,
     "resourceCode" INTEGER,
-    "isVacataire" BOOLEAN NOT NULL DEFAULT false,
-    "status" TEXT NOT NULL DEFAULT 'active',
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
+    "legalGuardianFirstName" TEXT,
+    "legalGuardianLastName" TEXT,
+    "legalGuardianEmail" TEXT,
+    "legalGuardianPhone" TEXT,
     "groupId" INTEGER,
     "demiGroupId" INTEGER,
     "profileDescription" TEXT,
@@ -223,6 +228,7 @@ CREATE TABLE "Company" (
     "address" TEXT NOT NULL,
     "blacklisted" BOOLEAN NOT NULL DEFAULT false,
     "validated" BOOLEAN NOT NULL,
+    "tags" "CompanyTag"[],
     "created_date" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_date" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
@@ -543,13 +549,13 @@ CREATE UNIQUE INDEX "Competence_nom_key" ON "Competence"("nom");
 CREATE INDEX "_GroupToResourceApogee_B_index" ON "_GroupToResourceApogee"("B");
 
 -- AddForeignKey
-ALTER TABLE "User" ADD CONSTRAINT "User_secondRoleId_fkey" FOREIGN KEY ("secondRoleId") REFERENCES "SecondRole"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-
--- AddForeignKey
 ALTER TABLE "User" ADD CONSTRAINT "User_groupId_fkey" FOREIGN KEY ("groupId") REFERENCES "Group"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "User" ADD CONSTRAINT "User_demiGroupId_fkey" FOREIGN KEY ("demiGroupId") REFERENCES "Group"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "User" ADD CONSTRAINT "User_secondRoleId_fkey" FOREIGN KEY ("secondRoleId") REFERENCES "SecondRole"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Grade" ADD CONSTRAINT "Grade_studentId_fkey" FOREIGN KEY ("studentId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

@@ -126,7 +126,7 @@ export class AdminController {
     ) {
         const user = await this.userService.getUserWithSession(session);
         await this.checkPermission(user);
-        if (!Number(id)) {
+        if (!id) {
             throw new BadRequestException(`Invalid User ID: ${id}`)
         }
         return this.userService.getUserById(id);
@@ -150,7 +150,7 @@ export class AdminController {
     ) {
         const user = await this.userService.getUserWithSession(session);
         await this.checkPermission(user);
-        if (!Number(id)) {
+        if (!id) {
             throw new BadRequestException(`Invalid User ID: ${id}`)
         }
         return this.userService.updateUserAdmin(id, updateUserDTO);
@@ -163,7 +163,7 @@ export class AdminController {
     ) {
         const user = await this.userService.getUserWithSession(session);
         await this.checkPermission(user);
-        if (!Number(id)) {
+        if (!id) {
             throw new BadRequestException(`Invalid User ID: ${id}`)
         }
         return this.userService.deleteUserById(id)
@@ -240,7 +240,7 @@ export class AdminController {
     ) {
         const user = await this.userService.getUserWithSession(session);
         await this.checkPermission(user);
-        if (!Number(id)) {
+        if (!id) {
             throw new BadRequestException(`Invalid Group ID: ${id}`)
         }
         return this.groupeService.getGroupeById(Number(id));
@@ -271,7 +271,7 @@ export class AdminController {
     ) {
         const user = await this.userService.getUserWithSession(session);
         await this.checkPermission(user);
-        if (!Number(id)) {
+        if (!id) {
             throw new BadRequestException(`Invalid Group ID: ${id}`)
         }
         return this.groupeService.updateGroupeById(Number(id), body);
@@ -284,7 +284,7 @@ export class AdminController {
     ) {
         const user = await this.userService.getUserWithSession(session);
         await this.checkPermission(user);
-        if (!Number(id)) {
+        if (!id) {
             throw new BadRequestException(`Invalid Group ID: ${id}`)
         }
         const messages = await this.groupeService.hasEntities(Number(id));
