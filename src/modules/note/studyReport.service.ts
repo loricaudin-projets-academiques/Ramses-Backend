@@ -29,7 +29,7 @@ export class StudyReportService {
     constructor(private readonly mailService: MailService) {
     }
 
-    async generateReports(fileData: StudentData[]) {
+    async generateReports(fileData: StudentData[]): Promise<{message: string}> {
         try {
             const logoBase64 = await this.getLogoAsBase64();
             console.log(`Génération de ${fileData.length} rapports...`);
@@ -46,16 +46,34 @@ export class StudyReportService {
         }
     }
 
+    async generateReportsAsZip(fileData: StudentData[]): Promise<Buffer> {
+        try {
+            const logoBase64 = await this.getLogoAsBase64();
+            console.log(`Génération de ${fileData.length} rapports pour téléchargement...`);
+
+            const zip = new AdmZip();
+
+            // Generate all reports and add them to the zip
+            await Promise.all(fileData.map(async (data) => {
+                const pdfBuffer = await this.generateSingleReportAsBuffer(data, logoBase64);
+                const fileName = `Avis_poursuite_etude_${data["Nom"]}_${data["Prénom"]}_${data["ID"]}.pdf`;
+                zip.addFile(fileName, pdfBuffer);
+            }));
+
+            // Return the zip file as a buffer
+            return zip.toBuffer();
+        } catch (error) {
+            console.error('Error generating reports zip:', error);
+            throw error;
+        }
+    }
+
     async sendReportByMail(fileData: StudentData, pdfBuffer) {
         if (!fileData.Mails_etu) {
             console.log(`Erreur lors de l'envoi du mail, ${fileData.Prénom} n'a pas d'adresse mail.`)
             return;
         }
         console.log(`sending report to ${fileData.Prénom} `)
-
-        const pdfPath = path.join(process.cwd(), `Avis_poursuite_etude_${fileData["Nom"]}_${fileData["Prénom"]}_${fileData["ID"]}.pdf`);
-        fs.writeFileSync(pdfPath, pdfBuffer);
-        console.log(`PDF saved to ${pdfPath}`);
 
         await this.mailService.sendEmailWithAttachment(
             fileData.Mails_etu,

@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Get, Param, ParseIntPipe } from '@nestjs/common';
+import { Controller, Post, Body, Get, Param, ParseIntPipe, Session } from '@nestjs/common';
 import { NotesReminderService } from './notes-reminder.service';
 
 @Controller('notes-reminder')
@@ -43,5 +43,16 @@ export class NotesReminderController {
       status: 'active',
       message: 'Notes reminder service is running',
     };
+  }
+
+  /**
+   * Sends a reminder email for a specific note
+   * @param noteId The ID of the note to send a reminder for
+   */
+  @Post('note/:noteId')
+  async sendNoteReminder(
+    @Param('noteId', ParseIntPipe) noteId: number,
+  ) {
+    return this.notesReminderService.sendNoteReminder(noteId);
   }
 }

@@ -190,15 +190,28 @@ export class NoteController {
         return this.noteService.deleteNoteById(Number(id));
     }
 
-    @Post('studyReport/generate')
+    @Post('studyReport/generate/mail')
     async generateStudyReport(@Body() fileData: StudentData[], @Res() res: Response) {
         try {
-            const zipBuffer = await this.studyReportService.generateReports(fileData);
-            res.setHeader('Content-Type', 'application/zip');
-            res.setHeader('Content-Disposition', 'attachment; filename=rapports-etudiants.zip');
-            res.send(zipBuffer);
+            const result = await this.studyReportService.generateReports(fileData);
+            res.send(result);
         } catch (error) {
             res.status(500).send('Error generating reports: ' + error.message);
+        }
+    }
+
+    @Post('studyReport/generate/download')
+    async generateStudyReportForDownload(@Body() fileData: StudentData[], @Res() res: Response) {
+        try {
+            const zipBuffer = await this.studyReportService.generateReportsAsZip(fileData);
+
+            res.setHeader('Content-Type', 'application/zip');
+            res.setHeader('Content-Disposition', 'attachment; filename=study_reports.zip');
+            res.setHeader('Content-Length', zipBuffer.length);
+
+            res.send(zipBuffer);
+        } catch (error) {
+            res.status(500).send('Error generating reports for download: ' + error.message);
         }
     }
 
