@@ -24,6 +24,10 @@ import { OldPersonalDataModule } from './rgpd/old-personal-data/old-personal-dat
 
 import { AbsenceModule } from './modules/absence/absence.module';
 import { CompanyModule } from './modules/stag-alt/company/company.module';
+import { SemesterModule } from './modules/semester/semester.module';
+import { YearModule } from './modules/year/year.module';
+import { RoleModule } from './modules/role/role.module';
+import { AccessModule } from './modules/access/access.module';
 @Module({
   imports: [
     RessourceModule,
