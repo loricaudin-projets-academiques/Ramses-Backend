@@ -1,4 +1,4 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import { RoomService } from './room.service';
 import { RoomType } from '@prisma/client';
 
@@ -7,7 +7,11 @@ export class RoomController {
   constructor(private readonly roomService: RoomService) {}
   
   @Get('availability')
-  async getAvailableRoom(@Query('start') startDate: Date, @Query('end') endDate: Date, @Query('type') type?: RoomType){
+    async getAvailableRoom(
+        @Query('start') startDate: Date,
+        @Query('end') endDate: Date,
+        @Query('type') type?: RoomType,
+    ) {
     return this.roomService.getAvailableRoom(startDate, endDate, type);
   }
   @Get('')

@@ -12,7 +12,7 @@ export class Availability {
 }
 
 export class CreateAvailability{
-    userId: number;
+    userId: string;
     availability: Availability[];
 }
   

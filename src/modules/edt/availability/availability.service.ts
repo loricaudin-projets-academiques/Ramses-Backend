@@ -83,7 +83,7 @@ export class AvailabilityService {
     });
   }
 
-  async saveManyAvailability(userId: number, data: UpdateAvailabilityDto[]) {
+  async saveManyAvailability(userId: string, data: UpdateAvailabilityDto[]) {
     const user = await this.prisma.user.findUnique({
       where: {
         id: userId

@@ -60,6 +60,6 @@ export class AvailabilityController {
    */
   @Put('save/:userId')
   saveMany(@Param('userId') userId: string, @Body() dto: UpdateAvailabilityDto[]) {
-    return this.availabilityService.saveManyAvailability(parseInt(userId), dto)
+    return this.availabilityService.saveManyAvailability(userId, dto)
   }
 }
