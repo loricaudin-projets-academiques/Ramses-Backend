@@ -80,7 +80,7 @@ export class GroupeController {
     if (!user) {
       return null;
     }
-    await this.groupeService.checkPermission(user);
+    // await this.groupeService.checkPermission(user);
     if (!Number(id)) {
       throw new BadRequestException(`Invalid Group ID: ${id}`)
     }

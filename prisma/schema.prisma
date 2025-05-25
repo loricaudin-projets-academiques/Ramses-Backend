@@ -234,6 +234,7 @@ model Group {
   notes           Note[]           @relation("GroupNotes")
   resourceModules ResourceApogee[]
   User            User[]           @relation("DemiGroupStudents")
+  notesDeadline   DateTime?
 }
 
 model ResourceApogee {

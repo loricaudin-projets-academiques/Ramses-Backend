@@ -270,7 +270,7 @@ export class AdminController {
       @Body() body: UpdateGroupeDto
     ) {
         const user = await this.userService.getUserWithSession(session);
-        await this.checkPermission(user);
+        // await this.checkPermission(user);
         if (!Number(id)) {
             throw new BadRequestException(`Invalid Group ID: ${id}`)
         }
