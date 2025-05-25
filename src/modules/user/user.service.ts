@@ -2,24 +2,28 @@ import {
     ConflictException,
     Injectable,
     NotFoundException,
-    UnauthorizedException,
 } from '@nestjs/common';
-import { Note, Role, User, UserRole } from '@prisma/client';
+import { Role, User } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateUserDTO } from './dto/create-user-dto';
 
 @Injectable()
 export class UserService {
     constructor(private prisma: PrismaService) {}
-
-    
-    // async getAllStudentsWithRole(role: Role): Promise<User[] | null> {
-    //     return this.prisma.user.findMany({
-    //         where: { role: role },
-    //         include: this.getIncludes(),
-    //     });
-    // }
-
+    async getAllUsers(): Promise<User[]> {
+        return this.prisma.user.findMany({});
+    }
+    async getAllUsersByRoleId(roleId: number): Promise<User[]> {
+        return this.prisma.user.findMany({
+            where: {
+                role: {
+                    some: {
+                        id: roleId,
+                    },
+                },
+            },
+        });
+    }
     /**
      * Permet d'obtenir un utilisateur selon son identifiant interne
      * @param id L'idéntifiant interne en ***number***
@@ -28,10 +32,8 @@ export class UserService {
     async getUserById(id: string): Promise<User | null> {
         return this.prisma.user.findUnique({
             where: { id: id },
-            include: this.getIncludes(),
         });
     }
-
     /**
      * Permet d'obtenir un utilisateur selon son identifiant universitaire
      * @param casId l'identifiant universitaire (ex: p123456789, nom.prenom, etc...)
@@ -40,19 +42,6 @@ export class UserService {
     async getUserByCasId(casId: string): Promise<User | null> {
         return this.prisma.user.findUnique({
             where: { casId },
-            include: this.getIncludes(),
-        });
-    }
-
-    /**
-     * Permet de créer et ajouter un utilisateur dans la base de données.
-     * @param data Les données de l'utilisateur (identifiant CAS, nom, email et rôle)
-     * @returns L'utilisateur récemment créé.
-     */
-    async createUser(data: User): Promise<User> {
-        return this.prisma.user.create({
-            data: data,
-            include: this.getIncludes(),
         });
     }
 
@@ -69,13 +58,15 @@ export class UserService {
     }
 
     async getUsersFilter(
-        role?: Role,
+        role?: Role, // Ta grand mère la pute filtre de merde
         groupId?: number,
         take?: number,
     ): Promise<User[]> {
         const filters: Record<string, any> = {};
 
-        if (role) filters.role = role;
+        if (role) {
+            filters.role = role;
+        }
         if (groupId) filters.groupId = groupId;
 
         return this.prisma.user.findMany({
@@ -84,8 +75,53 @@ export class UserService {
             include: this.getIncludes(),
         });
     }
+    async getUserWithSession(
+        session: Record<string, any>,
+    ): Promise<User | null> {
+        const casId = session.casId;
 
-    async editUserRole(userId: string, role: Role) {}
+        if (!casId) {
+            return null;
+        }
+        return await this.getUserByCasId(casId);
+    }
+
+    /**
+     * Permet de créer et ajouter un utilisateur dans la base de données.
+     * @param data Les données de l'utilisateur (identifiant CAS, nom, email et rôle)
+     * @returns L'utilisateur récemment créé.
+     */
+    async createUser(data: User): Promise<User> {
+        return this.prisma.user.create({
+            data: data,
+            include: this.getIncludes(),
+        });
+    }
+
+    async addRoleAtUser(roleId: number, userId: string): Promise<void> {
+        this.prisma.user.update({
+            where: { id: userId },
+            data: {
+                role: {
+                    connect: {
+                        id: roleId,
+                    },
+                },
+            },
+        });
+    }
+    async deleteRoleAtUser(roleId: number, userId: string): Promise<void> {
+        this.prisma.user.update({
+            where: { id: userId },
+            data: {
+                role: {
+                    disconnect: {
+                        id: roleId,
+                    },
+                },
+            },
+        });
+    }
 
     async editUserGroup(userId: string, groupId: number | null) {
         await this.prisma.user.update({
@@ -107,38 +143,8 @@ export class UserService {
         });
     }
 
-    async getUserWithSession(
-        session: Record<string, any>,
-    ): Promise<User | null> {
-        const casId = session.casId;
-
-        if (!casId) {
-            return null;
-        }
-        return await this.getUserByCasId(casId);
-    }
-
     async removeUserSession(session: Record<string, any>): Promise<void> {
         session.casId = undefined;
-    }
-
-    async getAllUsers(): Promise<User[]> {
-        return this.prisma.user.findMany({});
-    }
-
-    async getUsersByRole(role: Role): Promise<User[] | null> {
-        const allUserRole = await this.prisma.userRole.findMany({
-            where: { roleId: role.id },
-        });
-
-        const response = [];
-        allUserRole.forEach((userRole) => {
-            const user = this.prisma.user.findUnique({
-                where: { id: userRole.userId },
-            });
-            response.push(user);
-        });
-        return response;
     }
 
     async deleteUserById(id: string): Promise<User> {
@@ -264,29 +270,6 @@ export class UserService {
             const message = `Erreur : ${error.message}`;
             throw new ConflictException(message);
         }
-    }
-
-    checkPermissions(
-        user: User,
-        rolesToDenied: {
-            roleToDenied: Role;
-            httpException: any;
-            message?: string;
-            idToCheck?: string;
-        }[],
-    ): void {
-        rolesToDenied.forEach((roleToDenied) => {
-            // if (user.role === roleToDenied.roleToDenied) {
-            //     if (roleToDenied.idToCheck) {
-            //         if (roleToDenied.idToCheck !== user.id) {
-            //             throw new roleToDenied.httpException(roleToDenied.message ? roleToDenied.message : 'Vous n\'avez pas accès à cette espace');
-            //         }
-            //     } else {
-            //         throw new roleToDenied.httpException(roleToDenied.message ? roleToDenied.message : 'Vous n\'avez pas accès à cette espace');
-            //     }
-            // }
-            // TODO : eliott
-        });
     }
 
     getIncludes() {

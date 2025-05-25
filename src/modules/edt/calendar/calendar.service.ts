@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import axios from 'axios';
 import { PrismaService } from 'src/prisma/prisma.service';
 import * as ical from 'ical.js';
-import { DateTime } from 'luxon';
+import { addDays } from 'date-fns';
 
 @Injectable()
 export class CalendarService {
@@ -29,8 +29,8 @@ export class CalendarService {
                     console.warn('Événement sans dates trouvées :', vevent);
                     return;
                 }
-                let start = startProp.toString();
-                let end = endProp.toString();
+                const start = startProp.toString();
+                const end = endProp.toString();
 
                 const summary =
                     vevent.getFirstPropertyValue('summary') || 'No title';
@@ -90,6 +90,7 @@ export class CalendarService {
     }
 
     async getEventWithUser(userId: any, role: any): Promise<any[]> {
+        console.log(userId);
         let events = [];
         if (role === 'TEACHER') {
             events = await this.prisma.schedule.findMany({
@@ -127,7 +128,13 @@ export class CalendarService {
             });
 
             events = await this.prisma.schedule.findMany({
-                where: { groupId: group[0].id },
+                where: {
+                    groupId: {
+                        in: group.map((item) => {
+                            return item.id;
+                        }),
+                    },
+                },
                 select: {
                     id: true,
                     courseName: true,
@@ -181,7 +188,7 @@ export class CalendarService {
                 .replace('T', ' ')
                 .replace('Z', '');
 
-            let dateStr = referenceDate.substring(0, 10);
+            const dateStr = referenceDate.substring(0, 10);
 
             let lastEndTime = new Date(`${dateStr} 08:00:00.000`); // Début de la journée
 
@@ -202,7 +209,7 @@ export class CalendarService {
             });
 
             // Ajouter le créneau final si disponible
-            let endOfDay = new Date(`${dateStr} 18:00:00.000`);
+            const endOfDay = new Date(`${dateStr} 18:00:00.000`);
             if (lastEndTime < endOfDay) {
                 freeTimeSlots.push({
                     start: new Date(lastEndTime)
@@ -282,4 +289,156 @@ export class CalendarService {
 
         return modif;
     }
+
+    //#region New
+
+    async getDisponibility(
+        scheduleId: number,
+        startDate: Date,
+        endDate: Date,
+    ): Promise<disponibility[]> {
+        const start = new Date(startDate);
+        start.setUTCHours(0, 0, 1, 0);
+        const end = new Date(endDate);
+        end.setUTCHours(23, 59, 0, 0);
+
+        const schedule = await this.prisma.schedule.findFirst({
+            where: { id: parseInt(scheduleId.toString()) },
+            select: { teacherId: true, groupId: true },
+        });
+
+        if (!schedule) {
+            throw new Error('Schedule not found');
+        }
+
+        const whereClause: any = {
+            startTime: { gte: start, lte: end },
+            OR: [{ groupId: { equals: schedule.groupId } }],
+        };
+
+        if (schedule.teacherId) {
+            whereClause.OR.push({ teacherId: { equals: schedule.teacherId } });
+        }
+
+        const listSchedule = await this.prisma.schedule.findMany({
+            where: whereClause,
+            select: {
+                id: true,
+                courseName: true,
+                startTime: true,
+                endTime: true,
+                codeSchedule: true,
+                room: { select: { name: true } },
+                group: { select: { name: true } },
+                teacher: { select: { firstName: true, lastName: true } },
+            },
+            orderBy: { startTime: 'asc' },
+        });
+
+        //initialisation des disponibility à une liste pleine
+        let listdisponibility: disponibility[] =
+            this.initialiseDisponibility(startDate);
+
+        listSchedule.forEach((element) => {
+            listdisponibility.some((dispo, index) => {
+                if (
+                    element.startTime.toString() === dispo.startTime.toString()
+                ) {
+                    listdisponibility = this.DeleteCrossinSchedule(
+                        index,
+                        listdisponibility,
+                    );
+                    return true;
+                }
+
+                return false;
+            });
+        });
+
+        //recupérer les salle libres
+        // return await this.getAvailableRooms(listdisponibility)
+        return listdisponibility;
+    }
+
+    private initialiseDisponibility(startTime: Date): disponibility[] {
+        const listdisponibility: disponibility[] = [];
+
+        for (let i = 0; i < 5; i++) {
+            const baseDate: Date = addDays(startTime, i);
+
+            for (let y = 0; y < 4; y++) {
+                // Créez une NOUVELLE copie des dates pour chaque créneau
+                const sDate = new Date(baseDate); // Copie de baseDate
+                const eDate = new Date(baseDate);
+
+                // Appliquez les heures initiales
+                sDate.setHours(8 + 2 * y, 0, 0);
+                eDate.setHours(10 + 2 * y, 0, 0);
+
+                if (y >= 2) {
+                    //ajout du cours de 13h30 ou 15h30
+                    const sDate1 = new Date(sDate);
+                    const eDate1 = new Date(eDate);
+                    sDate1.setHours(sDate1.getHours() + 1, 30);
+                    eDate1.setHours(eDate1.getHours() + 1, 30);
+                    const cours1: disponibility = {
+                        startTime: sDate1,
+                        endTime: eDate1,
+                    };
+                    listdisponibility.push(cours1);
+
+                    sDate.setHours(sDate.getHours() + 2, 0);
+                    eDate.setHours(eDate.getHours() + 2, 0);
+                }
+
+                // Ajout de l'objet à la liste
+                const cours: disponibility = {
+                    startTime: sDate,
+                    endTime: eDate,
+                };
+
+                // console.log(cours);
+                listdisponibility.push(cours);
+            }
+        }
+
+        return listdisponibility;
+    }
+
+    private DeleteCrossinSchedule(
+        index: number,
+        list: disponibility[],
+    ): disponibility[] {
+        const start: Date = list[index].startTime;
+        const end: Date = list[index].endTime;
+
+        //si pas le 1er element et croisement avec l'horraire précedent
+        if (
+            index > 0 &&
+            start > list[index - 1].startTime &&
+            start < list[index - 1].endTime
+        ) {
+            //suppression
+            list.splice(index - 1, 1);
+            index -= 1;
+        }
+
+        //tester le suivant
+        if (
+            index < list.length - 1 &&
+            end > list[index + 1].startTime &&
+            end < list[index + 1].endTime
+        ) {
+            list.splice(index + 1, 1);
+        }
+        list.splice(index, 1);
+        return list;
+    }
+
+    //#endregion
+}
+export interface disponibility {
+    startTime: Date;
+    endTime: Date;
+    // room: Room[]
 }

@@ -15,13 +15,14 @@ export class InitController {
         }
     }
 
-    @Delete()
-    async delete() {
-        try {
-            this.initService.delete();
-            return { message: 'Données supprimées avec succès' };
-        } catch (error: any) {
-            throw new Error();
-        }
-    }
+  @Delete()
+  async clear(){
+    // try{
+    //   this.initService.clearDatabase();
+    //   return { message: 'Données supprimées avec succès' };
+    // }
+    // catch(error: any){
+    //   throw new Error(error);
+    // }
+  }
 }

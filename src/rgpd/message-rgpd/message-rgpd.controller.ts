@@ -17,7 +17,7 @@ export class MessageRgpdController {
         @Param('userId', ParseIntPipe) userId: string,
     ): Promise<RetourMessageModel> {
         const role = await this.roleService.getRoleByName('ADMIN');
-        const admin = await this.userService.getUsersByRole(role);
+        const admin = await this.userService.getAllUsersByRoleId(role.id);
         if (admin.length > 0) {
             return await this.messageRgpdService.getAllMessageByUserId(userId);
         } else {

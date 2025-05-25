@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Room, Schedule } from '@prisma/client';
+import { RoomType, Schedule } from '@prisma/client';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 @Injectable()
@@ -14,7 +14,7 @@ export class RoomService {
     hoursPerDay: number = 8;
 
     async getRooms() {
-        const room = await this.prisma.room.findMany();
+        const room = (await this.prisma.room.findMany()) as any;
 
         if (room !== null) {
             return room;
@@ -184,5 +184,21 @@ export class RoomService {
             }
             return parseInt(yearA, 10) - parseInt(yearB, 10);
         });
+    }
+
+    public async getAvailableRoom(start: Date, end: Date, type?: RoomType) {
+        const availableRooms = await this.prisma.room.findMany({
+            where: {
+                NOT: {
+                    Schedule: {
+                        some: {
+                            startTime: { gte: start, lte: end },
+                        },
+                    },
+                },
+                type: type,
+            },
+        });
+        return availableRooms;
     }
 }
