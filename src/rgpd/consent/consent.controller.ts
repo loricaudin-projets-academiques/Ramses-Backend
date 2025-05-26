@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import {
     Controller,
     Get,
@@ -15,20 +16,20 @@ import { ConsentLog } from '@prisma/client';
 export class ConsentController {
     constructor(private consentService: ConsentService) {}
 
-    @Get(':userId')
-    async getByUser(@Param('userId', ParseIntPipe) userId: string) {
-        return await this.consentService.getAllConsentByUser(userId);
-    }
-
     @Get('get-consent-by-purpose/:userId/:typeConsent')
     async getConsentByPurpose(
-        @Param('userId', ParseIntPipe) userId: string,
+        @Param('userId') userId: string,
         @Param('typeConsent', ParseIntPipe) typeConsent: number,
     ): Promise<ConsentLog> {
         return await this.consentService.getConsentByUserIdAndByPurpose(
             userId,
             typeConsent,
         );
+    }
+
+    @Get(':userId')
+    async getByUser(@Param('userId') userId: string) {
+        return await this.consentService.getAllConsentByUser(userId);
     }
 
     @Put('update-many')
@@ -55,7 +56,7 @@ export class ConsentController {
 
     @Post('update-one-consent/:userId/:purposeId/:consented')
     async updateConsentByPurposeId(
-        @Param('userId', ParseIntPipe) userId: string,
+        @Param('userId') userId: string,
         @Param('purposeId', ParseIntPipe) purposeId: number,
         @Param('consented', ParseIntPipe) consented: number,
     ) {

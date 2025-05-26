@@ -8,14 +8,14 @@ export class RgpdLogController {
 
     @Get(':userId')
     async getAllRgpdlogByUserId(
-        @Param('userId', ParseIntPipe) userId: string,
+        @Param('userId') userId: string,
     ): Promise<RgpdLog[]> {
         return await this.rgpdLogService.findAllLogByUserId(userId);
     }
 
     @Get('to-cancel-operation/:userId')
     async getRgpdLogToCancelOperation(
-        @Param('userId', ParseIntPipe) userId: string,
+        @Param('userId') userId: string,
     ): Promise<RgpdLog[]> {
         return await this.rgpdLogService.findRgpdLogWhereStateIsTrue(userId);
     }
