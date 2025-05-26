@@ -1,8 +1,10 @@
 import {Injectable, NotFoundException} from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import {Group, Note, ResourceApogee, Semester} from '@prisma/client';
+import {ExtensionRequestStatus, GradeSubmissionExtensionRequest, Group, Note, ResourceApogee, Semester} from '@prisma/client';
 import {CreateNoteDto} from "./dto/create-note-dto";
 import {GroupeService} from "../group/groupe.service";
+import {CreateExtensionRequestDto} from "./dto/create-extension-request-dto";
+import {UpdateExtensionRequestDto} from "./dto/update-extension-request-dto";
 
 @Injectable()
 export class NoteService {
@@ -189,5 +191,129 @@ export class NoteService {
             },
             subject: true,
         }
+    }
+
+    async createExtensionRequest(data: CreateExtensionRequestDto): Promise<GradeSubmissionExtensionRequest> {
+        const group = await this.prisma.group.findUnique({
+            where: {
+                id: data.groupId
+            }
+        });
+
+        if (!group) {
+            throw new NotFoundException(`Le groupe ${data.groupId} est introuvable.`);
+        }
+
+        // Find the note for the teacher and group
+        const note = await this.prisma.note.findFirst({
+            where: {
+                assignedTeacherId: data.teacherId,
+                groupId: data.groupId
+            }
+        });
+
+        if (!note) {
+            throw new NotFoundException(`Aucune note trouvée pour ce professeur et ce groupe.`);
+        }
+
+        return this.prisma.gradeSubmissionExtensionRequest.create({
+            data: {
+                teacherId: data.teacherId,
+                groupId: data.groupId,
+                currentDeadline: note.depositDateTime,
+                requestedDeadline: new Date(data.requestedDeadline),
+                comment: data.comment,
+                status: ExtensionRequestStatus.PENDING
+            },
+            include: {
+                teacher: true,
+                group: true,
+                admin: true
+            }
+        });
+    }
+
+    async updateExtensionRequest(id: number, data: UpdateExtensionRequestDto): Promise<GradeSubmissionExtensionRequest> {
+        const extensionRequest = await this.prisma.gradeSubmissionExtensionRequest.findUnique({
+            where: {
+                id: id
+            }
+        });
+
+        if (!extensionRequest) {
+            throw new NotFoundException(`La demande d'extension ${id} est introuvable.`);
+        }
+
+        return this.prisma.gradeSubmissionExtensionRequest.update({
+            where: {
+                id: id
+            },
+            data: {
+                status: data.status as ExtensionRequestStatus,
+                adminId: data.adminId,
+                updatedAt: new Date()
+            },
+            include: {
+                teacher: true,
+                group: true,
+                admin: true
+            }
+        });
+    }
+
+    async getExtensionRequestById(id: number): Promise<GradeSubmissionExtensionRequest | null> {
+        return this.prisma.gradeSubmissionExtensionRequest.findUnique({
+            where: { id },
+            include: {
+                teacher: true,
+                group: true,
+                admin: true
+            }
+        });
+    }
+
+    async getExtensionRequestsByTeacher(teacherId: string): Promise<GradeSubmissionExtensionRequest[]> {
+        return this.prisma.gradeSubmissionExtensionRequest.findMany({
+            where: {
+                teacherId: teacherId
+            },
+            include: {
+                teacher: true,
+                group: true,
+                admin: true
+            },
+            orderBy: {
+                createdAt: 'desc'
+            }
+        });
+    }
+
+    async getAllExtensionRequests(): Promise<GradeSubmissionExtensionRequest[]> {
+        return this.prisma.gradeSubmissionExtensionRequest.findMany({
+            include: {
+                teacher: true,
+                group: true,
+                admin: true
+            },
+            orderBy: {
+                createdAt: 'desc'
+            }
+        });
+    }
+
+    async getPendingExtensionRequests(): Promise<GradeSubmissionExtensionRequest[]> {
+        return this.prisma.gradeSubmissionExtensionRequest.findMany({
+            where: {
+                status: ExtensionRequestStatus.PENDING
+            },
+            include: {
+                teacher: true,
+                group: true,
+                admin: true
+            },
+            orderBy: {
+                createdAt: 'desc'
+            }
+        });
     }
 }
