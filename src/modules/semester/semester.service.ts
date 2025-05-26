@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaService } from '../../prisma/prisma.service';
 import { CreateSemesterDto } from './dto/create-semester.dto';
 import { UpdateSemesterDto } from './dto/update-semester.dto';
 
@@ -64,6 +64,21 @@ export class SemesterService {
             data: updateSemesterDto,
         });
     }
+
+    async remove(id: number) {
+        const maquettes = await this.prisma.maquette.findMany({
+            where: { semestre_id: id },
+        });
+
+        for (const maquette of maquettes) {
+            await this.prisma.ressource.deleteMany({
+                where: { maquetteId: maquette.id },
+            });
+        }
+
+        await this.prisma.maquette.deleteMany({
+            where: { semestre_id: id },
+        });
 
     async remove(id: number) {
         const maquettes = await this.prisma.maquette.findMany({

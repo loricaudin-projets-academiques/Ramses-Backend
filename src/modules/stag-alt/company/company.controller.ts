@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 import { Response } from 'express';
 import { CompanyService } from './company.service';
-import { AuthBlockGuard } from 'src/modules/common/guards/auth.block.guard';
+import { AuthBlockGuard } from '../../../modules/common/guards/auth.block.guard';
 import { CreateCompanyDto } from './company.dto';
 import { CreateContactsDto, DeleteContactsDto } from './contact.dto';
 import { StatusCompany } from '@prisma/client';

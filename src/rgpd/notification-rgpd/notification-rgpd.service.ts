@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationRgpd, RoleMessageRgpd, TypeData } from '@prisma/client';
 import { MessageNotifModel } from './dto/message-notif.model';
 import { StateNotif } from '@prisma/client';
 import { OldPersonalDataService } from '../old-personal-data/old-personal-data.service';
 import { RgpdLogService } from '../rgpd-log/rgpd-log.service';
-import { UserService } from 'src/modules/user/user.service';
+import { UserService } from '../../modules/user/user.service';
 
 @Injectable()
 export class NotificationRgpdService {

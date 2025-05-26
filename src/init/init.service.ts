@@ -1,13 +1,13 @@
 /* eslint-disable prettier/prettier */
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaService } from '../prisma/prisma.service';
 import * as fs from 'fs/promises'; // Utilisation de la version asynchrone
-import { CalendarService } from 'src/modules/edt/calendar/calendar.service';
+import { CalendarService } from '../modules/edt/calendar/calendar.service';
 import { DateTime } from 'luxon';
 import { Access, Role, User } from '@prisma/client';
-import { RoleService } from 'src/modules/role/role.service';
-import { AccessService } from 'src/modules/access/access.service';
-import { UserService } from 'src/modules/user/user.service';
+import { RoleService } from '../modules/role/role.service';
+import { AccessService } from '../modules/access/access.service';
+import { UserService } from '../modules/user/user.service';
 
 @Injectable()
 export class InitService {
