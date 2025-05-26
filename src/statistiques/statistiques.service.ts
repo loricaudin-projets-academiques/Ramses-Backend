@@ -19,7 +19,7 @@ export class StatistiquesService {
       where: {
         ...whereClause,
         role: {
-          some: { name: 'TEACHER' },
+          some: { name: 'Professeur' },
         },
       },
       select: {
