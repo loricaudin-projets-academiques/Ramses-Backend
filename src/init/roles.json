@@ -1,7 +1,7 @@
 {
     "roles":
     [
-        {"name":"Admin"},
+        {"name": "Admin"},
         {"name": "Elève"},
         {"name": "Professeur"},
         {"name": "Staff"},
