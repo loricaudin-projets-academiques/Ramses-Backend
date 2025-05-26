@@ -23,7 +23,7 @@ export class CreateEmailTemplateDto {
 
     @IsString()
     @IsOptional()
-    delimiter?: string = "§§";
+    delimiter?: string = '§§';
 }
 
 export class UpdateEmailTemplateDto {

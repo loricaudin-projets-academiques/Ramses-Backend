@@ -1,0 +1,9 @@
+{
+    "access": 
+    [
+        {"name": "consultation absence", "description": "consulter les absence"},
+        {"name": "création absence", "description": "créer absences"},
+        {"name": "acceptation absence", "description": "actpter les absence"},
+        {"name": "rejet absence", "description": "rejeter les absence"}
+    ]
+}

@@ -7,4 +7,4 @@ import { RgpdLogService } from './rgpd-log.service';
     controllers: [RgpdLogController],
     providers: [RgpdLogService, PrismaService],
 })
-export class RgpdLogModule { }
+export class RgpdLogModule {}

@@ -1,12 +1,12 @@
 import { Module } from '@nestjs/common';
 import { SemesterService } from './semester.service';
 import { SemesterController } from './semester.controller';
-import { PrismaModule } from 'src/prisma/prisma.module';
+import { PrismaModule } from '../../prisma/prisma.module';
 
 @Module({
-  imports: [PrismaModule],
-  controllers: [SemesterController],
-  providers: [SemesterService],
-  exports: [SemesterService],
+    imports: [PrismaModule],
+    controllers: [SemesterController],
+    providers: [SemesterService],
+    exports: [SemesterService],
 })
 export class SemesterModule {}

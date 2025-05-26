@@ -1,4 +1,10 @@
-import { IsString, IsOptional, IsEnum, IsBoolean, IsArray } from 'class-validator';
+import {
+    IsString,
+    IsOptional,
+    IsEnum,
+    IsBoolean,
+    IsArray,
+} from 'class-validator';
 import { StatusCompany } from '@prisma/client';
 
 export class CreateContactDto {

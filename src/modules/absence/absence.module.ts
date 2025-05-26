@@ -3,10 +3,9 @@ import { PrismaModule } from '../../prisma/prisma.module';
 import { AbsenceController } from './absence.controller';
 import { AbsenceService } from './absence.service';
 
-
 @Module({
-  imports: [PrismaModule],
-  controllers: [AbsenceController],
-  providers: [AbsenceService],
+    imports: [PrismaModule],
+    controllers: [AbsenceController],
+    providers: [AbsenceService],
 })
 export class AbsenceModule {}

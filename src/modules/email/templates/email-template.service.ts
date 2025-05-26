@@ -1,22 +1,27 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { CreateEmailTemplateDto, UpdateEmailTemplateDto } from './email-template.dto';
+import { PrismaService } from '../../../prisma/prisma.service';
+import {
+    CreateEmailTemplateDto,
+    UpdateEmailTemplateDto,
+} from './email-template.dto';
 import { EmailTemplate } from '@prisma/client';
-import { MailService } from 'src/utils/mail.service';
+import { MailService } from '../../../utils/mail.service';
 
 @Injectable()
 export class EmailTemplateService {
     constructor(
         private prisma: PrismaService,
-        private mailService: MailService
-    ) { }
+        private mailService: MailService,
+    ) {}
 
     /**
      * Crée un nouveau template d'email
      */
-    async create(createTemplateDto: CreateEmailTemplateDto): Promise<EmailTemplate> {
+    async create(
+        createTemplateDto: CreateEmailTemplateDto,
+    ): Promise<EmailTemplate> {
         return this.prisma.emailTemplate.create({
-            data: createTemplateDto
+            data: createTemplateDto,
         });
     }
 
@@ -32,11 +37,13 @@ export class EmailTemplateService {
      */
     async findById(id: number): Promise<EmailTemplate> {
         const template = await this.prisma.emailTemplate.findUnique({
-            where: { id }
+            where: { id },
         });
 
         if (!template) {
-            throw new NotFoundException(`Le template avec l'ID ${id} n'existe pas.`);
+            throw new NotFoundException(
+                `Le template avec l'ID ${id} n'existe pas.`,
+            );
         }
 
         return template;
@@ -47,11 +54,13 @@ export class EmailTemplateService {
      */
     async findByName(name: string): Promise<EmailTemplate> {
         const template = await this.prisma.emailTemplate.findUnique({
-            where: { name }
+            where: { name },
         });
 
         if (!template) {
-            throw new NotFoundException(`Le template avec le nom "${name}" n'existe pas.`);
+            throw new NotFoundException(
+                `Le template avec le nom "${name}" n'existe pas.`,
+            );
         }
 
         return template;
@@ -60,12 +69,15 @@ export class EmailTemplateService {
     /**
      * Met à jour un template d'email
      */
-    async update(id: number, updateTemplateDto: UpdateEmailTemplateDto): Promise<EmailTemplate> {
+    async update(
+        id: number,
+        updateTemplateDto: UpdateEmailTemplateDto,
+    ): Promise<EmailTemplate> {
         const template = await this.findById(id);
 
         return this.prisma.emailTemplate.update({
             where: { id },
-            data: updateTemplateDto
+            data: updateTemplateDto,
         });
     }
 
@@ -76,7 +88,7 @@ export class EmailTemplateService {
         const template = await this.findById(id);
 
         return this.prisma.emailTemplate.delete({
-            where: { id }
+            where: { id },
         });
     }
 
@@ -86,17 +98,24 @@ export class EmailTemplateService {
      * @param variables Un objet avec les valeurs des variables
      * @returns Le contenu du template avec les variables remplacées
      */
-    private replaceVariables(content: string, template: EmailTemplate, variables: Record<string, string>): string {
+    private replaceVariables(
+        content: string,
+        template: EmailTemplate,
+        variables: Record<string, string>,
+    ): string {
         if (!content) return content;
 
         let result = content;
-        const delimiter = template.delimiter || "§§";
+        const delimiter = template.delimiter || '§§';
 
         // Pour chaque variable dans le template
-        template.variables.forEach(varName => {
+        template.variables.forEach((varName) => {
             if (variables[varName] !== undefined) {
                 // Créer un pattern regex pour trouver toutes les occurrences de la variable
-                const pattern = new RegExp(`${delimiter}${varName}${delimiter}`, 'g');
+                const pattern = new RegExp(
+                    `${delimiter}${varName}${delimiter}`,
+                    'g',
+                );
                 // Remplacer toutes les occurrences par la valeur correspondante
                 result = result.replace(pattern, variables[varName]);
             }
@@ -108,76 +127,100 @@ export class EmailTemplateService {
     /**
      * Envoie un email en utilisant un template et en remplaçant les variables
      * @param templateName Nom du template à utiliser
-     * @param to Destinataire(s)
+     * @param to ID utilisateur ou liste d'IDs
      * @param variables Les variables à remplacer dans le template
+     * @param isNotification Si c'est une notification (true) ou un email standard (false)
      * @returns Résultat de l'envoi
      */
     async sendEmailWithTemplate(
         templateName: string,
         to: string | string[],
-        variables: Record<string, string>
+        variables: Record<string, string>,
+        isNotification: boolean = false,
     ): Promise<any> {
         // Récupérer le template
         const template = await this.findByName(templateName);
 
         // Remplacer les variables dans le sujet, le texte et le HTML
-        const subject = this.replaceVariables(template.subject, template, variables);
+        const subject = this.replaceVariables(
+            template.subject,
+            template,
+            variables,
+        );
         const text = this.replaceVariables(template.text, template, variables);
-        const html = template.html ? this.replaceVariables(template.html, template, variables) : undefined;
+        const html = template.html
+            ? this.replaceVariables(template.html, template, variables)
+            : undefined;
 
         // Envoyer l'email
-        return this.mailService.sendSimpleEmail(to, subject, text, html);
+        return this.mailService.sendSimpleEmail(to, subject, text, isNotification, html);
     }
 
     /**
      * Programme l'envoi d'un email avec template pour une date future
      * @param templateName Nom du template à utiliser
-     * @param to Destinataire(s)
+     * @param to ID utilisateur ou liste d'IDs
      * @param variables Les variables à remplacer dans le template
      * @param scheduledTime Date et heure d'envoi
+     * @param isNotification Si c'est une notification (true) ou un email standard (false)
      * @returns Résultat de la programmation
      */
     async scheduleEmailWithTemplate(
         templateName: string,
         to: string | string[],
         variables: Record<string, string>,
-        scheduledTime: Date | number
+        scheduledTime: Date | number,
+        isNotification: boolean = false,
     ): Promise<any> {
         // Récupérer le template
         const template = await this.findByName(templateName);
 
         // Remplacer les variables dans le sujet, le texte et le HTML
-        const subject = this.replaceVariables(template.subject, template, variables);
+        const subject = this.replaceVariables(
+            template.subject,
+            template,
+            variables,
+        );
         const text = this.replaceVariables(template.text, template, variables);
-        const html = template.html ? this.replaceVariables(template.html, template, variables) : undefined;
+        const html = template.html
+            ? this.replaceVariables(template.html, template, variables)
+            : undefined;
 
         // Programmer l'email
-        return this.mailService.scheduleEmail(to, subject, text, scheduledTime, html);
+        return this.mailService.scheduleEmail(to, subject, text, scheduledTime, isNotification, html);
     }
 
     /**
      * Programme l'envoi d'un email avec template dans un nombre spécifié de minutes
      * @param templateName Nom du template à utiliser
-     * @param to Destinataire(s)
+     * @param to ID utilisateur ou liste d'IDs
      * @param variables Les variables à remplacer dans le template
      * @param inMinutes Nombre de minutes avant l'envoi
+     * @param isNotification Si c'est une notification (true) ou un email standard (false)
      * @returns Résultat de la programmation
      */
     async scheduleEmailWithTemplateMinutes(
         templateName: string,
         to: string | string[],
         variables: Record<string, string>,
-        inMinutes: number
+        inMinutes: number,
+        isNotification: boolean = false,
     ): Promise<any> {
         // Récupérer le template
         const template = await this.findByName(templateName);
 
         // Remplacer les variables dans le sujet, le texte et le HTML
-        const subject = this.replaceVariables(template.subject, template, variables);
+        const subject = this.replaceVariables(
+            template.subject,
+            template,
+            variables,
+        );
         const text = this.replaceVariables(template.text, template, variables);
-        const html = template.html ? this.replaceVariables(template.html, template, variables) : undefined;
+        const html = template.html
+            ? this.replaceVariables(template.html, template, variables)
+            : undefined;
 
         // Programmer l'email
-        return this.mailService.scheduleEmailMinutes(to, subject, text, inMinutes, html);
+        return this.mailService.scheduleEmailMinutes(to, subject, text, inMinutes, isNotification, html);
     }
 }
