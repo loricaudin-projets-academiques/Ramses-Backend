@@ -2,17 +2,17 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { MessageRgpdController } from './message-rgpd.controller';
 
 describe('MessageRgpdController', () => {
-  let controller: MessageRgpdController;
+    let controller: MessageRgpdController;
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      controllers: [MessageRgpdController],
-    }).compile();
+    beforeEach(async () => {
+        const module: TestingModule = await Test.createTestingModule({
+            controllers: [MessageRgpdController],
+        }).compile();
 
-    controller = module.get<MessageRgpdController>(MessageRgpdController);
-  });
+        controller = module.get<MessageRgpdController>(MessageRgpdController);
+    });
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
-  });
+    it('should be defined', () => {
+        expect(controller).toBeDefined();
+    });
 });

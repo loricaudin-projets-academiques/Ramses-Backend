@@ -131,7 +131,7 @@ export class UserService {
             data: {
                 groupId: groupId,
             },
-            include: this.getIncludes()
+            include: this.getIncludes(),
         });
     }
 
@@ -139,8 +139,8 @@ export class UserService {
         return this.prisma.user.update({
             where: { id },
             data: data,
-            include: this.getIncludes()
-        })
+            include: this.getIncludes(),
+        });
     }
 
     async removeUserSession(session: Record<string, any>): Promise<void> {
@@ -149,8 +149,8 @@ export class UserService {
 
     async deleteUserById(id: string): Promise<User> {
         return this.prisma.user.delete({
-            where: { id }
-        })
+            where: { id },
+        });
     }
 
     async deleteAllDataUserByUserId(userId: string): Promise<void> {
@@ -191,22 +191,25 @@ export class UserService {
         });
     }
 
-    public async updateLastName(userId: string, lastName: string): Promise<any> {
+    public async updateLastName(
+        userId: string,
+        lastName: string,
+    ): Promise<any> {
         return this.prisma.user.update({
             where: { id: userId },
             data: {
-                lastName: lastName
-            }
-        })
+                lastName: lastName,
+            },
+        });
     }
 
     public async updateEmail(userId: string, email: string): Promise<any> {
         return this.prisma.user.update({
             where: { id: userId },
             data: {
-                email: email
-            }
-        })
+                email: email,
+            },
+        });
     }
 
     public async updateDateBorn(userId: string, dateBorn: Date): Promise<any> {
@@ -214,16 +217,17 @@ export class UserService {
             where: { id: userId },
             data: {
                 dateBorn: new Date(dateBorn),
-            }
-        })
+            },
+        });
     }
     //################################## Methode pour le RGPD ##################################\\
-
 
     async addManyUsersCSV(users: CreateUserDTO[]) {
         try {
             const cleanObject = (obj: CreateUserDTO) =>
-                Object.fromEntries(Object.entries(obj).filter(([k, v]) => v !== null));
+                Object.fromEntries(
+                    Object.entries(obj).filter(([k, v]) => v !== null),
+                );
 
             // @ts-ignore
             const formattedUsers: CreateUserDTO[] = users.map(cleanObject);
@@ -231,33 +235,36 @@ export class UserService {
             // Vérification que l'utilisateur n'existe pas déjà dans la base de données (en regardant l'email et le casId)
             const usersInDB: User[] = await this.prisma.user.findMany({
                 where: {
-                    email: {in: formattedUsers.map(u => u.email)},
-                    casId: {in: formattedUsers.map(u => u.casId)}
+                    email: { in: formattedUsers.map((u) => u.email) },
+                    casId: { in: formattedUsers.map((u) => u.casId) },
                 },
-                include: this.getIncludes()
+                include: this.getIncludes(),
             });
 
-            const emailsInDB = usersInDB.map(u => u.email)
-            const casIdInDB = usersInDB.map(u => u.casId)
+            const emailsInDB = usersInDB.map((u) => u.email);
+            const casIdInDB = usersInDB.map((u) => u.casId);
 
-            let i = 0
+            let i = 0;
             while (i < formattedUsers.length) {
-                if (emailsInDB.includes(formattedUsers[i].email) || casIdInDB.includes(formattedUsers[i].casId)) {
-                    console.log(formattedUsers[i])
-                    formattedUsers.splice(i, 1)
+                if (
+                    emailsInDB.includes(formattedUsers[i].email) ||
+                    casIdInDB.includes(formattedUsers[i].casId)
+                ) {
+                    console.log(formattedUsers[i]);
+                    formattedUsers.splice(i, 1);
                 } else {
-                    i++
+                    i++;
                 }
             }
 
             await this.prisma.user.createMany({
-                data: formattedUsers
+                data: formattedUsers,
             });
             return await this.prisma.user.findMany({
                 where: {
-                    email: {in: formattedUsers.map(u => u.email)}
+                    email: { in: formattedUsers.map((u) => u.email) },
                 },
-                include: this.getIncludes()
+                include: this.getIncludes(),
             });
         } catch (error) {
             const message = `Erreur : ${error.message}`;
@@ -288,7 +295,7 @@ export class UserService {
             receivedMessages: true,
             sentMessages: true,
             role: true,
-        }
+        };
     }
 
     refactorCreateDto(data: CreateUserDTO) {
@@ -312,12 +319,16 @@ export class UserService {
         return data;
     }
 
-
-    async updateUserProfileDescription(id: string, newDescription: string): Promise<User> {
+    async updateUserProfileDescription(
+        id: string,
+        newDescription: string,
+    ): Promise<User> {
         const user = await this.prisma.user.findUnique({ where: { id } });
 
         if (!user) {
-        throw new NotFoundException(`L'utilisateur avec l'ID ${id} n'existe pas !`);
+            throw new NotFoundException(
+                `L'utilisateur avec l'ID ${id} n'existe pas !`,
+            );
         }
 
         return this.prisma.user.update({
@@ -325,7 +336,4 @@ export class UserService {
             data: { profileDescription: newDescription },
         });
     }
-
-
-
 }

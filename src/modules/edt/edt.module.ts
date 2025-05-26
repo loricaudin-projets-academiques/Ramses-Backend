@@ -8,14 +8,14 @@ import { RoomModule } from './room/room.module';
 import { DynamicScheduleModule } from './dynamic-schedule/dynamic-schedule.module';
 
 @Module({
-  imports: [
-    ScheduleModule,
-    CourseModule,
-    GroupModule,
-    AvailabilityModule,
-    CalendarModule,
-    RoomModule,
-    DynamicScheduleModule,
-  ],
+    imports: [
+        ScheduleModule,
+        CourseModule,
+        GroupModule,
+        AvailabilityModule,
+        CalendarModule,
+        RoomModule,
+        DynamicScheduleModule,
+    ],
 })
 export class EdtModule {}

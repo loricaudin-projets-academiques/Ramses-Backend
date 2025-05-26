@@ -5,8 +5,8 @@ import {
     UseGuards,
     BadRequestException,
 } from '@nestjs/common';
-import { MailService } from 'src/utils/mail.service';
-import { AuthBlockGuard } from 'src/modules/common/guards/auth.block.guard';
+import { MailService } from '../../../utils/mail.service';
+import { AuthBlockGuard } from '../../../modules/common/guards/auth.block.guard';
 
 class SendEmailDto {
   to: string | string[]; // Un ID utilisateur ou une liste d'IDs
@@ -17,17 +17,21 @@ class SendEmailDto {
 }
 
 class ScheduleEmailDto extends SendEmailDto {
-  scheduledTime: string | number;
+    scheduledTime: string | number;
 }
 
 class ScheduleEmailMinutesDto extends SendEmailDto {
-  minutes: number;
+    minutes: number;
 }
 
 @Controller('emails')
 @UseGuards(AuthBlockGuard)
 export class EmailController {
+<<<<<<< HEAD
   constructor(private readonly mailService: MailService) { }
+=======
+    constructor(private readonly mailService: MailService) {}
+>>>>>>> c2020e7245fe7132f051eda4ad9d4d9541b5e546
 
   /**
    * Envoie un email simple immédiatement
