@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { YearService } from './year.service';
 import { YearController } from './year.controller';
-import { PrismaModule } from 'src/prisma/prisma.module';
+import { PrismaModule } from '../../prisma/prisma.module';
 
 @Module({
     imports: [PrismaModule],

@@ -1,11 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaService } from '../../../prisma/prisma.service';
 import {
     CreateEmailTemplateDto,
     UpdateEmailTemplateDto,
 } from './email-template.dto';
 import { EmailTemplate } from '@prisma/client';
-import { MailService } from 'src/utils/mail.service';
+import { MailService } from '../../../utils/mail.service';
 
 @Injectable()
 export class EmailTemplateService {

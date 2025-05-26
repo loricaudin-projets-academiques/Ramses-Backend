@@ -1,5 +1,6 @@
+/* eslint-disable prettier/prettier */
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaService } from '../../prisma/prisma.service';
 import { ConsentAvailable } from './dto/consent-available.model';
 import { RgpdLogService } from '../rgpd-log/rgpd-log.service';
 import { CreateRgpdLogModel } from '../rgpd-log/dto/createRgpdLog.model';
