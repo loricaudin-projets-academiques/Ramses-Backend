@@ -27,11 +27,7 @@ class ScheduleEmailMinutesDto extends SendEmailDto {
 @Controller('emails')
 @UseGuards(AuthBlockGuard)
 export class EmailController {
-<<<<<<< HEAD
   constructor(private readonly mailService: MailService) { }
-=======
-    constructor(private readonly mailService: MailService) {}
->>>>>>> c2020e7245fe7132f051eda4ad9d4d9541b5e546
 
   /**
    * Envoie un email simple immédiatement

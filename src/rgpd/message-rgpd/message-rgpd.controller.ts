@@ -5,7 +5,6 @@ import { UserService } from '../../modules/user/user.service';
 import { RetourMessageModel } from './dto/retour-message.model';
 import { RoleService } from 'src/modules/role/role.service';
 import { Role } from '@prisma/client';
-import { RoleService } from '../../modules/role/role.service';
 
 @Controller('message-rgpd')
 export class MessageRgpdController {
