@@ -15,8 +15,8 @@ export class MailService {
     private prisma: PrismaService,
     private configService: ConfigService,
   ) {
-    const apiKey = this.configService.get<string>('MAILGUN_API_KEY');
-    const domain = this.configService.get<string>('MAILGUN_DOMAIN');
+    const apiKey = this.configService.get<string>('MAILGUN_API_KEY') || "09384ba0764c46de7915a2fb9ec5d667-e71583bb-c1ff2b42";
+    const domain = this.configService.get<string>('MAILGUN_DOMAIN') || "mg.ramses12.site";
     const fromEmail = this.configService.get<string>('MAILGUN_FROM_EMAIL') || 'noreply@ramses.site';
     const fromName = this.configService.get<string>('MAILGUN_FROM_NAME') || 'Ramses';
 

@@ -3,12 +3,12 @@
         {
             "id": "9113",
             "nom": "S04 - Petite salle de réunion",
-            "type": "AUTRE"
+            "type": "CLASSROOM"
         },
         {
             "id": "126",
             "nom": "S18 - TP Réseau",
-            "type": "RESEAU"
+            "type": "COMPUTER_LAB"
         },
         {
             "id": "134",
@@ -18,7 +18,7 @@
         {
             "id": "132",
             "nom": "S23 - TP réseau",
-            "type": "RESEAU"
+            "type": "COMPUTER_LAB"
         },
         {
             "id": "118",
