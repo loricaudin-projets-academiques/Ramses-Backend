@@ -192,6 +192,7 @@ model Schedule {
   ressourceId                 Int?
   course                      Course?                       @relation(fields: [courseId], references: [id])
   validate                    Boolean                       @default(false)
+  isActual                    Boolean                       @default(true)
   ScheduleModificationRequest ScheduleModificationRequest[]
 
   TicketNewLesson Ticket[] @relation("NewLesson")

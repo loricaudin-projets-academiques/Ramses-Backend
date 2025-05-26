@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
+import { Body, Controller, Get, Post, Put, Query } from '@nestjs/common';
 import { TicketService } from './ticket.service';
 import { Prisma, TicketStatus } from '@prisma/client';
 

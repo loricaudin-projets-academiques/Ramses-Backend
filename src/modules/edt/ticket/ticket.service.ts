@@ -62,10 +62,41 @@ export class TicketService {
   }
 
   async updateStatus(ticket_id: number, status: TicketStatus) {
+    // D'abord, récupérer le ticket pour accéder à ses relations
+    const ticket = await this.prisma.ticket.findUnique({
+      where: { id: ticket_id },
+      include: {
+        old_lesson: true,
+        new_lesson: true,
+      },
+    });
+
+    if (!ticket) {
+      throw new Error(`Le ticket avec l'ID ${ticket_id} n'existe pas.`);
+    }
+
+    // Si le ticket est validé, mettre à jour les status des leçons
+    if (status === 'validated') {
+      // Mettre à jour la leçon d'origine (old_lesson)
+      await this.prisma.schedule.update({
+        where: { id: ticket.old_lesson_id },
+        data: { isActual: false },
+      });
+
+      // Si une nouvelle leçon est définie, la mettre à jour aussi
+      if (ticket.new_lesson_id) {
+        await this.prisma.schedule.update({
+          where: { id: ticket.new_lesson_id },
+          data: { isActual: true },
+        });
+      }
+    }
+
+    // Mettre à jour le statut du ticket
     return await this.prisma.ticket.update({
       where: { id: ticket_id },
       data: {
-        status: status,
+        status,
         updated_date: new Date(),
       },
     });
