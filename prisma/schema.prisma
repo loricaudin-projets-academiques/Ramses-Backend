@@ -109,6 +109,8 @@ model User {
   jobs             Job[]
 
   ScheduleModificationRequest ScheduleModificationRequest[]
+  teacherExtensionRequests    GradeSubmissionExtensionRequest[] @relation("TeacherExtensionRequests")
+  adminExtensionRequests      GradeSubmissionExtensionRequest[] @relation("AdminExtensionRequests")
   profileDescription          String?
 }
 
@@ -236,6 +238,8 @@ model Group {
   notes           Note[]           @relation("GroupNotes")
   resourceModules ResourceApogee[]
   User            User[]           @relation("DemiGroupStudents")
+  notesDeadline   DateTime?
+  extensionRequests GradeSubmissionExtensionRequest[]
 }
 
 model ResourceApogee {
@@ -567,6 +571,28 @@ enum StatusCompany {
   RH
   DIRECTOR
   CTO
+}
+
+enum ExtensionRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model GradeSubmissionExtensionRequest {
+  id                Int                   @id @default(autoincrement())
+  teacher           User                  @relation("TeacherExtensionRequests", fields: [teacherId], references: [id])
+  teacherId         String
+  group             Group                 @relation(fields: [groupId], references: [id])
+  groupId           Int
+  currentDeadline   DateTime
+  requestedDeadline DateTime
+  comment           String                @db.Text
+  status            ExtensionRequestStatus @default(PENDING)
+  admin             User?                 @relation("AdminExtensionRequests", fields: [adminId], references: [id])
+  adminId           String?
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
 }
 
 model Years {

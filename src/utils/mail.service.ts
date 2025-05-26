@@ -162,4 +162,49 @@ export class MailService {
     const scheduledTime = new Date(now.getTime() + minutes * 60000);
     return this.scheduleEmail(to, subject, text, scheduledTime, isNotification, html);
   }
+
+    /**
+     * Envoi un email avec un fichier attaché
+     * @param to Destinataire
+     * @param subject Sujet
+     * @param text Contenu texte
+     * @param attachment Fichier
+     * @param filename Nom du fichier
+     * @returns
+     */
+    async sendEmailWithAttachment(
+        to: string | string[],
+        subject: string,
+        text: string,
+        attachment: Buffer,
+        filename: string
+    ): Promise<any> {
+        try {
+            const toAddresses = Array.isArray(to) ? to.join(',') : to;
+            console.log(`Sending email to ${toAddresses}`);
+
+            // Créer une pièce jointe conforme
+            const fileAttachment = {
+                filename,
+                data: attachment,
+                contentType: 'application/pdf'
+            };
+
+            const messageData: any = {
+                from: `${this.fromName} <${this.fromEmail}>`,
+                to: toAddresses,
+                subject,
+                text,
+                attachment: [fileAttachment]
+            };
+
+            const result = await this.mailgun.messages.create(this.domain, messageData);
+            console.log(`Email with attachment sent to ${toAddresses}`);
+            return result;
+        } catch (error) {
+            console.error('Failed to send email with attachment:', error);
+            throw new Error(`Failed to send email: ${(error as Error).message}`);
+        }
+    }
+
 }

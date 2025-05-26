@@ -1,8 +1,4 @@
-import {
-    Injectable,
-    NotFoundException,
-    UnauthorizedException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { Group, Role, User } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateGroupeDto } from './dto/create-groupe-dto';
@@ -15,7 +11,8 @@ export class GroupeService {
     constructor(
         private prisma: PrismaService,
         private readonly userService: UserService,
-    ) {}
+    ) {
+    }
 
     async getGroupeById(id: number): Promise<Group> {
         return this.prisma.group.findUnique({
@@ -38,8 +35,9 @@ export class GroupeService {
         });
     }
 
-    async updateGroupeById(id: number, data: CreateGroupeDto): Promise<Group> {
-        data = this.refactorCreateDto(data);
+    async updateGroupeById(id: number, data: UpdateGroupeDto): Promise<Group> {
+        data = this.refactorUpdateDto(data);
+        console.log(data);
         return this.prisma.group.update({
             where: { id },
             data,
@@ -67,7 +65,7 @@ export class GroupeService {
             throw new NotFoundException(`Le groupe id ${groupId} n'existe pas`);
         }
         const res: {
-            message: string;
+            message: string,
         }[] = [];
         for (const note of group.notes) {
             res.push({
@@ -108,9 +106,7 @@ export class GroupeService {
             where: { groupId },
             select: { courseName: true },
         });
-        const liste_courseName = schedules.map(
-            (schedule) => schedule.courseName,
-        );
+        const liste_courseName = schedules.map(schedule => schedule.courseName);
         const liste_resources = [];
         for (let i = 0; i < liste_courseName.length; i++) {
             const resources = await this.prisma.resourceApogee.findMany({
@@ -122,10 +118,12 @@ export class GroupeService {
             });
 
             for (let j = 0; j < resources.length; j++) {
+
                 if (!liste_resources.includes(resources[j].label)) {
                     liste_resources.push(resources[j].label);
                 }
             }
+
         }
 
         return liste_resources;
@@ -147,4 +145,23 @@ export class GroupeService {
         }
         return data;
     }
+
+    refactorUpdateDto(data: UpdateGroupeDto): Partial<UpdateGroupeDto> {
+        const result: Partial<UpdateGroupeDto> = {};
+
+        if (data.name !== undefined) {
+            result.name = data.name;
+        }
+
+        if (data.semester !== undefined) {
+            result.semester = data.semester;
+        }
+
+        if (data.notesDeadline !== undefined) {
+            result.notesDeadline = new Date(data.notesDeadline).toISOString();
+        }
+
+        return result;
+    }
+
 }
