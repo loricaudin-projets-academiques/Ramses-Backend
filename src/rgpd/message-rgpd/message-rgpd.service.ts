@@ -11,7 +11,7 @@ export class MessageRgpdService {
     constructor(
         private prismaService: PrismaService,
         private userService: UserService,
-        private roleController: RoleService
+        private roleController: RoleService,
     ) {}
     private firstMessageWarning: { id: number; message: string }[] = [
         {

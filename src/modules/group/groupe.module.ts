@@ -5,8 +5,8 @@ import { PrismaModule } from '../../prisma/prisma.module';
 import { UserService } from '../user/user.service';
 
 @Module({
-  imports: [PrismaModule],
-  providers: [GroupeService, UserService],
-  controllers: [GroupeController]
+    imports: [PrismaModule],
+    providers: [GroupeService, UserService],
+    controllers: [GroupeController],
 })
 export class GroupeModule {}

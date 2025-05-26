@@ -4,9 +4,9 @@ import { PlanificationController } from './planification.controller';
 import { PrismaModule } from 'src/prisma/prisma.module';
 
 @Module({
-  imports: [PrismaModule],
-  controllers: [PlanificationController],
-  providers: [PlanificationService],
-  exports: [PlanificationService],
+    imports: [PrismaModule],
+    controllers: [PlanificationController],
+    providers: [PlanificationService],
+    exports: [PlanificationService],
 })
 export class PlanificationModule {}

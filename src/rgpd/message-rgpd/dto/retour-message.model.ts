@@ -1,7 +1,7 @@
-import { MessageRgpd } from "@prisma/client";
+import { MessageRgpd } from '@prisma/client';
 
 export interface RetourMessageModel {
-    state: boolean,
-    message: string,
-    value: MessageRgpd | undefined | MessageRgpd[]
+    state: boolean;
+    message: string;
+    value: MessageRgpd | undefined | MessageRgpd[];
 }

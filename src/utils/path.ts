@@ -1,3 +1,3 @@
 import { join } from 'path';
 
-export const projectPath = (...paths: string[]) => join("./", ...paths);
+export const projectPath = (...paths: string[]) => join('./', ...paths);

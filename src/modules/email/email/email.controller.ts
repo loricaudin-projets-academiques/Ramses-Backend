@@ -17,17 +17,17 @@ class SendEmailDto {
 }
 
 class ScheduleEmailDto extends SendEmailDto {
-  scheduledTime: string | number;
+    scheduledTime: string | number;
 }
 
 class ScheduleEmailMinutesDto extends SendEmailDto {
-  minutes: number;
+    minutes: number;
 }
 
 @Controller('emails')
 @UseGuards(AuthBlockGuard)
 export class EmailController {
-  constructor(private readonly mailService: MailService) {}
+    constructor(private readonly mailService: MailService) {}
 
   /**
    * Envoie un email simple immédiatement

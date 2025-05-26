@@ -1,11 +1,14 @@
 import {
     BadRequestException,
     Body,
-    Controller, Delete,
-    Get, NotFoundException,
+    Controller,
+    Delete,
+    Get,
+    NotFoundException,
     Param,
     Post,
-    Put, Query,
+    Put,
+    Query,
     Session,
     UnauthorizedException,
 } from '@nestjs/common';
@@ -26,7 +29,7 @@ export class AdminController {
         private readonly userService: UserService,
         private readonly noteService: NoteService,
         private readonly groupeService: GroupeService,
-        private readonly resourceApogeeService: ResourceApogeeService
+        private readonly resourceApogeeService: ResourceApogeeService,
     ) {}
 
     @Get('notes')
@@ -37,7 +40,7 @@ export class AdminController {
         const user = await this.userService.getUserWithSession(session);
         // await this.checkPermission(user);
         // TODO : eliott
-        count = !(count == "false" || count == undefined);
+        count = !(count == 'false' || count == undefined);
         return this.noteService.getAllNotes(count);
     }
 
@@ -49,15 +52,23 @@ export class AdminController {
         const user = await this.userService.getUserWithSession(session);
         // await this.checkPermission(user);
         // TODO : eliott
-        const group = await this.groupeService.getGroupeById(Number(createNoteDto.groupId));
+        const group = await this.groupeService.getGroupeById(
+            Number(createNoteDto.groupId),
+        );
         if (!group) {
-            throw new NotFoundException(`Le groupe ${createNoteDto.groupId} est introuvable.`)
+            throw new NotFoundException(
+                `Le groupe ${createNoteDto.groupId} est introuvable.`,
+            );
         }
-        const teacher = await this.userService.getUserById(createNoteDto.assignedTeacherId);
+        const teacher = await this.userService.getUserById(
+            createNoteDto.assignedTeacherId,
+        );
         if (!teacher) {
-            throw new NotFoundException(`Le professeur ${createNoteDto.assignedTeacherId} est introuvable.`)
+            throw new NotFoundException(
+                `Le professeur ${createNoteDto.assignedTeacherId} est introuvable.`,
+            );
         }
-        return this.noteService.createNote(createNoteDto)
+        return this.noteService.createNote(createNoteDto);
     }
     @Put('note/:id')
     async updateNote(
@@ -69,15 +80,23 @@ export class AdminController {
         // await this.checkPermission(user);
         // TODO : eliott
         if (!Number(id)) {
-            throw new BadRequestException(`Invalid Note ID: ${id}`)
+            throw new BadRequestException(`Invalid Note ID: ${id}`);
         }
-        const group = await this.groupeService.getGroupeById(updateNoteDTO.groupId);
+        const group = await this.groupeService.getGroupeById(
+            updateNoteDTO.groupId,
+        );
         if (!group) {
-            throw new NotFoundException(`Le groupe ${updateNoteDTO.groupId} est introuvable.`)
+            throw new NotFoundException(
+                `Le groupe ${updateNoteDTO.groupId} est introuvable.`,
+            );
         }
-        const teacher = await this.userService.getUserById(updateNoteDTO.assignedTeacherId);
+        const teacher = await this.userService.getUserById(
+            updateNoteDTO.assignedTeacherId,
+        );
         if (!teacher) {
-            throw new NotFoundException(`Le professeur ${updateNoteDTO.assignedTeacherId} est introuvable.`)
+            throw new NotFoundException(
+                `Le professeur ${updateNoteDTO.assignedTeacherId} est introuvable.`,
+            );
         }
         return this.noteService.updateNote(Number(id), updateNoteDTO);
     }
@@ -85,28 +104,28 @@ export class AdminController {
     @Get('note/:id')
     async getNoteById(
         @Session() session: Record<string, any>,
-        @Param('id') id: string
+        @Param('id') id: string,
     ) {
         const user = await this.userService.getUserWithSession(session);
         // await this.checkPermission(user);
         // TODO : eliott
         if (!Number(id)) {
-            throw new BadRequestException(`Invalid User ID: ${id}`)
+            throw new BadRequestException(`Invalid User ID: ${id}`);
         }
         return this.noteService.getNoteById(Number(id));
     }
     @Delete('note/:id')
     async deleteNote(
         @Session() session: Record<string, any>,
-        @Param('id') id: string
+        @Param('id') id: string,
     ) {
         const user = await this.userService.getUserWithSession(session);
         // await this.checkPermission(user);
         // TODO : eliott
         if (!Number(id)) {
-            throw new BadRequestException(`Invalid Note ID: ${id}`)
+            throw new BadRequestException(`Invalid Note ID: ${id}`);
         }
-        return this.noteService.deleteNoteById(Number(id))
+        return this.noteService.deleteNoteById(Number(id));
     }
 
     @Get('users')
@@ -120,17 +139,16 @@ export class AdminController {
         return this.userService.getAllUsersByRoleId(role.id);
     }
 
-
     @Get('user/:id')
     async getUserByIdAdmin(
         @Session() session: Record<string, any>,
-        @Param('id') id: string
+        @Param('id') id: string,
     ) {
         const user = await this.userService.getUserWithSession(session);
         // await this.checkPermission(user);
         // TODO : eliott
         if (!Number(id)) {
-            throw new BadRequestException(`Invalid User ID: ${id}`)
+            throw new BadRequestException(`Invalid User ID: ${id}`);
         }
         return this.userService.getUserById(id);
     }
@@ -143,7 +161,7 @@ export class AdminController {
         const user = await this.userService.getUserWithSession(session);
         // await this.checkPermission(user);
         // TODO : eliott
-        return this.userService.createUser(createUserDTO)
+        return this.userService.createUser(createUserDTO);
     }
 
     @Put('user/:id')
@@ -156,7 +174,7 @@ export class AdminController {
         // await this.checkPermission(user);
         // TODO : eliott
         if (!Number(id)) {
-            throw new BadRequestException(`Invalid User ID: ${id}`)
+            throw new BadRequestException(`Invalid User ID: ${id}`);
         }
         return this.userService.updateUserAdmin(id, updateUserDTO);
     }
@@ -164,43 +182,43 @@ export class AdminController {
     @Delete('user/:id')
     async deleteUser(
         @Session() session: Record<string, any>,
-        @Param('id') id: string
-    ) {
-        const user = await this.userService.getUserWithSession(session);
-        // await this.checkPermission(user);
-        // TODO : eliott
-        if (!Number(id)) {
-            throw new BadRequestException(`Invalid User ID: ${id}`)
-        }
-        return this.userService.deleteUserById(id)
-    }
-
-    @Get('group/:id')
-    async getGroupeByIdAdmin(
-      @Session() session: Record<string, any>,
         @Param('id') id: string,
     ) {
         const user = await this.userService.getUserWithSession(session);
         // await this.checkPermission(user);
         // TODO : eliott
         if (!Number(id)) {
-            throw new BadRequestException(`Invalid Group ID: ${id}`)
+            throw new BadRequestException(`Invalid User ID: ${id}`);
+        }
+        return this.userService.deleteUserById(id);
+    }
+
+    @Get('group/:id')
+    async getGroupeByIdAdmin(
+        @Session() session: Record<string, any>,
+        @Param('id') id: string,
+    ) {
+        const user = await this.userService.getUserWithSession(session);
+        // await this.checkPermission(user);
+        // TODO : eliott
+        if (!Number(id)) {
+            throw new BadRequestException(`Invalid Group ID: ${id}`);
         }
         return this.groupeService.getGroupeById(Number(id));
     }
 
     @Get('groups')
-    async getGroupsAdmin(@Session() session: Record<string, any>,) {
+    async getGroupsAdmin(@Session() session: Record<string, any>) {
         const user = await this.userService.getUserWithSession(session);
         // await this.checkPermission(user, [Role.TEACHER]);
         // TODO : eliott
-        return this.groupeService.getAllGroupes()
+        return this.groupeService.getAllGroupes();
     }
 
     @Post('group')
     async createGroupAdmin(
-      @Session() session: Record<string, any>,
-      @Body() body: CreateGroupeDto,
+        @Session() session: Record<string, any>,
+        @Body() body: CreateGroupeDto,
     ) {
         const user = await this.userService.getUserWithSession(session);
         // await this.checkPermission(user);
@@ -210,33 +228,34 @@ export class AdminController {
 
     @Put('group/:id')
     async updateGroupeByIdAdmin(
-      @Session() session: Record<string, any>,
-      @Param('id') id: string,
-      @Body() body: UpdateGroupeDto
+        @Session() session: Record<string, any>,
+        @Param('id') id: string,
+        @Body() body: UpdateGroupeDto,
     ) {
         const user = await this.userService.getUserWithSession(session);
         // await this.checkPermission(user);
         // TODO : eliott
         if (!Number(id)) {
-            throw new BadRequestException(`Invalid Group ID: ${id}`)
+            throw new BadRequestException(`Invalid Group ID: ${id}`);
         }
         return this.groupeService.updateGroupeById(Number(id), body);
     }
 
     @Delete('group/:id')
     async deleteGroupeByIdAdmin(
-      @Session() session: Record<string, any>,
-      @Param('id') id: string,
+        @Session() session: Record<string, any>,
+        @Param('id') id: string,
     ) {
         const user = await this.userService.getUserWithSession(session);
         // await this.checkPermission(user);
         // TODO : eliott
         if (!Number(id)) {
-            throw new BadRequestException(`Invalid Group ID: ${id}`)
+            throw new BadRequestException(`Invalid Group ID: ${id}`);
         }
         const messages = await this.groupeService.hasEntities(Number(id));
         if (messages.length > 0) {
-            let messageException = '<i class="fa-solid fa-triangle-exclamation"></i> Ce groupe est déjà lié à:';
+            let messageException =
+                '<i class="fa-solid fa-triangle-exclamation"></i> Ce groupe est déjà lié à:';
             for (const message of messages) {
                 messageException += `<br>${message.message}`;
             }
@@ -258,9 +277,7 @@ export class AdminController {
     }
 
     @Get('resource-apogees')
-    async getResourceApogees(
-        @Session() session: Record<string, any>,
-    ) {
+    async getResourceApogees(@Session() session: Record<string, any>) {
         const user = await this.userService.getUserWithSession(session);
         // await this.checkPermission(user, [Role.TEACHER]);
         // TODO : eliott
@@ -289,6 +306,4 @@ export class AdminController {
     //     }
 
     // }
-
-
 }

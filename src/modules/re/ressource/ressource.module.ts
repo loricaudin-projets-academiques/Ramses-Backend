@@ -4,9 +4,9 @@ import { RessourceController } from './ressource.controller';
 import { PrismaModule } from 'src/prisma/prisma.module';
 
 @Module({
-  imports: [PrismaModule],
-  controllers: [RessourceController],
-  providers: [RessourceService],
-  exports: [RessourceService],
+    imports: [PrismaModule],
+    controllers: [RessourceController],
+    providers: [RessourceService],
+    exports: [RessourceService],
 })
 export class RessourceModule {}

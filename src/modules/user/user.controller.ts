@@ -9,10 +9,7 @@ import {
     Param,
     Post,
     Put,
-    Query,
-    Req,
     Session,
-    UnauthorizedException,
     UseGuards,
 } from '@nestjs/common';
 import { User } from '@prisma/client';

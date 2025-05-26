@@ -4,9 +4,9 @@ import { YearController } from './year.controller';
 import { PrismaModule } from 'src/prisma/prisma.module';
 
 @Module({
-  imports: [PrismaModule],
-  controllers: [YearController],
-  providers: [YearService],
-  exports: [YearService],
+    imports: [PrismaModule],
+    controllers: [YearController],
+    providers: [YearService],
+    exports: [YearService],
 })
 export class YearModule {}

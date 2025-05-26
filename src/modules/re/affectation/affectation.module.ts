@@ -4,9 +4,9 @@ import { AffectationController } from './affectation.controller';
 import { PrismaModule } from 'src/prisma/prisma.module';
 
 @Module({
-  imports: [PrismaModule],
-  controllers: [AffectationController],
-  providers: [AffectationService],
-  exports: [AffectationService],
+    imports: [PrismaModule],
+    controllers: [AffectationController],
+    providers: [AffectationService],
+    exports: [AffectationService],
 })
 export class AffectationModule {}

@@ -2,17 +2,17 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { AbsenceService } from './absence.service';
 
 describe('AbsenceService', () => {
-  let service: AbsenceService;
+    let service: AbsenceService;
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      providers: [AbsenceService],
-    }).compile();
+    beforeEach(async () => {
+        const module: TestingModule = await Test.createTestingModule({
+            providers: [AbsenceService],
+        }).compile();
 
-    service = module.get<AbsenceService>(AbsenceService);
-  });
+        service = module.get<AbsenceService>(AbsenceService);
+    });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
+    it('should be defined', () => {
+        expect(service).toBeDefined();
+    });
 });
