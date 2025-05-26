@@ -9,7 +9,7 @@ export class NotificationRgpdController {
 
     @Get('notification-user/:userId')
     public async getAllNotificationRgpdForUser(
-        @Param('userId', ParseIntPipe) userId: string,
+        @Param('userId') userId: string,
     ): Promise<NotificationRgpd[]> {
         return this.notificationRgpdService.getAllNotificationRgpdForUser(
             userId,
@@ -18,7 +18,7 @@ export class NotificationRgpdController {
 
     @Get('notification-admin/:userId')
     public async getAllNotificationRgpdForAdmin(
-        @Param('userId', ParseIntPipe) userId: string,
+        @Param('userId') userId: string,
     ): Promise<NotificationRgpd[]> {
         return this.notificationRgpdService.getAllNotificationRgpdForAdmin(
             userId,
@@ -27,7 +27,7 @@ export class NotificationRgpdController {
 
     @Get('notification-not-view-user/:userId')
     public async getNbNotificationNotViewByUser(
-        @Param('userId', ParseIntPipe) userId: string,
+        @Param('userId') userId: string,
     ): Promise<{ nbNotif: number }> {
         return this.notificationRgpdService.getNbNotificationNotViewByUser(
             userId,
@@ -36,7 +36,7 @@ export class NotificationRgpdController {
 
     @Get('notification-not-view-admin/:userId')
     public async getNbNotificationNotViewByAdmin(
-        @Param('userId', ParseIntPipe) userId: string,
+        @Param('userId') userId: string,
     ): Promise<{ nbNotif: number }> {
         return this.notificationRgpdService.getNbNotificationNotViewByAdmin(
             userId,
@@ -45,7 +45,7 @@ export class NotificationRgpdController {
 
     @Post('send-notification-user/:userId/:typeData')
     public async sendNotificationFromUser(
-        @Param('userId', ParseIntPipe) userId: string,
+        @Param('userId') userId: string,
         @Param('typeData', ParseIntPipe) typeData: number,
     ): Promise<any> {
         return this.notificationRgpdService.sendNotifFromUser(userId, typeData);
@@ -53,7 +53,7 @@ export class NotificationRgpdController {
 
     @Post('send-notification-admin/:userId/:typeData/:state')
     public async sendNotificationFromAdmin(
-        @Param('userId', ParseIntPipe) userId: string,
+        @Param('userId') userId: string,
         @Param('typeData', ParseIntPipe) typeData: number,
         @Param('state', ParseIntPipe) state: number,
     ): Promise<any> {
@@ -66,14 +66,14 @@ export class NotificationRgpdController {
 
     @Post('reset-notification-user/:userId')
     public async resetAllNotifNotViewByUser(
-        @Param('userId', ParseIntPipe) userId: string,
+        @Param('userId') userId: string,
     ): Promise<void> {
         return this.notificationRgpdService.resetNotifNotViewByUser(userId);
     }
 
     @Post('reset-notification-admin/:userId')
     public async resetAllNotifNotViewByAdmin(
-        @Param('userId', ParseIntPipe) userId: string,
+        @Param('userId') userId: string,
     ): Promise<void> {
         return this.notificationRgpdService.resetNotifNotViewByAdmin(userId);
     }
