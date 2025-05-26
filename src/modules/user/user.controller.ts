@@ -22,24 +22,24 @@ import { GetUserDTO } from './dto/get-user-dto';
 export class UserController {
     constructor(private readonly userService: UserService) {}
 
-    @Get('/')
+    @Get('')
     async getAllUsers(): Promise<User[]> {
         return this.userService.getAllUsers();
     }
 
-    @Get('/role/:roleId')
+    @Get('role/:roleId')
     async getAllUsersByRoleId(@Param('roleId') roleId: number) {
         return this.userService.getAllUsersByRoleId(roleId);
     }
 
-    @Put('/:id/add/relation/role/:roleId')
+    @Put(':id/add/relation/role/:roleId')
     async addRoleAtUser(
         @Param('roleId') roleId: number,
         @Param('id') userId: string,
     ) {
         this.addRoleAtUser(roleId, userId);
     }
-    @Put('/:id/delete/relation/role/:roleId')
+    @Put(':id/delete/relation/role/:roleId')
     async deleteRoleAtUser(
         @Param('roleId') roleId: number,
         @Param('id') userId: string,
