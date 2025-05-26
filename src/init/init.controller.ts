@@ -1,5 +1,5 @@
-import { Controller, Delete, Post } from "@nestjs/common";
-import { InitService } from "./init.service";
+import { Controller, Delete, Post, Get } from '@nestjs/common';
+import { InitService } from './init.service';
 
 @Controller('init')
 export class InitController {
@@ -16,12 +16,11 @@ export class InitController {
   }
 
   @Delete()
-  async clear(){
-    try{
-      this.initService.clearDatabase();
+  async clear() {
+    try {
+      this.initService.delete();
       return { message: 'Données supprimées avec succès' };
-    }
-    catch(error: any){
+    } catch (error: any) {
       throw new Error(error);
     }
   }

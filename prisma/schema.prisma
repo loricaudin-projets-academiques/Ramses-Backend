@@ -1,17 +1,10 @@
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
 generator client {
   provider = "prisma-client-js"
-}
-
-enum Role {
-  ADMIN
-  TEACHER
-  STUDENT
-  STAFF
 }
 
 enum RoleMessageRgpd {
@@ -56,40 +49,48 @@ enum StateNotif {
   NOT_YET
 }
 
-model SecondRole {
+model Access {
   id       Int    @id @default(autoincrement())
-  mainRole Role
-  name     String
+  name     String @unique()
+  description String?
+  role        Role[] @relation("RoleAccess")
+}
 
-  users User[] @relation("SecondRoleUser")
+model Role {
+  id       Int    @id @default(autoincrement())
+  name     String @unique
+  user User[]     @relation("UserRole")
+  access Access[] @relation("RoleAccess")
 }
 
 model User {
-  id               Int                @id @default(autoincrement())
-  casId            String?            @unique
-  firstName        String?
-  lastName         String?
-  dateBorn         DateTime           @default(now())
-  email            String             @unique
-  role             Role
-  secondRole       SecondRole?        @relation("SecondRoleUser", fields: [secondRoleId], references: [id])
-  secondRoleId     Int?
-  resourceCode     Int?               @unique
-  isVacataire      Boolean            @default(false)
-  status           String             @default("active")
-  createdAt        DateTime           @default(now())
-  updatedAt        DateTime           @updatedAt
-  absences         Absence[]
-  notes            Note[]             @relation("AssignedTeacher")
-  schedules        Schedule[]
-  tutorStages      Offer[]            @relation("TutorRelation")
-  studentStages    Offer[]            @relation("StudentRelation")
-  sentMails        Mail[]             @relation("SentMails")
-  receivedMails    Mail[]             @relation("ReceivedMails")
-  group            Group?             @relation("GroupStudents", fields: [groupId], references: [id])
-  groupId          Int?
-  demiGroup        Group?             @relation("DemiGroupStudents", fields: [demiGroupId], references: [id])
-  demiGroupId      Int?
+  id                     String     @id @default(uuid())
+  casId                  String?    @unique
+  firstName              String?
+  lastName               String?
+  dateBorn               DateTime   @default(now())
+  email                  String     @unique
+  role                   Role[]     @relation("UserRole")
+  resourceCode           Int?       @unique
+  createdAt              DateTime   @default(now())
+  updatedAt              DateTime   @updatedAt
+  legalGuardianFirstName String?
+  legalGuardianLastName  String?
+  legalGuardianEmail     String?
+  legalGuardianPhone     String?
+  absences               Absence[]
+  notes                  Note[]     @relation("AssignedTeacher")
+  schedules              Schedule[]
+  studentStages          Offer[]    @relation("StudentRelation")
+  sentMails              Mail[]     @relation("SentMails")
+  receivedMails          Mail[]     @relation("ReceivedMails")
+  group                  Group?     @relation("GroupStudents", fields: [groupId], references: [id])
+  groupId                Int?
+  demiGroup              Group?     @relation("DemiGroupStudents", fields: [demiGroupId], references: [id])
+  demiGroupId            Int?
+  canBeNotified          Boolean    @default(false)
+  canBeMailContacted     Boolean    @default(true)
+
   ressource        Ressource[]
   notifications    Notification[]
   grades           Grade[]
@@ -104,8 +105,11 @@ model User {
   notificationRgpd NotificationRgpd[]
   sentMessages     MessageRgpd[]      @relation("SentMessages")
   receivedMessages MessageRgpd[]      @relation("ReceivedMessages")
+  company_comment  CompanyComment[]
+  jobs             Job[]
+
   ScheduleModificationRequest ScheduleModificationRequest[]
-  profileDescription String?
+  profileDescription          String?
 
   created_ticket_modifications       Ticket[]       @relation("TicketModificationCreatedBy")
   updated_ticket_modifications       Ticket[]       @relation("TicketModificationUpdatedBy")
@@ -126,7 +130,7 @@ model Course {
 
 model Grade {
   id          Int       @id @default(autoincrement())
-  studentId   Int
+  studentId   String
   student     User      @relation(fields: [studentId], references: [id])
   courseId    Int
   course      Course    @relation(fields: [courseId], references: [id])
@@ -138,7 +142,7 @@ model Grade {
 
 model Availability {
   id                Int               @id @default(autoincrement())
-  userId            Int
+  userId            String
   user              User              @relation(fields: [userId], references: [id])
   subject           String // Matière enseignée
   day               String // Jour (e.g., 'Monday', 'Tuesday')
@@ -163,7 +167,7 @@ model Absence {
   dateFin          DateTime
   justification    String?
   status           AbsenceStatus
-  userId           Int
+  userId           String
   user             User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   justificationURL String?
   autoGenerated    Boolean       @default(false)
@@ -172,22 +176,22 @@ model Absence {
 }
 
 model Schedule {
-  id         Int      @id @default(autoincrement())
-  courseName String
-  startTime  DateTime
-  endTime    DateTime
-  codeSchedule String @unique
-  room       Room?    @relation(fields: [roomId], references: [id])
-  roomId     Int?
-  teacher    User?    @relation(fields: [teacherId], references: [id])
-  teacherId  Int?
-  group      Group?   @relation(fields: [groupId], references: [id])
-  groupId    Int?
-  courseId   Int?
-  ressource    Ressource? @relation(fields: [ressourceId], references: [id])
-  ressourceId  Int?
-  course     Course?  @relation(fields: [courseId], references: [id])
-  validate    Boolean   @default(false)
+  id                          Int                           @id @default(autoincrement())
+  courseName                  String
+  startTime                   DateTime
+  endTime                     DateTime
+  codeSchedule                String                        @unique
+  room                        Room?                         @relation(fields: [roomId], references: [id])
+  roomId                      Int?
+  teacher                     User?                         @relation(fields: [teacherId], references: [id])
+  teacherId                   String?
+  group                       Group?                        @relation(fields: [groupId], references: [id])
+  groupId                     Int?
+  courseId                    Int?
+  ressource                   Ressource?                    @relation(fields: [ressourceId], references: [id])
+  ressourceId                 Int?
+  course                      Course?                       @relation(fields: [courseId], references: [id])
+  validate                    Boolean                       @default(false)
   ScheduleModificationRequest ScheduleModificationRequest[]
 
   TicketNewLesson Ticket[] @relation("NewLesson")
@@ -196,19 +200,19 @@ model Schedule {
 }
 
 model ScheduleModificationRequest {
-  id         Int      @id @default(autoincrement())
+  id         Int                             @id @default(autoincrement())
   type       ScheduleModificationRequestType
-  scheduleId Int      @unique
-  schedule   Schedule @relation(fields: [scheduleId], references: [id])
-  userId     Int
-  user       User     @relation(fields: [userId], references: [id])
-  status     String   @default("pending")
-  room       Room?    @relation(fields: [roomId], references: [id])
+  scheduleId Int                             @unique
+  schedule   Schedule                        @relation(fields: [scheduleId], references: [id])
+  userId     String
+  user       User                            @relation(fields: [userId], references: [id])
+  status     String                          @default("pending")
+  room       Room?                           @relation(fields: [roomId], references: [id])
   roomId     Int?
   startTime  DateTime?
   endTime    DateTime?
 
-  createdAt  DateTime @default(now())
+  createdAt DateTime @default(now())
 }
 
 model Ticket {
@@ -267,7 +271,7 @@ model Group {
   resourceCode    Int?             @unique
   notes           Note[]           @relation("GroupNotes")
   resourceModules ResourceApogee[]
-  User User[]                      @relation("DemiGroupStudents")
+  User            User[]           @relation("DemiGroupStudents")
 }
 
 model ResourceApogee {
@@ -288,7 +292,7 @@ model Note {
   isDeposited       Boolean        @default(false)
   description       String?
   assignedTeacher   User           @relation("AssignedTeacher", fields: [assignedTeacherId], references: [id], onDelete: Cascade)
-  assignedTeacherId Int
+  assignedTeacherId String
   group             Group          @relation("GroupNotes", fields: [groupId], references: [id])
   groupId           Int
 }
@@ -297,17 +301,80 @@ model Offer {
   id           Int               @id @default(autoincrement())
   title        String
   description  String
-  company      String
   location     String
   contractType OfferContractType
   startDate    DateTime
   duration     Int // en nombre de semaines
   status       OfferStatus       @default(OPEN)
-  tutor        User?             @relation("TutorRelation", fields: [tutorId], references: [id])
-  tutorId      Int?
   student      User?             @relation("StudentRelation", fields: [studentId], references: [id])
-  studentId    Int?
+  studentId    String?
   createdAt    DateTime          @default(now())
+
+  company_id String?
+
+  company Company? @relation(fields: [company_id], references: [id_company])
+}
+
+model Company {
+  id_company  String       @id @default(uuid())
+  name        String
+  naf_code    String
+  address     String
+  blacklisted Boolean      @default(false)
+  validated   Boolean
+  tags        CompanyTag[]
+
+  created_date DateTime @default(now())
+  updated_date DateTime @default(now())
+
+  job_offers       Offer[]
+  contact_employes ContactEmployee[]
+  company_comment  CompanyComment[]
+  jobs             Job[]
+}
+
+enum CompanyTag {
+  PARTNER
+  CREATED
+}
+
+model ContactEmployee {
+  contact_id String         @id @default(uuid())
+  name       String
+  email      String?
+  phone      String?
+  archived   Boolean        @default(false)
+  status     StatusCompany?
+  company_id String
+
+  company Company @relation(fields: [company_id], references: [id_company])
+  tutored Job[]
+}
+
+model Job {
+  job_id     String   @id @default(uuid())
+  start_date DateTime
+  end_date   DateTime
+
+  student_id String
+  tutor_id   String
+  company_id String
+
+  company Company         @relation(fields: [company_id], references: [id_company])
+  student User            @relation(fields: [student_id], references: [id])
+  tutor   ContactEmployee @relation(fields: [tutor_id], references: [contact_id])
+}
+
+model CompanyComment {
+  id         String @id @default(uuid())
+  author_id  String
+  company_id String
+
+  content    String   @db.Text
+  created_at DateTime @default(now())
+
+  company Company @relation(references: [id_company], fields: [company_id])
+  author  User    @relation(references: [id], fields: [author_id])
 }
 
 model Room {
@@ -355,15 +422,15 @@ model Mail {
   subject     String
   body        String
   sender      User     @relation("SentMails", fields: [senderId], references: [id])
-  senderId    Int
+  senderId    String
   recipient   User     @relation("ReceivedMails", fields: [recipientId], references: [id])
-  recipientId Int
+  recipientId String
   sentAt      DateTime @default(now())
 }
 
 model Notification {
   id        Int              @id @default(autoincrement())
-  userId    Int
+  userId    String
   user      User             @relation(fields: [userId], references: [id])
   message   String
   typeId    Int
@@ -385,14 +452,14 @@ model Document {
   name      String
   url       String
   type      String
-  ownerId   Int
+  ownerId   String
   owner     User     @relation(fields: [ownerId], references: [id])
   createdAt DateTime @default(now())
 }
 
 model RgpdLog {
   id              Int              @id @default(autoincrement())
-  userId          Int
+  userId          String
   user            User             @relation(fields: [userId], references: [id])
   action          String // Par exemple : "CONSULTED_DATA", "DELETED_DATA"
   typeAction      Int              @default(4)
@@ -404,7 +471,7 @@ model RgpdLog {
 
 model ConsentLog {
   id        Int      @id @default(autoincrement())
-  userId    Int
+  userId    String
   user      User     @relation(fields: [userId], references: [id])
   consented Boolean // Consentement accepté/refusé
   purpose   String // Finalité du traitement : "email_marketing", "data_analysis"
@@ -413,8 +480,8 @@ model ConsentLog {
 }
 
 model OldPersonalData {
-  id        Int      @id @default(autoincrement())
-  userId    Int
+  id        String   @id
+  userId    String
   user      User     @relation(fields: [userId], references: [id])
   typeData  TypeData
   value     String
@@ -425,8 +492,8 @@ model OldPersonalData {
 model MessageRgpd {
   id         Int      @id @default(autoincrement())
   message    String
-  senderId   Int
-  receiverId Int
+  senderId   String
+  receiverId String
   createdAt  DateTime @default(now())
 
   sender    User            @relation("SentMessages", fields: [senderId], references: [id])
@@ -438,7 +505,7 @@ model MessageRgpd {
 model NotificationRgpd {
   id         Int             @id @default(autoincrement())
   message    String
-  userId     Int
+  userId     String
   User       User            @relation(fields: [userId], references: [id])
   sendByWho  RoleMessageRgpd
   view       Boolean         @default(false)
@@ -449,15 +516,17 @@ model NotificationRgpd {
 
 // Nos nouveaux modèles
 model Maquette {
-  id         Int         @id @default(autoincrement())
-  annee      String // Ex: "2024-2025"
-  formation  String // Ex: "BUT Info"
-  semestre   Int // Ex: 1, 2, 3, 4, 5, 6
-  ressources Ressource[]
-  createdAt  DateTime    @default(now())
-  updatedAt  DateTime    @updatedAt
+  id          Int            @id @default(autoincrement())
+  annee_id    Int
+  annee       Years          @relation(fields: [annee_id], references: [id])
+  formation   String // Ex: "BUT Info"
+  semestre_id Int
+  semestre    SemesterNumber @relation(fields: [semestre_id], references: [id])
+  ressources  Ressource[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
 
-  @@unique([annee, formation, semestre])
+  @@unique([annee_id, formation, semestre_id])
 }
 
 model Ressource {
@@ -470,11 +539,11 @@ model Ressource {
   heuresTP       Int // Volume horaire total TP
   maquette       Maquette        @relation(fields: [maquetteId], references: [id])
   maquetteId     Int
-  teacher         User?       @relation(fields: [teacherId], references: [id])
-  teacherId       Int?
+  teacher        User?           @relation(fields: [teacherId], references: [id])
+  teacherId      String?
   affectations   Affectation[]
   planifications Planification[]
-  schedule        Schedule[]
+  schedule       Schedule[]
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 
@@ -486,7 +555,7 @@ model Affectation {
   ressource    Ressource @relation(fields: [ressourceId], references: [id])
   ressourceId  Int
   enseignant   User      @relation(fields: [enseignantId], references: [id])
-  enseignantId Int
+  enseignantId String
   heuresCM     Int       @default(0)
   heuresTD     Int       @default(0)
   heuresTP     Int       @default(0)
@@ -514,7 +583,7 @@ model Competence {
   id           Int      @id @default(autoincrement())
   nom          String   @unique
   enseignant   User     @relation(fields: [enseignantId], references: [id])
-  enseignantId Int
+  enseignantId String
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }
@@ -525,9 +594,44 @@ model Disponibilite {
   debut        String // Heure de début, e.g., "08:00"
   fin          String // Heure de fin, e.g., "12:00"
   enseignant   User     @relation(fields: [enseignantId], references: [id])
-  enseignantId Int
+  enseignantId String
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }
 
+enum StatusCompany {
+  RH
+  DIRECTOR
+  CTO
+}
 
+model Years {
+  id        Int      @id @default(autoincrement())
+  startYear DateTime
+  endYear   DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  maquettes Maquette[]
+}
+
+model EmailTemplate {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  subject   String?
+  text      String   @db.Text
+  html      String?  @db.Text
+  variables String[]
+  delimiter String   @default("§§")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SemesterNumber {
+  id             Int      @id @default(autoincrement())
+  semesterNumber Int
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  Maquette Maquette[]
+}

@@ -3,10 +3,15 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { OldPersonalDataController } from './old-personal-data.controller';
 import { OldPersonalDataService } from './old-personal-data.service';
 import { RgpdLogService } from '../rgpd-log/rgpd-log.service';
-import { UserService } from "../../modules/user/user.service";
+import { UserService } from '../../modules/user/user.service';
 
 @Module({
     controllers: [OldPersonalDataController],
-    providers: [PrismaService, OldPersonalDataService, UserService, RgpdLogService],
+    providers: [
+        PrismaService,
+        OldPersonalDataService,
+        UserService,
+        RgpdLogService,
+    ],
 })
-export class OldPersonalDataModule { }
+export class OldPersonalDataModule {}

@@ -6,6 +6,7 @@ import { AvailabilityModule } from './availability/availability.module';
 import { CalendarModule } from './calendar/calendar.module';
 import { RoomModule } from './room/room.module';
 import { TicketModule } from './ticket/ticket.module';
+import { DynamicScheduleModule } from './dynamic-schedule/dynamic-schedule.module';
 
 @Module({
   imports: [
@@ -15,7 +16,8 @@ import { TicketModule } from './ticket/ticket.module';
     AvailabilityModule,
     CalendarModule,
     RoomModule,
-    TicketModule
+    DynamicScheduleModule,
+    TicketModule,
   ],
 })
 export class EdtModule {}

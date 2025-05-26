@@ -5,11 +5,13 @@ import { RgpdLog } from '@prisma/client';
 
 @Injectable()
 export class RgpdLogService {
+    constructor(private readonly prisma: PrismaService) {}
 
-    constructor(private readonly prisma: PrismaService) { }
-
-    public async createRgpdLog(createRgpdLogModel: CreateRgpdLogModel): Promise<RgpdLog> {
-        const { userId, action, typeAction, details, state } = createRgpdLogModel;
+    public async createRgpdLog(
+        createRgpdLogModel: CreateRgpdLogModel,
+    ): Promise<RgpdLog> {
+        const { userId, action, typeAction, details, state } =
+            createRgpdLogModel;
         try {
             const rgpdLog = await this.prisma.rgpdLog.create({
                 data: {
@@ -17,16 +19,18 @@ export class RgpdLogService {
                     action,
                     typeAction,
                     details,
-                    state
+                    state,
                 },
             });
             return rgpdLog;
         } catch (error) {
-            throw new Error('Erreur lors de la création du RGPD log: ' + error.message);
+            throw new Error(
+                'Erreur lors de la création du RGPD log: ' + error.message,
+            );
         }
     }
 
-    public async findAllLogByUserId(userId: number): Promise<RgpdLog[]> {
+    public async findAllLogByUserId(userId: string): Promise<RgpdLog[]> {
         return this.prisma.rgpdLog.findMany({
             where: {
                 userId: userId,
@@ -37,35 +41,39 @@ export class RgpdLogService {
         });
     }
 
-    public async modifyStateRgpdLog(idRgpdLog: number, value: boolean): Promise<RgpdLog> {
+    public async modifyStateRgpdLog(
+        idRgpdLog: number,
+        value: boolean,
+    ): Promise<RgpdLog> {
         return this.prisma.rgpdLog.update({
             where: {
-                id: idRgpdLog
+                id: idRgpdLog,
             },
             data: {
-                state: value
-            }
-        })
-
+                state: value,
+            },
+        });
     }
 
-    public async findRgpdLogWhereStateIsTrue(userId: number): Promise<RgpdLog[]> {
+    public async findRgpdLogWhereStateIsTrue(
+        userId: string,
+    ): Promise<RgpdLog[]> {
         return this.prisma.rgpdLog.findMany({
             where: {
                 userId: userId,
-                state: true
+                state: true,
             },
             orderBy: {
                 createdAt: 'desc',
-            }
-        })
+            },
+        });
     }
 
     public async getRgpdLogById(idRgpdLog): Promise<RgpdLog> {
         return this.prisma.rgpdLog.findUnique({
             where: {
-                id: idRgpdLog
-            }
-        })
+                id: idRgpdLog,
+            },
+        });
     }
-}   
+}
