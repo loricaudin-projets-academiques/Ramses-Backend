@@ -17,8 +17,8 @@ import {
     CreateCompanyCommentDto,
     UpdateCompanyCommentDto,
 } from './company-comment.dto';
-import { AuthBlockGuard } from 'src/modules/common/guards/auth.block.guard';
-import { UserService } from 'src/modules/user/user.service';
+import { AuthBlockGuard } from '../../../modules/common/guards/auth.block.guard';
+import { UserService } from '../../../modules/user/user.service';
 
 @Controller('company-comments')
 @UseGuards(AuthBlockGuard)

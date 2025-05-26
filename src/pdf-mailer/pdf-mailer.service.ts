@@ -12,7 +12,7 @@ export class PDFMailerService {
     }
 
     getStudentById(id: number): any {
-        const students = this.loadJson('src/data/students.json');
+        const students = this.loadJson('../../data/students.json');
         const student = students.find((s) => s.id === id);
         if (!student) {
             throw new NotFoundException(`Étudiant avec l'ID ${id} non trouvé.`);
@@ -21,7 +21,7 @@ export class PDFMailerService {
     }
 
     getStaffById(id: number): any {
-        const staff = this.loadJson('src/data/staff.json');
+        const staff = this.loadJson('../data/staff.json');
         const staffMember = staff.find((s) => s.id === id);
         if (!staffMember) {
             throw new NotFoundException(`Staff avec l'ID ${id} non trouvé.`);

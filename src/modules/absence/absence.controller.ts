@@ -10,14 +10,14 @@ import {
 } from '@nestjs/common';
 import { AbsenceService } from './absence.service';
 import { Absence, AbsenceStatus } from '@prisma/client';
-import { AuthBlockGuard } from 'src/modules/common/guards/auth.block.guard';
-import { AuthRedirectGuard } from 'src/modules/common/guards/auth.redirect.guard';
 import { AbsenceStats } from './absence.interface';
+import { AuthRedirectGuard } from '../common/guards/auth.redirect.guard';
+import { AuthBlockGuard } from '../common/guards/auth.block.guard';
 
 @Controller('absences')
 @UseGuards(AuthBlockGuard)
 export class AbsenceController {
-    constructor(private absenceService: AbsenceService) {}
+    constructor(private absenceService: AbsenceService) { }
 
     @Post()
     @UseGuards(AuthRedirectGuard)

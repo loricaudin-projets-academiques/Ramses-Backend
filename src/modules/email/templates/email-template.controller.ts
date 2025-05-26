@@ -14,7 +14,7 @@ import {
     CreateEmailTemplateDto,
     UpdateEmailTemplateDto,
 } from './email-template.dto';
-import { AuthBlockGuard } from 'src/modules/common/guards/auth.block.guard';
+import { AuthBlockGuard } from '../../../modules/common/guards/auth.block.guard';
 
 @Controller('email-templates')
 @UseGuards(AuthBlockGuard)

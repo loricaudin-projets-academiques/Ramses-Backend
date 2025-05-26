@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { UserService } from 'src/modules/user/user.service';
+import { PrismaService } from '../../prisma/prisma.service';
+import { UserService } from '../../modules/user/user.service';
 import { User, MessageRgpd } from '@prisma/client';
 import { RetourMessageModel } from './dto/retour-message.model';
 import { RoleMessageRgpd } from '@prisma/client';
-import { RoleService } from 'src/modules/role/role.service';
+import { RoleService } from '../../modules/role/role.service';
 
 @Injectable()
 export class MessageRgpdService {

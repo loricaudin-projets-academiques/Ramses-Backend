@@ -4,12 +4,12 @@ import {
     NotFoundException,
 } from '@nestjs/common';
 import { Company, ContactEmployee, StatusCompany, User } from '@prisma/client';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaService } from '../../../prisma/prisma.service';
 import { CreateCompanyDto } from './company.dto';
 import { CreateContactsDto, DeleteContactsDto } from './contact.dto';
 import * as fs from 'fs';
 import { Parser } from 'json2csv';
-import { projectPath } from 'src/utils/path';
+import { projectPath } from '../../../utils/path';
 
 @Injectable()
 export class CompanyService {
@@ -142,7 +142,7 @@ export class CompanyService {
     }
 
     async getTutors(companyId: string): Promise<ContactEmployee[]> {
-        var company = await this.prisma.company.findUnique({
+        const company = await this.prisma.company.findUnique({
             where: {
                 id_company: companyId,
             },
@@ -154,7 +154,7 @@ export class CompanyService {
             );
         }
 
-        var offers = await this.prisma.job.findMany({
+        const offers = await this.prisma.job.findMany({
             where: {
                 company_id: companyId,
             },
@@ -163,7 +163,7 @@ export class CompanyService {
             },
         });
 
-        var tutors = offers.map((offer) => offer.tutor);
+        const tutors = offers.map((offer) => offer.tutor);
         return tutors;
     }
 
@@ -171,7 +171,7 @@ export class CompanyService {
         companyId: string,
         blacklisted: boolean,
     ): Promise<boolean> {
-        var result = this.prisma.company.update({
+        const result = this.prisma.company.update({
             where: { id_company: companyId },
             data: { blacklisted },
         });
@@ -183,7 +183,7 @@ export class CompanyService {
         contactId: string,
         status: StatusCompany,
     ): Promise<boolean> {
-        var result = this.prisma.contactEmployee.update({
+        const result = this.prisma.contactEmployee.update({
             where: { contact_id: contactId },
             data: { status: status },
         });
@@ -192,7 +192,7 @@ export class CompanyService {
     }
 
     async getCompanyContactsCSV(companyId: string): Promise<string> {
-        var company = await this.prisma.company.findUnique({
+        const company = await this.prisma.company.findUnique({
             where: {
                 id_company: companyId,
             },
@@ -226,7 +226,7 @@ export class CompanyService {
     }
 
     async getContactsCSV(): Promise<string> {
-        var company = await this.prisma.company.findMany({
+        const company = await this.prisma.company.findMany({
             include: {
                 contact_employes: true,
             },

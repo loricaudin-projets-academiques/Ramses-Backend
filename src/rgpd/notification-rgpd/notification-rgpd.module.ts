@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationRgpdService } from './notification-rgpd.service';
 import { NotificationRgpdController } from './notification-rgpd.controller';
-import { UserService } from 'src/modules/user/user.service';
+import { UserService } from '../../modules/user/user.service';
 import { OldPersonalDataService } from '../old-personal-data/old-personal-data.service';
 import { RgpdLogService } from '../rgpd-log/rgpd-log.service';
 

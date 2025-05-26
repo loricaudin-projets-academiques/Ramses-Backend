@@ -1,8 +1,8 @@
 import { Controller, Get, Post, ParseIntPipe, Param } from '@nestjs/common';
 import { MessageRgpdService } from './message-rgpd.service';
-import { UserService } from 'src/modules/user/user.service';
+import { UserService } from '../../modules/user/user.service';
 import { RetourMessageModel } from './dto/retour-message.model';
-import { RoleService } from 'src/modules/role/role.service';
+import { RoleService } from '../../modules/role/role.service';
 
 @Controller('message-rgpd')
 export class MessageRgpdController {

@@ -3,7 +3,7 @@ import {
     NotFoundException,
     BadRequestException,
 } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaService } from '../../../prisma/prisma.service';
 import { CreateAffectationDto } from './dot/create-affectation.dto';
 import { UpdateAffectationDto } from './dot/update-affection.dto';
 import { Prisma, Role } from '@prisma/client';
