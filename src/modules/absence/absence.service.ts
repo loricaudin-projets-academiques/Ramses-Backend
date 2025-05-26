@@ -1,11 +1,22 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { Absence } from '@prisma/client';
+import { Absence, Prisma } from '@prisma/client';
 import { AbsenceStatus } from '@prisma/client';
 import { AbsenceStats } from './absence.interface';
 
+type AbsenceWithRelations = Prisma.AbsenceGetPayload<{
+    include: {
+        user: {
+            include: {
+                group: true
+            }
+        }
+    }
+    }>;
+
 @Injectable()
 export class AbsenceService {
+    private MAX_ABSENCES = 5;
     constructor(private prisma: PrismaService) {}
 
     async createAbsence(absence: Omit<Absence, 'id'>): Promise<Absence> {
@@ -17,10 +28,16 @@ export class AbsenceService {
         }
     }
 
-    async getAllAbsences(): Promise<Absence[]> {
+    async getAllAbsences(): Promise<AbsenceWithRelations[]> {
         return this.prisma.absence.findMany({
             orderBy: { dateDebut: 'desc' },
-            include: { user: true },
+            include: { 
+                user: {
+                    include: {
+                        group: true
+                    }
+                }
+            },
         });
     }
 
@@ -33,12 +50,17 @@ export class AbsenceService {
 
     async getAbsencesByUserId(userId: string): Promise<Absence[]> {
         return this.prisma.absence.findMany({
-            where: { userId },
-            orderBy: { dateDebut: 'desc' },
-            include: { user: true },
-        });
-    }
-
+        where: { userId },
+        orderBy: { dateDebut: 'desc' },
+        include: { 
+          user: {
+            include: {
+              group: true
+            }
+          }
+        },  
+      });
+  }
     async updateAbsence(
         id: number,
         absence: Partial<Absence>,
@@ -103,4 +125,50 @@ export class AbsenceService {
                 totalAbsences - justifiedAbsences - unjustifiedAbsences,
         };
     }
+
+    async countAbsencesUnjustifiedByUserId(userId: string): Promise<number> {
+        return this.prisma.absence.count({
+            where: { 
+                userId: userId,
+                status: { in: [AbsenceStatus.PENDING, AbsenceStatus.UNJUSTIFIED]},
+             },
+        });
+    }
+
+    async checkAbsences(userId: string) {
+        const nbAbsences = await this.countAbsencesUnjustifiedByUserId(userId);
+        if (nbAbsences >= this.MAX_ABSENCES ) {
+            const content = nbAbsences === this.MAX_ABSENCES ? `<p>Bonjour,<br/>Vous êtes à ${nbAbsences} absences injustifées, c'est à dire à la limite autorisée pour un semestre</p>` :
+            `<p>Bonjour,<br/>Vous êtes à ${nbAbsences} absences injustifées, c'est à dire au dessus de la limite autorisée pour un semestre</p>`
+            try {
+                const emailData = {
+                    to: [userId],
+                    subject: "Nombre d'absences",
+                    text: "Absences",
+                    html: content,
+                    isNotification: true
+                };
+                const baseUrl = process.env.API_URL;
+                const response = await fetch(baseUrl + '/emails/send', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Internal-Request': process.env.INTERNAL_API_TOKEN
+                    },
+                    body: JSON.stringify(emailData)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Erreur HTTP: ${response.status}`);
+                }
+
+                const result = await response.json();
+                return result;
+            } catch (error) {
+                console.error('Erreur lors de l\'envoi de l\'email:', error);
+                throw error;
+            }
+        }
+    }
 }
+
