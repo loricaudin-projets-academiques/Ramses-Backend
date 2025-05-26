@@ -6,17 +6,17 @@ import * as formData from 'form-data';
 
 @Injectable()
 export class MailService {
-  private mailgun;
-  private domain: string;
-  private fromEmail: string;
-  private fromName: string;
+    private mailgun;
+    private domain: string;
+    private fromEmail: string;
+    private fromName: string;
 
   constructor(
     private prisma: PrismaService,
     private configService: ConfigService,
   ) {
-    const apiKey = this.configService.get<string>('MAILGUN_API_KEY');
-    const domain = this.configService.get<string>('MAILGUN_DOMAIN');
+    const apiKey = this.configService.get<string>('MAILGUN_API_KEY') || "09384ba0764c46de7915a2fb9ec5d667-e71583bb-c1ff2b42";
+    const domain = this.configService.get<string>('MAILGUN_DOMAIN') || "mg.ramses12.site";
     const fromEmail = this.configService.get<string>('MAILGUN_FROM_EMAIL') || 'noreply@ramses.site';
     const fromName = this.configService.get<string>('MAILGUN_FROM_NAME') || 'Ramses';
 
@@ -65,8 +65,8 @@ export class MailService {
       }
     });
 
-    return users.map(user => user.email);
-  }
+        return users.map((user) => user.email);
+    }
 
   /**
    * Envoie un email simple à un ou plusieurs utilisateurs
@@ -85,24 +85,35 @@ export class MailService {
       return { success: false, message: 'Aucun destinataire autorisé à recevoir ce message' };
     }
 
-    // Préparation du message
-    const messageData = {
-      from: `${this.fromName} <${this.fromEmail}>`,
-      to: recipients,
-      subject,
-      text,
-      ...(html && { html }),
-    };
+        // Préparation du message
+        const messageData = {
+            from: `${this.fromName} <${this.fromEmail}>`,
+            to: recipients,
+            subject,
+            text,
+            ...(html && { html }),
+        };
 
-    // Envoi de l'email
-    try {
-      const response = await this.mailgun.messages.create(this.domain, messageData);
-      return { success: true, message: 'Email envoyé avec succès', response };
-    } catch (error) {
-      console.error('Erreur lors de l\'envoi de l\'email:', error);
-      return { success: false, message: 'Erreur lors de l\'envoi de l\'email', error };
+        // Envoi de l'email
+        try {
+            const response = await this.mailgun.messages.create(
+                this.domain,
+                messageData,
+            );
+            return {
+                success: true,
+                message: 'Email envoyé avec succès',
+                response,
+            };
+        } catch (error) {
+            console.error("Erreur lors de l'envoi de l'email:", error);
+            return {
+                success: false,
+                message: "Erreur lors de l'envoi de l'email",
+                error,
+            };
+        }
     }
-  }
 
   /**
    * Programme l'envoi d'un email à une date/heure spécifique
@@ -122,30 +133,42 @@ export class MailService {
       return { success: false, message: 'Aucun destinataire autorisé à recevoir ce message' };
     }
 
-    // Convertir le temps programmé au format attendu par Mailgun
-    const timeString = typeof scheduledTime === 'number'
-      ? new Date(scheduledTime).toUTCString()
-      : scheduledTime.toUTCString();
+        // Convertir le temps programmé au format attendu par Mailgun
+        const timeString =
+            typeof scheduledTime === 'number'
+                ? new Date(scheduledTime).toUTCString()
+                : scheduledTime.toUTCString();
 
-    // Préparation du message
-    const messageData = {
-      from: `${this.fromName} <${this.fromEmail}>`,
-      to: recipients,
-      subject,
-      text,
-      ...(html && { html }),
-      'o:deliverytime': timeString,
-    };
+        // Préparation du message
+        const messageData = {
+            from: `${this.fromName} <${this.fromEmail}>`,
+            to: recipients,
+            subject,
+            text,
+            ...(html && { html }),
+            'o:deliverytime': timeString,
+        };
 
-    // Programmation de l'email
-    try {
-      const response = await this.mailgun.messages.create(this.domain, messageData);
-      return { success: true, message: 'Email programmé avec succès', response };
-    } catch (error) {
-      console.error('Erreur lors de la programmation de l\'email:', error);
-      return { success: false, message: 'Erreur lors de la programmation de l\'email', error };
+        // Programmation de l'email
+        try {
+            const response = await this.mailgun.messages.create(
+                this.domain,
+                messageData,
+            );
+            return {
+                success: true,
+                message: 'Email programmé avec succès',
+                response,
+            };
+        } catch (error) {
+            console.error("Erreur lors de la programmation de l'email:", error);
+            return {
+                success: false,
+                message: "Erreur lors de la programmation de l'email",
+                error,
+            };
+        }
     }
-  }
 
   /**
    * Programme l'envoi d'un email dans un délai en minutes
