@@ -18,7 +18,9 @@ export class StatistiquesService {
     const professors = await this.prisma.user.findMany({
       where: {
         ...whereClause,
-        role: 'TEACHER',
+        role: {
+          some: { name: 'TEACHER' },
+        },
       },
       select: {
         id: true,
@@ -60,7 +62,7 @@ export class StatistiquesService {
     return professorsWithStats;
   }
 
-  async getProfessorStatistics(professorId: number) {
+  async getProfessorStatistics(professorId: string) {
     const professor = await this.prisma.user.findUnique({
       where: { id: professorId },
       select: {
@@ -91,7 +93,7 @@ export class StatistiquesService {
     };
   }
 
-  async getProfessorhoursSession(teacherId: number): Promise<number> {
+  async getProfessorhoursSession(teacherId: string): Promise<number> {
     const sessions = await this.prisma.schedule.findMany({
       where: {
         teacherId,
@@ -105,7 +107,7 @@ export class StatistiquesService {
   }
 
   async getProfessorSessionsClasses(
-    teacherId: number,
+    teacherId: string,
   ): Promise<{ title: string; hours: number }[]> {
     const sessions = await this.prisma.schedule.findMany({
       where: { teacherId },
@@ -132,7 +134,7 @@ export class StatistiquesService {
   }
 
   async getGroupedByGroupId(
-    teacherId: number,
+    teacherId: string,
   ): Promise<{ groupId: number; groupName: string; hours: number }[]> {
     const sessions = await this.prisma.schedule.findMany({
       where: { teacherId },
@@ -181,7 +183,7 @@ export class StatistiquesService {
     return result;
   }
 
-  async getAbsenceProfessor(userId: number): Promise<number> {
+  async getAbsenceProfessor(userId: string): Promise<number> {
     const sessions = await this.prisma.absence.findMany({
       where: { userId },
     });
@@ -313,7 +315,7 @@ export class StatistiquesService {
 
   async getRoomHoursByTeacher(
     roomId: number,
-  ): Promise<{ teacherId: number; teacherName: string; hours: number }[]> {
+  ): Promise<{ teacherId: string; teacherName: string; hours: number }[]> {
     const sessions = await this.prisma.schedule.findMany({
       where: { roomId },
       select: {
@@ -343,7 +345,11 @@ export class StatistiquesService {
       },
     });
 
-    const teachers = allUsers.filter((user) => user.role === 'TEACHER');
+    const teachers = allUsers.filter(
+      (user) =>
+        Array.isArray(user.role) &&
+        user.role.some((role) => role.name === 'TEACHER'),
+    );
 
     const teacherNameMap = new Map(
       teachers.map((teacher) => [
@@ -365,7 +371,7 @@ export class StatistiquesService {
     );
 
     const result = Object.entries(grouped).map(([teacherId, hours]) => {
-      const numericId = Number(teacherId);
+      const numericId = teacherId;
       return {
         teacherId: numericId,
         teacherName: teacherNameMap.get(numericId) || 'Enseignant inconnu',

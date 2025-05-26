@@ -220,14 +220,14 @@ model Ticket {
   type                   String
   old_lesson_id          Int
   new_lesson_id          Int?
-  user_id                Int
+  user_id                String
   status                 TicketStatus @default(pending)
   description            String @default("")
 
   created_date           DateTime @default(now())
   updated_date           DateTime @default(now())
-  created_by_user_id     Int
-  updated_by_user_id     Int?
+  created_by_user_id     String
+  updated_by_user_id     String?
 
   old_lesson Schedule @relation("OldLesson", fields: [old_lesson_id], references: [id])
   new_lesson Schedule? @relation("NewLesson", fields: [new_lesson_id], references: [id])

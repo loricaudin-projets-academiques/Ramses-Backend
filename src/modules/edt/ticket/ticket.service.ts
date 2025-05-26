@@ -24,8 +24,8 @@ export class TicketService {
         ? [
             {
               OR: [
-                { old_lesson: { teacherId: +teacherId } },
-                { new_lesson: { teacherId: +teacherId } },
+                { old_lesson: { teacherId: teacherId } },
+                { new_lesson: { teacherId: teacherId } },
               ],
             },
           ]

@@ -87,12 +87,12 @@ export class CalendarService {
     });
   }
 
-  async getEventWithUser(userId: any, role: any): Promise<any[]> {
+  async getEventWithUser(userId: string, role: any): Promise<any[]> {
     console.log(userId);
     let events = [];
     if (role === 'TEACHER') {
       events = await this.prisma.schedule.findMany({
-        where: { teacherId: Number(userId) },
+        where: { teacherId: userId },
         select: {
           id: true,
           courseName: true,
