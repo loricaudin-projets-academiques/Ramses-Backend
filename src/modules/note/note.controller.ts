@@ -38,7 +38,7 @@ export class NoteController {
         @Query('count') count?: boolean | string,
     ) {
         const user = await this.userService.getUserWithSession(session);
-        if (!Number(teacherId)) {
+        if (!teacherId) {
             throw new BadRequestException(`Invalid User ID: ${teacherId}`);
         }
         // this.userService.checkPermissions(user, [{
