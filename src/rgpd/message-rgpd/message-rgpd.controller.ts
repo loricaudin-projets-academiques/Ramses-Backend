@@ -1,9 +1,9 @@
 /* eslint-disable prettier/prettier */
-import { Controller, Get, Post, Param } from '@nestjs/common';
+import { Controller, Get, Post, ParseIntPipe, Param } from '@nestjs/common';
 import { MessageRgpdService } from './message-rgpd.service';
 import { UserService } from '../../modules/user/user.service';
 import { RetourMessageModel } from './dto/retour-message.model';
-import { RoleService } from '../../modules/role/role.service'; // ✅ un seul import
+import { RoleService } from 'src/modules/role/role.service';
 import { Role } from '@prisma/client';
 
 @Controller('message-rgpd')
@@ -18,7 +18,7 @@ export class MessageRgpdController {
     async getMessageForNormalUser(
         @Param('userId') userId: string,
     ): Promise<RetourMessageModel> {
-        const role: Role = await this.roleService.getRoleByName('ADMIN');
+        const role:Role = await this.roleService.getRoleByName('ADMIN');
         const admin = await this.userService.getAllUsersByRoleId(role.id);
         if (admin.length > 0) {
             return await this.messageRgpdService.getAllMessageByUserId(userId);
