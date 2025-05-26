@@ -29,7 +29,7 @@ export class UserController {
 
   @Get('/role/:roleId')
   async getAllUsersByRoleId(@Param('roleId') roleId: number) {
-    return this.userService.getAllUsersByRoleId(roleId);
+    return this.userService.getAllUsersByRoleId(+roleId);
   }
 
   @Put('/:id/add/relation/role/:roleId')
