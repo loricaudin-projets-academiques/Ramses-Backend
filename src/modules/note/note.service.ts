@@ -5,6 +5,7 @@ import {CreateNoteDto} from "./dto/create-note-dto";
 import {GroupeService} from "../group/groupe.service";
 import {CreateExtensionRequestDto} from "./dto/create-extension-request-dto";
 import {UpdateExtensionRequestDto} from "./dto/update-extension-request-dto";
+import {ExtensionRequestWithNote} from "./interfaces/extension-request-with-note.interface";
 
 @Injectable()
 export class NoteService {
@@ -193,10 +194,17 @@ export class NoteService {
         }
     }
 
-    async createExtensionRequest(data: CreateExtensionRequestDto): Promise<GradeSubmissionExtensionRequest> {
+    async createExtensionRequest(data: CreateExtensionRequestDto): Promise<ExtensionRequestWithNote> {
+        if (data.comment === undefined) {
+            data.comment = '';
+        }
+        if (!data.groupId) {
+            throw new NotFoundException(`Le groupId est requis.`);
+        }
+
         const group = await this.prisma.group.findUnique({
             where: {
-                id: data.groupId
+                id: Number(data.groupId)
             }
         });
 
@@ -204,23 +212,12 @@ export class NoteService {
             throw new NotFoundException(`Le groupe ${data.groupId} est introuvable.`);
         }
 
-        // Find the note for the teacher and group
-        const note = await this.prisma.note.findFirst({
-            where: {
-                assignedTeacherId: data.teacherId,
-                groupId: data.groupId
-            }
-        });
-
-        if (!note) {
-            throw new NotFoundException(`Aucune note trouvée pour ce professeur et ce groupe.`);
-        }
 
         return this.prisma.gradeSubmissionExtensionRequest.create({
             data: {
                 teacherId: data.teacherId,
-                groupId: data.groupId,
-                currentDeadline: note.depositDateTime,
+                groupId: Number(data.groupId),
+                currentDeadline: new Date(data.currentDeadline).toISOString(),
                 requestedDeadline: new Date(data.requestedDeadline),
                 comment: data.comment,
                 status: ExtensionRequestStatus.PENDING
@@ -233,7 +230,7 @@ export class NoteService {
         });
     }
 
-    async updateExtensionRequest(id: number, data: UpdateExtensionRequestDto): Promise<GradeSubmissionExtensionRequest> {
+    async updateExtensionRequest(id: number, data: UpdateExtensionRequestDto): Promise<ExtensionRequestWithNote> {
         const extensionRequest = await this.prisma.gradeSubmissionExtensionRequest.findUnique({
             where: {
                 id: id
@@ -244,7 +241,7 @@ export class NoteService {
             throw new NotFoundException(`La demande d'extension ${id} est introuvable.`);
         }
 
-        return this.prisma.gradeSubmissionExtensionRequest.update({
+        const updatedRequest = await this.prisma.gradeSubmissionExtensionRequest.update({
             where: {
                 id: id
             },
@@ -259,10 +256,45 @@ export class NoteService {
                 admin: true
             }
         });
+
+        if (data.status === ExtensionRequestStatus.APPROVED) {
+            const note = await this.prisma.note.findFirst({
+                where: {
+                    assignedTeacherId: extensionRequest.teacherId,
+                    groupId: extensionRequest.groupId
+                }
+            });
+
+            if (note) {
+                await this.prisma.note.update({
+                    where: {
+                        id: note.id
+                    },
+                    data: {
+                        depositDateTime: extensionRequest.requestedDeadline
+                    }
+                });
+            }
+        }
+
+        const note = await this.prisma.note.findFirst({
+            where: {
+                assignedTeacherId: updatedRequest.teacherId,
+                groupId: updatedRequest.groupId
+            },
+            include: {
+                subject: true
+            }
+        });
+
+        return {
+            ...updatedRequest,
+            note: note
+        };
     }
 
-    async getExtensionRequestById(id: number): Promise<GradeSubmissionExtensionRequest | null> {
-        return this.prisma.gradeSubmissionExtensionRequest.findUnique({
+    async getExtensionRequestById(id: number): Promise<ExtensionRequestWithNote | null> {
+        const request = await this.prisma.gradeSubmissionExtensionRequest.findUnique({
             where: { id },
             include: {
                 teacher: true,
@@ -270,10 +302,29 @@ export class NoteService {
                 admin: true
             }
         });
+
+        if (request) {
+            const note = await this.prisma.note.findFirst({
+                where: {
+                    assignedTeacherId: request.teacherId,
+                    groupId: request.groupId
+                },
+                include: {
+                    subject: true
+                }
+            });
+
+            return {
+                ...request,
+                note: note
+            };
+        }
+
+        return request;
     }
 
-    async getExtensionRequestsByTeacher(teacherId: string): Promise<GradeSubmissionExtensionRequest[]> {
-        return this.prisma.gradeSubmissionExtensionRequest.findMany({
+    async getExtensionRequestsByTeacher(teacherId: string): Promise<ExtensionRequestWithNote[]> {
+        const requests = await this.prisma.gradeSubmissionExtensionRequest.findMany({
             where: {
                 teacherId: teacherId
             },
@@ -286,10 +337,31 @@ export class NoteService {
                 createdAt: 'desc'
             }
         });
+
+        const requestsWithNotes = await Promise.all(
+            requests.map(async (request) => {
+                const note = await this.prisma.note.findFirst({
+                    where: {
+                        assignedTeacherId: request.teacherId,
+                        groupId: request.groupId
+                    },
+                    include: {
+                        subject: true
+                    }
+                });
+
+                return {
+                    ...request,
+                    note: note
+                };
+            })
+        );
+
+        return requestsWithNotes;
     }
 
-    async getAllExtensionRequests(): Promise<GradeSubmissionExtensionRequest[]> {
-        return this.prisma.gradeSubmissionExtensionRequest.findMany({
+    async getAllExtensionRequests(): Promise<ExtensionRequestWithNote[]> {
+        const requests = await this.prisma.gradeSubmissionExtensionRequest.findMany({
             include: {
                 teacher: true,
                 group: true,
@@ -299,10 +371,31 @@ export class NoteService {
                 createdAt: 'desc'
             }
         });
+
+        const requestsWithNotes = await Promise.all(
+            requests.map(async (request) => {
+                const note = await this.prisma.note.findFirst({
+                    where: {
+                        assignedTeacherId: request.teacherId,
+                        groupId: request.groupId
+                    },
+                    include: {
+                        subject: true
+                    }
+                });
+
+                return {
+                    ...request,
+                    note: note
+                };
+            })
+        );
+
+        return requestsWithNotes;
     }
 
-    async getPendingExtensionRequests(): Promise<GradeSubmissionExtensionRequest[]> {
-        return this.prisma.gradeSubmissionExtensionRequest.findMany({
+    async getPendingExtensionRequests(): Promise<ExtensionRequestWithNote[]> {
+        const requests = await this.prisma.gradeSubmissionExtensionRequest.findMany({
             where: {
                 status: ExtensionRequestStatus.PENDING
             },
@@ -315,5 +408,26 @@ export class NoteService {
                 createdAt: 'desc'
             }
         });
+
+        const requestsWithNotes = await Promise.all(
+            requests.map(async (request) => {
+                const note = await this.prisma.note.findFirst({
+                    where: {
+                        assignedTeacherId: request.teacherId,
+                        groupId: request.groupId
+                    },
+                    include: {
+                        subject: true
+                    }
+                });
+
+                return {
+                    ...request,
+                    note: note
+                };
+            })
+        );
+
+        return requestsWithNotes;
     }
 }

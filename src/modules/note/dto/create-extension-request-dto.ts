@@ -3,4 +3,5 @@ export class CreateExtensionRequestDto {
     groupId: number;
     requestedDeadline: Date;
     comment: string;
+    currentDeadline: Date;
 }

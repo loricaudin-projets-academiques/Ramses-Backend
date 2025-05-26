@@ -260,7 +260,7 @@ export class NoteController {
         if (user.role === Role.TEACHER && user.id !== body.teacherId) {
             throw new UnauthorizedException("Vous ne pouvez demander une extension que pour vous-même.");
         }
-
+        console.log(body);
         return this.noteService.createExtensionRequest({
             ...body,
             teacherId: user.id
