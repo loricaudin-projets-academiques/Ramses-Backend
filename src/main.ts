@@ -3,7 +3,7 @@ import { AppModule } from './app.module';
 import { ExpressAdapter } from '@nestjs/platform-express';
 import { INestApplication } from '@nestjs/common';
 import express, { Express } from 'express';
-import session from 'express-session';
+import * as session from 'express-session';
 import { ConfigService } from '@nestjs/config';
 import { VercelRequest, VercelResponse } from '@vercel/node';
 
