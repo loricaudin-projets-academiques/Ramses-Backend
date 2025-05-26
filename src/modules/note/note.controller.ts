@@ -299,6 +299,30 @@ export class NoteController {
         });
     }
 
+    @Get('extension-requests/teacher/:teacherId')
+    async getExtensionRequestsByTeacher(
+        @Session() session: Record<string, any>,
+        @Param('teacherId') teacherId: string,
+    ) {
+        const user = await this.userService.getUserWithSession(session);
+
+        this.userService.checkPermissions(user, [{
+            roleToDenied: Role.STUDENT,
+            httpException: UnauthorizedException,
+            message: "Un étudiant ne peut pas accéder aux demandes d'extension."
+        }, {
+            roleToDenied: Role.STAFF,
+            httpException: UnauthorizedException,
+            message: "Un membre du staff ne peut pas accéder aux demandes d'extension."
+        }]);
+
+        if (!teacherId) {
+            throw new BadRequestException(`Teacher ID is required`);
+        }
+
+        return this.noteService.getExtensionRequestsByTeacher(teacherId);
+    }
+
     @Get('extension-requests')
     async getAllExtensionRequests(
         @Session() session: Record<string, any>,
