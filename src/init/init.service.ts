@@ -57,8 +57,8 @@ export class InitService {
                         name: group.name,
                         semester: group.semestre,
                         resourceModules: {
-                            connect: group.resourceModules.map((id) => ({
-                                id,
+                            connect: group.resourceModules.map((codeApogee) => ({
+                                codeApogee
                             })),
                         },
                     },
@@ -86,7 +86,7 @@ export class InitService {
       //   })
       // }
 
-      /* for (const teacher of teachersData) {
+            /* for (const teacher of teachersData) {
         const existingUser = await this.prisma.user.findUnique({
           where: { email: `${teacher.firstName.toLowerCase().replace(/ /g, '-').normalize("NFD").replace(/[\u0300-\u036f]/g, '')}.${teacher.lastName.toLowerCase().replace(/ /g, '-').normalize("NFD").replace(/[\u0300-\u036f]/g, '')}@univ-lyon1.fr` },
         });
@@ -158,7 +158,7 @@ export class InitService {
     const groups = await this.prisma.group.findMany();
 
     for (const group of groups) {
-      const scheduleLinkApi = `https://adelb.univ-lyon1.fr/jsp/custom/modules/plannings/anonymous_cal.jsp?resources=${group.resourceCode}&projectId=0&calType=ical&firstDate=2025-03-30&lastDate=2025-04-05`;
+      const scheduleLinkApi = `https://adelb.univ-lyon1.fr/jsp/custom/modules/plannings/anonymous_cal.jsp?resources=${group.resourceCode}&projectId=0&calType=ical&firstDate=2025-03-01&lastDate=2025-06-01`;
       // Vérifier si parseICS nécessite une requête HTTP
       const icsData = await fetch(scheduleLinkApi).then((res) => res.text());
       const tabSchedule = this.calendar.parseICS(icsData);
@@ -176,24 +176,34 @@ export class InitService {
           groupName = fullName.toString()
         }
 
-        const group = await this.prisma.group.findMany({
-          where: { name: groupName },
-        });
+                const group = await this.prisma.group.findMany({
+                    where: { name: groupName },
+                });
 
-        const room = await this.prisma.room.findMany({
-          where: { name: primaryRoom },
-        });
+                const room = await this.prisma.room.findMany({
+                    where: { name: primaryRoom },
+                });
 
-        const user = await this.prisma.user.findUnique({
-          where: { email: `${emailName.toLowerCase().replace(/ /g, '-').normalize("NFD").replace(/[\u0300-\u036f]/g, '')}@univ-lyon1.fr` },
-        });
+                const user = await this.prisma.user.findUnique({
+                    where: {
+                        email: `${emailName
+                            .toLowerCase()
+                            .replace(/ /g, '-')
+                            .normalize('NFD')
+                            .replace(/[\u0300-\u036f]/g, '')}@univ-lyon1.fr`,
+                    },
+                });
 
-        const startTimeLocal = DateTime.fromISO(event.start, { zone: "utc" })
-          .setZone("Europe/Paris")
-          .toJSDate();
-        const endTimeLocal = DateTime.fromISO(event.end, { zone: "utc" })
-          .setZone("Europe/Paris")
-          .toJSDate();
+                const startTimeLocal = DateTime.fromISO(event.start, {
+                    zone: 'utc',
+                })
+                    .setZone('Europe/Paris')
+                    .toJSDate();
+                const endTimeLocal = DateTime.fromISO(event.end, {
+                    zone: 'utc',
+                })
+                    .setZone('Europe/Paris')
+                    .toJSDate();
 
         if (group[0] != undefined && room[0] !== undefined && user !== null) {
           await this.prisma.schedule.upsert({
@@ -285,6 +295,7 @@ export class InitService {
           }
         }
       }
+      console.log("group : " + group.name)
     }
     console.log('Données des emplois du temps insérées avec succès !');
   }
@@ -344,14 +355,14 @@ export class InitService {
             // Vérification que l'utilisateur n'existe pas déjà dans la base de données (en regardant l'email et le casId)
             const usersInDB: User[] = await this.prisma.user.findMany({
                 where: {
-                    email: { in: usersData.map((u) => u.email) },
+                    email: { in: usersData.users.map((u) => u.email) },
                 },
             });
 
             const emailsInDB = usersInDB.map((u) => u.email);
             const casIdInDB = usersInDB.map((u) => u.casId);
 
-            for (const user of usersData) {
+            for (const user of usersData.users) {
                 if (
                     !emailsInDB.includes(user.email) &&
                     !casIdInDB.includes(user.casId)
