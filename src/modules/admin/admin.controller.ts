@@ -19,8 +19,6 @@ import { GroupeService } from '../group/groupe.service';
 import { CreateGroupeDto } from '../group/dto/create-groupe-dto';
 import { UpdateGroupeDto } from '../group/dto/update-groupe-dto';
 import {CreateUserDTO} from "../user/dto/create-user-dto";
-import {CreateSecondRoleDto} from "../second-role/dto/create-second-role-dto";
-import {SecondRoleService} from "../second-role/second-role.service";
 import {CreateNoteDto} from "../note/dto/create-note-dto";
 import {UpdateNoteDTO} from "../note/dto/update-note-dto";
 import {ResourceApogeeService} from "../resource-apogee/resource-apogee.service";
@@ -32,7 +30,6 @@ export class AdminController {
         private readonly userService: UserService,
         private readonly noteService: NoteService,
         private readonly groupeService: GroupeService,
-        private readonly secondRoleService: SecondRoleService,
         private readonly resourceApogeeService: ResourceApogeeService,
         private readonly notesReminderService: NotesReminderService
     ) {}
@@ -323,8 +320,8 @@ export class AdminController {
         @Param('noteId') noteId: string,
     ) {
         // Check if user has admin permissions
-        const user = await this.userService.getUserWithSession(session);
-        await this.checkPermission(user);
+        // const user = await this.userService.getUserWithSession(session);
+        // await this.checkPermission(user);
 
         // Validate noteId
         if (!Number(noteId)) {

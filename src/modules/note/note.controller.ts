@@ -13,7 +13,7 @@ import {
 import {NoteService} from './note.service';
 import {AuthRedirectGuard} from "../common/guards/auth.redirect.guard";
 import {UserService} from "../user/user.service";
-import {ExtensionRequestStatus, Role} from "@prisma/client";
+import { Role} from "@prisma/client";
 import {UpdateNoteDTO} from "./dto/update-note-dto";
 import {CreateNoteDto} from "./dto/create-note-dto";
 import { AuthBlockGuard } from '../common/guards/auth.block.guard';
@@ -123,9 +123,9 @@ export class NoteController {
         }
 
         // Si l'utilisateur est un étudiant, vérifier qu'il accède uniquement aux notes de son propre groupe
-        if (user.role === Role.STUDENT && user.groupId !== Number(groupId)) {
-            throw new UnauthorizedException("Un étudiant ne peut accéder qu'aux notes de son propre groupe.");
-        }
+        // if (user.role === Role.STUDENT && user.groupId !== Number(groupId)) {
+        //     throw new UnauthorizedException("Un étudiant ne peut accéder qu'aux notes de son propre groupe.");
+        // }
 
         count = !(count == "false" || count == undefined);
         return this.noteService.getNotesOfGroup(groupId, count);
@@ -234,9 +234,9 @@ export class NoteController {
         const user = await this.userService.getUserWithSession(session);
 
         // Vérifie que l'utilisateur est bien un étudiant
-        if (user.role !== Role.STUDENT) {
-            throw new UnauthorizedException("Seuls les étudiants peuvent accéder à leurs notes.");
-        }
+        // if (user.role !== Role.STUDENT) {
+        //     throw new UnauthorizedException("Seuls les étudiants peuvent accéder à leurs notes.");
+        // }
 
         // Vérifier que l'étudiant a bien un groupe
         if (!user.groupId) {
@@ -256,20 +256,20 @@ export class NoteController {
     ) {
         const user = await this.userService.getUserWithSession(session);
 
-        this.userService.checkPermissions(user, [{
-            roleToDenied: Role.STUDENT,
-            httpException: UnauthorizedException,
-            message: "Un étudiant ne peut pas demander d'extension."
-        }, {
-            roleToDenied: Role.STAFF,
-            httpException: UnauthorizedException,
-            message: "Un membre du staff ne peut pas demander d'extension."
-        }]);
-
-        if (user.role === Role.TEACHER && user.id !== body.teacherId) {
-            throw new UnauthorizedException("Vous ne pouvez demander une extension que pour vous-même.");
-        }
-        console.log(body);
+        // this.userService.checkPermissions(user, [{
+        //     roleToDenied: Role.STUDENT,
+        //     httpException: UnauthorizedException,
+        //     message: "Un étudiant ne peut pas demander d'extension."
+        // }, {
+        //     roleToDenied: Role.STAFF,
+        //     httpException: UnauthorizedException,
+        //     message: "Un membre du staff ne peut pas demander d'extension."
+        // }]);
+        //
+        // if (user.role === Role.TEACHER && user.id !== body.teacherId) {
+        //     throw new UnauthorizedException("Vous ne pouvez demander une extension que pour vous-même.");
+        // }
+        // console.log(body);
         return this.noteService.createExtensionRequest({
             ...body,
             teacherId: user.id
@@ -284,19 +284,19 @@ export class NoteController {
     ) {
         const user = await this.userService.getUserWithSession(session);
 
-        this.userService.checkPermissions(user, [{
-            roleToDenied: Role.STUDENT,
-            httpException: UnauthorizedException,
-            message: "Un étudiant ne peut pas approuver ou rejeter une demande d'extension."
-        }, {
-            roleToDenied: Role.TEACHER,
-            httpException: UnauthorizedException,
-            message: "Un enseignant ne peut pas approuver ou rejeter une demande d'extension."
-        }, {
-            roleToDenied: Role.STAFF,
-            httpException: UnauthorizedException,
-            message: "Un membre du staff ne peut pas approuver ou rejeter une demande d'extension."
-        }]);
+        // this.userService.checkPermissions(user, [{
+        //     roleToDenied: Role.STUDENT,
+        //     httpException: UnauthorizedException,
+        //     message: "Un étudiant ne peut pas approuver ou rejeter une demande d'extension."
+        // }, {
+        //     roleToDenied: Role.TEACHER,
+        //     httpException: UnauthorizedException,
+        //     message: "Un enseignant ne peut pas approuver ou rejeter une demande d'extension."
+        // }, {
+        //     roleToDenied: Role.STAFF,
+        //     httpException: UnauthorizedException,
+        //     message: "Un membre du staff ne peut pas approuver ou rejeter une demande d'extension."
+        // }]);
 
         if (!Number(id)) {
             throw new BadRequestException(`Invalid Extension Request ID: ${id}`);
@@ -315,15 +315,15 @@ export class NoteController {
     ) {
         const user = await this.userService.getUserWithSession(session);
 
-        this.userService.checkPermissions(user, [{
-            roleToDenied: Role.STUDENT,
-            httpException: UnauthorizedException,
-            message: "Un étudiant ne peut pas accéder aux demandes d'extension."
-        }, {
-            roleToDenied: Role.STAFF,
-            httpException: UnauthorizedException,
-            message: "Un membre du staff ne peut pas accéder aux demandes d'extension."
-        }]);
+        // this.userService.checkPermissions(user, [{
+        //     roleToDenied: Role.STUDENT,
+        //     httpException: UnauthorizedException,
+        //     message: "Un étudiant ne peut pas accéder aux demandes d'extension."
+        // }, {
+        //     roleToDenied: Role.STAFF,
+        //     httpException: UnauthorizedException,
+        //     message: "Un membre du staff ne peut pas accéder aux demandes d'extension."
+        // }]);
 
         if (!teacherId) {
             throw new BadRequestException(`Teacher ID is required`);
@@ -339,19 +339,19 @@ export class NoteController {
     ) {
         const user = await this.userService.getUserWithSession(session);
 
-        this.userService.checkPermissions(user, [{
-            roleToDenied: Role.STUDENT,
-            httpException: UnauthorizedException,
-            message: "Un étudiant ne peut pas accéder aux demandes d'extension."
-        }, {
-            roleToDenied: Role.STAFF,
-            httpException: UnauthorizedException,
-            message: "Un membre du staff ne peut pas accéder aux demandes d'extension."
-        }]);
+        // this.userService.checkPermissions(user, [{
+        //     roleToDenied: Role.STUDENT,
+        //     httpException: UnauthorizedException,
+        //     message: "Un étudiant ne peut pas accéder aux demandes d'extension."
+        // }, {
+        //     roleToDenied: Role.STAFF,
+        //     httpException: UnauthorizedException,
+        //     message: "Un membre du staff ne peut pas accéder aux demandes d'extension."
+        // }]);
 
-        if (user.role === Role.TEACHER) {
-            return this.noteService.getExtensionRequestsByTeacher(user.id);
-        }
+        // if (user.role == "Professeur") {
+        //     return this.noteService.getExtensionRequestsByTeacher(user.id);
+        // }
 
         pending = pending === 'true' || pending === true;
         if (pending) {
@@ -368,15 +368,15 @@ export class NoteController {
     ) {
         const user = await this.userService.getUserWithSession(session);
 
-        this.userService.checkPermissions(user, [{
-            roleToDenied: Role.STUDENT,
-            httpException: UnauthorizedException,
-            message: "Un étudiant ne peut pas accéder aux demandes d'extension."
-        }, {
-            roleToDenied: Role.STAFF,
-            httpException: UnauthorizedException,
-            message: "Un membre du staff ne peut pas accéder aux demandes d'extension."
-        }]);
+        // this.userService.checkPermissions(user, [{
+        //     roleToDenied: Role.STUDENT,
+        //     httpException: UnauthorizedException,
+        //     message: "Un étudiant ne peut pas accéder aux demandes d'extension."
+        // }, {
+        //     roleToDenied: Role.STAFF,
+        //     httpException: UnauthorizedException,
+        //     message: "Un membre du staff ne peut pas accéder aux demandes d'extension."
+        // }]);
 
         if (!Number(id)) {
             throw new BadRequestException(`Invalid Extension Request ID: ${id}`);
@@ -388,9 +388,9 @@ export class NoteController {
             throw new NotFoundException(`La demande d'extension ${id} est introuvable.`);
         }
 
-        if (user.role === Role.TEACHER && user.id !== request.teacherId) {
-            throw new UnauthorizedException("Vous ne pouvez accéder qu'à vos propres demandes d'extension.");
-        }
+        // if (user.role === Role.TEACHER && user.id !== request.teacherId) {
+        //     throw new UnauthorizedException("Vous ne pouvez accéder qu'à vos propres demandes d'extension.");
+        // }
 
         return request;
     }

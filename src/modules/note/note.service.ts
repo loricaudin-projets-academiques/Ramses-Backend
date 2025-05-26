@@ -119,55 +119,48 @@ export class NoteService {
         return notes
     }
 
+    async generateLink(group: Group, semestre: string, ressource: ResourceApogee): Promise<string> {
+        const groupName = group.name
 
-        let identifiantgroup = '';
-        let anneeSemestre = semestre;
+        let identifiantgroup = "";
+        let anneeSemestre = semestre
 
-        if (group.semester == 'ANNEE') {
-            anneeSemestre = semestre.substring(0, 5) + 'Automne';
+        if(group.semester == "ANNEE"){
+            anneeSemestre = semestre.substring(0,5) + "Automne"
         }
-        if (ressource.codeApogee.startsWith('UE')) {
-            if (/G\d+/.test(groupName)) {
-                identifiantgroup = '@_' + groupName.charAt(1);
-            } else if (/RA\d+/.test(groupName)) {
-                if (/RA\d+[AB]/.test(groupName))
-                    identifiantgroup = '@_' + groupName.slice(-2, -1);
-                else identifiantgroup = '@_' + groupName.slice(-1);
-            } else if (/AGED/.test(groupName)) {
-                identifiantgroup = '@_4';
+        if ((ressource.codeApogee).startsWith("UE")){
+            if(/G\d+/.test(groupName)){
+                identifiantgroup = "@_" + groupName.charAt(1);
+            } else if (/RA\d+/.test(groupName)){
+                if(/RA\d+[AB]/.test(groupName))
+                    identifiantgroup = "@_" + groupName.slice(-2, -1)
+                else
+                    identifiantgroup = "@_" + groupName.slice(-1)
+            } else if(/AGED/.test(groupName)){
+                identifiantgroup = "@_4"
             }
 
-            if (/ASPE.*/.test(groupName)) {
-                if (Number(ressource.label.charAt(2)) % 2 === 0) {
-                    anneeSemestre = semestre.substring(0, 5) + 'Printemps';
+            if (/ASPE.*/.test(groupName)){
+                if (Number(ressource.label.charAt(2))%2 ===0){
+                    anneeSemestre = semestre.substring(0,5) + "Printemps"
                 } else {
-                    anneeSemestre = semestre.substring(0, 5) + 'Automne';
+                    anneeSemestre = semestre.substring(0,5) + "Automne"
                 }
             } else {
-                if (Number(ressource.label.charAt(1)) % 2 === 0) {
-                    anneeSemestre = semestre.substring(0, 5) + 'Printemps';
+                if (Number(ressource.label.charAt(1))%2 ===0){
+                    anneeSemestre = semestre.substring(0,5) + "Printemps"
                 } else {
-                    anneeSemestre = semestre.substring(0, 5) + 'Automne';
+                    anneeSemestre = semestre.substring(0,5) + "Automne"
                 }
             }
         }
-        if (
-            group.semester === Semester.ANNEE &&
-            anneeSemestre.substring(5) === 'Printemps'
-        ) {
-            anneeSemestre =
-                (Number(anneeSemestre.substring(0, 4)) + 1).toString() +
-                anneeSemestre.substring(4);
+        if (group.semester === Semester.ANNEE && anneeSemestre.substring(5) === "Printemps") {
+            anneeSemestre = (Number(anneeSemestre.substring(0,4)) +1).toString() + anneeSemestre.substring(4)
         }
 
-        return (
-            'https://tomuss.univ-lyon1.fr/' +
-            anneeSemestre +
-            '/' +
-            ressource.codeApogee +
-            identifiantgroup
-        );
+        return  "https://tomuss.univ-lyon1.fr/" + anneeSemestre + "/" + ressource.codeApogee + identifiantgroup
     }
+
 
     private getSchoolYearPart(date: Date, semestre: string): number {
         const year = date.getFullYear();

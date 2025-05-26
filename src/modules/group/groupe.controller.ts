@@ -90,12 +90,13 @@ export class GroupeController {
         }
         return this.groupeService.updateGroupeById(Number(id), body);
     }
+
     // await this.groupeService.checkPermission(user);
-    if (!Number(id)) {
-      throw new BadRequestException(`Invalid Group ID: ${id}`)
-    }
-    return this.groupeService.updateGroupeById(Number(id), body);
-  }
+    //   if (!Number(id)) {
+    //     throw new BadRequestException(`Invalid Group ID: ${id}`)
+    //   }
+    //   return this.groupeService.updateGroupeById(Number(id), body);
+    // }
 
     @Delete(':id')
     async deleteGroupeById(
