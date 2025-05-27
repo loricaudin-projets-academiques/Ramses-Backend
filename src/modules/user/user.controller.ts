@@ -62,9 +62,6 @@ export class UserController {
     const result = await this.userService.getUserById(id);
     const role = await this.roleService.getAllRolesByUserId(id)
 
-    console.log(result)
-    console.log(role)
-
     if (!result) {
       throw new NotFoundException(`User not found. ID: ${id}`);
     }
