@@ -12,6 +12,12 @@ export class AuthBlockGuard implements CanActivate {
         context: ExecutionContext,
     ): boolean | Promise<boolean> | Observable<boolean> {
         const request = context.switchToHttp().getRequest();
+
+        const internalToken = request.headers['x-internal-request'];
+        if (internalToken === process.env.INTERNAL_API_TOKEN) {
+            return true;
+        }
+        
         if (request.session.casId) {
             return true;
         } else {
