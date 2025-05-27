@@ -29,7 +29,6 @@ export class AvailabilityService {
     // **Récupérer toutes les disponibilités**
     async getAllAvailabilities(includeArchived: boolean = false) {
         return this.prisma.availability.findMany({
-            where: includeArchived ? {} : { availabilityLevel: { not: 'LOW' } },
             include: {
                 user: {
                     select: {

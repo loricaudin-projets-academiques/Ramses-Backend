@@ -83,7 +83,7 @@ CAS_URL="https://cas.univ-lyon1.fr/cas"
 Puis faites les commandes suivantes.
 - `npm install`
 - `npm install -g @nestjs/cli` (La cli nest.js)
-- `npx prisma migrate dev` (Met les models prisma dans bd)
+- `npx prisma migrate dev` (Met les models prisma dans bd)n
 - `npx prisma generate` (Synchronise les models au code)
 ## Démarrage du projet
 

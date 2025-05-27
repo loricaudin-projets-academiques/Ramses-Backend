@@ -11,61 +11,61 @@ import { UserService } from '../modules/user/user.service';
 
 @Injectable()
 export class InitService {
-    constructor(
-        private prisma: PrismaService,
-        private calendar: CalendarService,
-        private roleService: RoleService,
-        private accessService: AccessService,
-        private userService: UserService,
-    ) {}
+  constructor(
+    private prisma: PrismaService,
+    private calendar: CalendarService,
+    private roleService: RoleService,
+    private accessService: AccessService,
+    private userService: UserService,
+  ) {}
 
-    async init() {
-        try {
-            const groupsData = JSON.parse(
-                await fs.readFile('./src/init/groups.json', 'utf-8'),
-            ).groups;
-            const teachersData = JSON.parse(
-                await fs.readFile('./src/init/teachers.json', 'utf-8'),
-            ).teachers;
-            const roomsData = JSON.parse(
-                await fs.readFile('./src/init/room.json', 'utf-8'),
-            ).rooms;
-            const resourcesData = JSON.parse(
-                await fs.readFile('./src/init/resourcesapogee.json', 'utf-8'),
-            ).resources;
+  async init() {
+    try {
+      const groupsData = JSON.parse(
+        await fs.readFile('./src/init/groups.json', 'utf-8'),
+      ).groups;
+      const teachersData = JSON.parse(
+        await fs.readFile('./src/init/teachers.json', 'utf-8'),
+      ).teachers;
+      const roomsData = JSON.parse(
+        await fs.readFile('./src/init/room.json', 'utf-8'),
+      ).rooms;
+      const resourcesData = JSON.parse(
+        await fs.readFile('./src/init/resourcesapogee.json', 'utf-8'),
+      ).resources;
 
-            for (const resource of resourcesData) {
-                await this.prisma.resourceApogee.create({
-                    data: {
-                        codeApogee: resource.codeapogee,
-                        label: resource.label,
-                    },
-                });
-            }
+      for (const resource of resourcesData) {
+        await this.prisma.resourceApogee.create({
+          data: {
+            codeApogee: resource.codeapogee,
+            label: resource.label,
+          },
+        });
+      }
 
-            for (const group of groupsData) {
-                await this.prisma.group.upsert({
-                    where: {
-                        resourceCode: group.resourceCode,
-                    },
-                    update: {
-                        name: group.name,
-                        semester: group.semester,
-                    },
-                    create: {
-                        resourceCode: group.resourceCode,
-                        name: group.name,
-                        semester: group.semestre,
-                        resourceModules: {
-                            connect: group.resourceModules.map((codeApogee) => ({
-                                codeApogee
-                            })),
-                        },
-                    },
-                });
-            }
+      for (const group of groupsData) {
+        await this.prisma.group.upsert({
+          where: {
+            resourceCode: group.resourceCode,
+          },
+          update: {
+            name: group.name,
+            semester: group.semester,
+          },
+          create: {
+            resourceCode: group.resourceCode,
+            name: group.name,
+            semester: group.semestre,
+            resourceModules: {
+              connect: group.resourceModules.map((codeApogee) => ({
+                codeApogee,
+              })),
+            },
+          },
+        });
+      }
 
-            /* for (const teacher of teachersData) {
+      /* for (const teacher of teachersData) {
       // for (const group of groupsData) {
       //   await this.prisma.group.upsert({
       //     where: {
@@ -122,7 +122,11 @@ export class InitService {
         await this.prisma.room.upsert({
           where: { resourceId: Number(room.id) },
           update: { name: room.nom }, // Update existing room
-          create: { resourceId: Number(room.id), name: room.nom, type: room.type },
+          create: {
+            resourceId: Number(room.id),
+            name: room.nom,
+            type: room.type,
+          },
         });
       }
 
@@ -139,7 +143,7 @@ export class InitService {
       console.log('Initialisation terminée avec succès !');
     } catch (error) {
       console.error('Erreur lors de l’insertion des données :', error);
-      throw new Error('Une erreur est survenue lors de l\'initialisation');
+      throw new Error("Une erreur est survenue lors de l'initialisation");
     }
   }
 
@@ -163,17 +167,21 @@ export class InitService {
       const icsData = await fetch(scheduleLinkApi).then((res) => res.text());
       const tabSchedule = this.calendar.parseICS(icsData);
 
-      // return tabSchedule 
-
+      // return tabSchedule
 
       for (const event of tabSchedule) {
         const primaryRoom = event.location.split(/[,\s]+/)[0];
-        const fullName = (event.description.split('\n')[1]) || (event.description.split('\n')[0]);
+        const fullName =
+          event.description.split('\n')[1] || event.description.split('\n')[0];
         const emailName = fullName.split(' ')[1] + '.' + fullName.split(' ')[0];
-        let groupName = (event.description.split(fullName)[0]).split('\n').join('').toString();
+        let groupName = event.description
+          .split(fullName)[0]
+          .split('\n')
+          .join('')
+          .toString();
 
-        if(groupName === ""){
-          groupName = fullName.toString()
+        if (groupName === '') {
+          groupName = fullName.toString();
         }
 
         const group = await this.prisma.group.findMany({
@@ -185,14 +193,20 @@ export class InitService {
         });
 
         const user = await this.prisma.user.findUnique({
-          where: { email: `${emailName.toLowerCase().replace(/ /g, '-').normalize("NFD").replace(/[\u0300-\u036f]/g, '')}@univ-lyon1.fr` },
+          where: {
+            email: `${emailName
+              .toLowerCase()
+              .replace(/ /g, '-')
+              .normalize('NFD')
+              .replace(/[\u0300-\u036f]/g, '')}@univ-lyon1.fr`,
+          },
         });
 
-        const startTimeLocal = DateTime.fromISO(event.start, { zone: "utc" })
-          .setZone("Europe/Paris")
+        const startTimeLocal = DateTime.fromISO(event.start, { zone: 'utc' })
+          .setZone('Europe/Paris')
           .toJSDate();
-        const endTimeLocal = DateTime.fromISO(event.end, { zone: "utc" })
-          .setZone("Europe/Paris")
+        const endTimeLocal = DateTime.fromISO(event.end, { zone: 'utc' })
+          .setZone('Europe/Paris')
           .toJSDate();
 
         if (group[0] != undefined && room[0] !== undefined && user !== null) {
@@ -285,7 +299,7 @@ export class InitService {
           }
         }
       }
-      console.log("group : " + group.name)
+      console.log('group : ' + group.name);
     }
     console.log('Données des emplois du temps insérées avec succès !');
   }
@@ -317,116 +331,111 @@ export class InitService {
   //   }
   // }
 
-    async delete() {
-        try {
-            await this.prisma.offer.deleteMany({});
-            await this.prisma.schedule.deleteMany({});
-            await this.prisma.user.deleteMany({});
-            await this.prisma.group.deleteMany({});
-            await this.prisma.room.deleteMany({});
-            await this.prisma.company.deleteMany({});
-            await this.prisma.resourceApogee.deleteMany({});
-            await this.prisma.contactEmployee.deleteMany({});
-            console.log('Données supprimées avec succès !');
-        } catch (error) {
-            console.error('Erreur lors de la suppression des données :', error);
-            throw new Error('Une erreur est survenue lors de la suppression');
+  async delete() {
+    try {
+      await this.prisma.offer.deleteMany({});
+      await this.prisma.schedule.deleteMany({});
+      await this.prisma.user.deleteMany({});
+      await this.prisma.group.deleteMany({});
+      await this.prisma.room.deleteMany({});
+      await this.prisma.company.deleteMany({});
+      await this.prisma.resourceApogee.deleteMany({});
+      await this.prisma.contactEmployee.deleteMany({});
+      console.log('Données supprimées avec succès !');
+    } catch (error) {
+      console.error('Erreur lors de la suppression des données :', error);
+      throw new Error('Une erreur est survenue lors de la suppression');
+    }
+  }
+
+  async insertUsers() {
+    try {
+      const usersData = JSON.parse(
+        await fs.readFile('./src/init/users.json', 'utf-8'),
+      );
+
+      // Vérification que l'utilisateur n'existe pas déjà dans la base de données (en regardant l'email et le casId)
+      const usersInDB: User[] = await this.prisma.user.findMany({
+        where: {
+          email: { in: usersData.users.map((u) => u.email) },
+        },
+      });
+
+      const emailsInDB = usersInDB.map((u) => u.email);
+      const casIdInDB = usersInDB.map((u) => u.casId);
+
+      for (const user of usersData.users) {
+        if (
+          !emailsInDB.includes(user.email) &&
+          !casIdInDB.includes(user.casId)
+        ) {
+          await this.prisma.user.create({
+            data: {
+              id: user.id,
+              firstName: user.firstName,
+              lastName: user.lastName,
+              email: user.email,
+              role: user.role,
+              casId: user.casId || null,
+              dateBorn: user.dateBorn || new Date(),
+              resourceCode: user.resourceCode || null,
+              profileDescription: user.profileDescription || null,
+            },
+          });
         }
+      }
+      console.log(`${usersData.length} utilisateurs insérés avec succès`);
+    } catch (error) {
+      console.error("Erreur lors de l'insertion des utilisateurs :", error);
+      throw new Error("Échec de l'insertion des utilisateurs");
+    }
+  }
+
+  async insertCompanies() {
+    const companiesData = await fs.readFile(
+      './src/init/companies.json',
+      'utf-8',
+    );
+    const companies = JSON.parse(companiesData);
+
+    for (const company of companies) {
+      await this.prisma.company.create({
+        data: {
+          id_company: company.id,
+          name: company.name,
+          address: company.address,
+          naf_code: company.naf_code,
+          validated: company.validated,
+          blacklisted: company.blacklisted,
+        },
+      });
     }
 
-    
+    console.log(`${companies.length} entreprises insérées avec succès`);
+  }
 
-    async insertUsers() {
-        try {
-            const usersData = JSON.parse(
-                await fs.readFile('./src/init/users.json', 'utf-8'),
-            );
+  async insertContactEmployee() {
+    const contactsData = await fs.readFile(
+      './src/init/contactemployee.json',
+      'utf-8',
+    );
+    const contacts = JSON.parse(contactsData);
 
-            // Vérification que l'utilisateur n'existe pas déjà dans la base de données (en regardant l'email et le casId)
-            const usersInDB: User[] = await this.prisma.user.findMany({
-                where: {
-                    email: { in: usersData.users.map((u) => u.email) },
-                },
-            });
-
-            const emailsInDB = usersInDB.map((u) => u.email);
-            const casIdInDB = usersInDB.map((u) => u.casId);
-
-            for (const user of usersData.users) {
-                if (
-                    !emailsInDB.includes(user.email) &&
-                    !casIdInDB.includes(user.casId)
-                ) {
-                    await this.prisma.user.create({
-                        data: {
-                            id: user.id,
-                            firstName: user.firstName,
-                            lastName: user.lastName,
-                            email: user.email,
-                            role: user.role,
-                            casId: user.casId || null,
-                            dateBorn: user.dateBorn || new Date(),
-                            resourceCode: user.resourceCode || null,
-                            profileDescription: user.profileDescription || null,
-                        },
-                    });
-                }
-            }
-            console.log(`${usersData.length} utilisateurs insérés avec succès`);
-        } catch (error) {
-            console.error(
-                "Erreur lors de l'insertion des utilisateurs :",
-                error,
-            );
-            throw new Error("Échec de l'insertion des utilisateurs");
-        }
+    for (const contact of contacts) {
+      await this.prisma.contactEmployee.create({
+        data: {
+          contact_id: contact.id,
+          name: contact.name,
+          email: contact.email,
+          phone: contact.phone,
+          status: contact.status,
+          company_id: contact.company_id,
+        },
+      });
     }
 
-    async insertCompanies() {
-        const companiesData = await fs.readFile(
-            './src/init/companies.json',
-            'utf-8',
-        );
-        const companies = JSON.parse(companiesData);
-
-        for (const company of companies) {
-            await this.prisma.company.create({
-                data: {
-                    id_company: company.id,
-                    name: company.name,
-                    address: company.address,
-                    naf_code: company.naf_code,
-                    validated: company.validated,
-                    blacklisted: company.blacklisted,
-                },
-            });
-        }
-
-        console.log(`${companies.length} entreprises insérées avec succès`);
-    }
-
-    async insertContactEmployee() {
-        const contactsData = await fs.readFile(
-            './src/init/contactemployee.json',
-            'utf-8',
-        );
-        const contacts = JSON.parse(contactsData);
-
-        for (const contact of contacts) {
-            await this.prisma.contactEmployee.create({
-                data: {
-                    contact_id: contact.id,
-                    name: contact.name,
-                    email: contact.email,
-                    phone: contact.phone,
-                    status: contact.status,
-                    company_id: contact.company_id,
-                },
-            });
-        }
-
-        console.log(`${contacts.length} contacts insérés avec succès`);
-    }
+    console.log(`${contacts.length} contacts insérés avec succès`);
+  }
 
   async insertRole() {
     const dataRoles = await fs.readFile('./src/init/roles.json', 'utf-8');
@@ -439,32 +448,46 @@ export class InitService {
   async insertAccess() {
     const dataAccess = await fs.readFile('./src/init/access.json', 'utf-8');
     const access = JSON.parse(dataAccess).access;
-    for (const acces of access){
+    for (const acces of access) {
       await this.prisma.access.create({
         data: {
           name: acces.name,
           description: acces.description,
-        }
-      })
+        },
+      });
     }
   }
 
   async insertRelationRolesAccess() {
-    const dataRelations = await fs.readFile('./src/init/relationrolesaccess.json', 'utf-8');
+    const dataRelations = await fs.readFile(
+      './src/init/relationrolesaccess.json',
+      'utf-8',
+    );
     const relations = JSON.parse(dataRelations).relationRolesAccess;
     for (const relation of relations) {
-      const role: Role = await this.roleService.getRoleByName(relation.roleName);
-      const access: Access = await this.accessService.getAccessByName(relation.accessName);
+      const role: Role = await this.roleService.getRoleByName(
+        relation.roleName,
+      );
+      const access: Access = await this.accessService.getAccessByName(
+        relation.accessName,
+      );
       await this.roleService.addAccessAtRole(access.id, role.id);
     }
   }
 
   async insertRelationUserRole() {
-    const dataRelations = await fs.readFile('./src/init/relationusersroles.json', 'utf-8');
+    const dataRelations = await fs.readFile(
+      './src/init/relationusersroles.json',
+      'utf-8',
+    );
     const relations = JSON.parse(dataRelations).relationUsersRoles;
     for (const relation of relations) {
-      const role: Role = await this.roleService.getRoleByName(relation.roleName);
-      const user: User = await this.userService.getUserByCasId(relation.userCasId);
+      const role: Role = await this.roleService.getRoleByName(
+        relation.roleName,
+      );
+      const user: User = await this.userService.getUserByCasId(
+        relation.userCasId,
+      );
       await this.roleService.addUserAtRole(user.id, role.id);
     }
   }
