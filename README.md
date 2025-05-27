@@ -83,7 +83,7 @@ CAS_URL="https://cas.univ-lyon1.fr/cas"
 Puis faites les commandes suivantes.
 - `npm install`
 - `npm install -g @nestjs/cli` (La cli nest.js)
-- `npx prisma migrate dev` (Met les models prisma dans bd)
+- `npx prisma migrate dev` (Met les models prisma dans bd)n
 - `npx prisma generate` (Synchronise les models au code)
 ## Démarrage du projet
 
@@ -97,4 +97,8 @@ Puis faites les commandes suivantes.
 - Créer un module : `nest generate module <module>`
 - Créer un service : `nest generate service <module>`
 - Créer un controller : `nest generate controller <module>`
-  
+
+## Documentation des modules
+
+<a name="modules-documentation"></a>
+- [Notes Reminder](src/modules/notes-reminder/README.md) - Service automatisé de rappel des échéances de dépôt de notes

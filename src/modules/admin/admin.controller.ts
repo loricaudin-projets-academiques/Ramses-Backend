@@ -18,10 +18,11 @@ import { NoteService } from '../note/note.service';
 import { GroupeService } from '../group/groupe.service';
 import { CreateGroupeDto } from '../group/dto/create-groupe-dto';
 import { UpdateGroupeDto } from '../group/dto/update-groupe-dto';
-import { CreateUserDTO } from '../user/dto/create-user-dto';
-import { CreateNoteDto } from '../note/dto/create-note-dto';
-import { UpdateNoteDTO } from '../note/dto/update-note-dto';
-import { ResourceApogeeService } from '../resource-apogee/resource-apogee.service';
+import {CreateUserDTO} from "../user/dto/create-user-dto";
+import {CreateNoteDto} from "../note/dto/create-note-dto";
+import {UpdateNoteDTO} from "../note/dto/update-note-dto";
+import {ResourceApogeeService} from "../resource-apogee/resource-apogee.service";
+import {NotesReminderService} from "../notes-reminder/notes-reminder.service";
 
 @Controller('admin')
 export class AdminController {
@@ -30,6 +31,7 @@ export class AdminController {
         private readonly noteService: NoteService,
         private readonly groupeService: GroupeService,
         private readonly resourceApogeeService: ResourceApogeeService,
+        private readonly notesReminderService: NotesReminderService
     ) {}
 
     @Get('notes')
@@ -234,7 +236,6 @@ export class AdminController {
     ) {
         const user = await this.userService.getUserWithSession(session);
         // await this.checkPermission(user);
-        // TODO : eliott
         if (!Number(id)) {
             throw new BadRequestException(`Invalid Group ID: ${id}`);
         }
@@ -306,4 +307,28 @@ export class AdminController {
     //     }
 
     // }
+
+    /**
+     * Sends a notification email to a teacher for a specific unsubmitted note
+     * @param session User session
+     * @param noteId ID of the note to send a reminder for
+     * @returns Result of the notification
+     */
+    @Post('notes/notify/:noteId')
+    async notifyTeacherForNote(
+        @Session() session: Record<string, any>,
+        @Param('noteId') noteId: string,
+    ) {
+        // Check if user has admin permissions
+        // const user = await this.userService.getUserWithSession(session);
+        // await this.checkPermission(user);
+
+        // Validate noteId
+        if (!Number(noteId)) {
+            throw new BadRequestException(`Invalid Note ID: ${noteId}`);
+        }
+
+        // Send the notification
+        return this.notesReminderService.sendNoteReminder(Number(noteId));
+    }
 }

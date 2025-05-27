@@ -22,23 +22,23 @@ export class AvailabilityController {
         );
     }
 
-    @Get(':id')
-    getOne(@Param('id') id: number) {
-        return this.availabilityService.getAvailabilityById(+id);
-    }
-
     /**
      * Retournes les availability d'un professeur
      * @param userId id du teacher
      * @returns all si pas de userID
      */
-    @Get('teacher/:userId')
-    getByTeacher(@Param('userId') userId?: string) {
-        if (userId != '') {
+    @Get('teacher')
+    getByTeacher(@Query('userId') userId?: string) {
+        if (userId) {
             return this.availabilityService.getAvailabilityByTeacher(userId);
         } else {
             return this.availabilityService.getAllAvailabilities();
         }
+    }
+
+        @Get(':id')
+    getOne(@Param('id') id: number) {
+        return this.availabilityService.getAvailabilityById(+id);
     }
 
     @Put(':id')

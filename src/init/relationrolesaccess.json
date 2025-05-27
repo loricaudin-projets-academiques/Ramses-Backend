@@ -9,7 +9,10 @@
         {"roleName":"Admin", "accessName":"création absence"},
         {"roleName":"Admin", "accessName":"acceptation absence"},
         {"roleName":"Admin", "accessName":"rejet absence"},
-        {"roleName":"Elève", "accessName":"consultation absence"}
-        
+        {"roleName":"Admin", "accessName":"ressource"},
+        {"roleName":"Admin", "accessName":"liste enseignants"},
+        {"roleName":"Elève", "accessName":"consultation absence"},
+        {"roleName":"Professeur", "accessName":"ressource"},
+        {"roleName":"Professeur", "accessName":"ressource"}
     ]
 }
