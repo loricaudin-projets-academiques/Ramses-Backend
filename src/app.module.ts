@@ -33,6 +33,8 @@ import { TicketModule } from './modules/edt/ticket/ticket.module';
 import { StatistiquesModule } from './statistiques/statistiques.module';
 
 import { NotesReminderModule } from './modules/notes-reminder/notes-reminder.module';
+import { LogicielModule } from './modules/logiciel/logiciel.module';
+import { AnalyseModule } from './modules/analyse/analyse.module';
 @Module({
   imports: [
     RessourceModule,
@@ -63,6 +65,8 @@ import { NotesReminderModule } from './modules/notes-reminder/notes-reminder.mod
     EmailModule,
     NotesReminderModule,
     StatistiquesModule,
+    LogicielModule,
+    AnalyseModule,
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService, DynamicScheduleService],

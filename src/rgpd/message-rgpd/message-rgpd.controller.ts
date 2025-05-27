@@ -23,13 +23,12 @@ export class MessageRgpdController {
         if (admin.length > 0) {
             return await this.messageRgpdService.getAllMessageByUserId(userId);
         } else {
-            const retour: RetourMessageModel = {
+            return {
                 state: false,
                 message:
                     "Le service support à l'aide aux utilisateurs n'est pas disponible",
                 value: undefined,
             };
-            return retour;
         }
     }
 
