@@ -83,6 +83,6 @@ export class AccessService {
             item.name === access.name && 
             item.description === access.description
         );
-        return accessUser.includes(isPresent);
+        return isPresent;
     }
 }
