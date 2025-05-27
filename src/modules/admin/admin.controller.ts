@@ -133,12 +133,11 @@ export class AdminController {
     @Get('users')
     async getUsersAdmin(
         @Session() session: Record<string, any>,
-        @Query('role') role?: Role,
     ) {
         const user = await this.userService.getUserWithSession(session);
         // await this.checkPermission(user);
         // TODO : eliott
-        return this.userService.getAllUsersByRoleId(role.id);
+        return this.userService.getAllUsers();
     }
 
     @Get('user/:id')

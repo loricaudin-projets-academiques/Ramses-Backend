@@ -22,6 +22,7 @@ import { AbsenceModule } from './modules/absence/absence.module';
 import { DynamicScheduleService } from './modules/edt/dynamic-schedule/dynamic-schedule.service';
 import { DynamicScheduleModule } from './modules/edt/dynamic-schedule/dynamic-schedule.module';
 import { CompanyModule } from './modules/stag-alt/company/company.module';
+import { CompanyCommentModule } from './modules/stag-alt/company-comments/company-comment.module';
 import { SemesterModule } from './modules/semester/semester.module';
 import { YearModule } from './modules/year/year.module';
 import { MailModule } from './utils/mail.module';
@@ -55,6 +56,7 @@ import { AnalyseModule } from './modules/analyse/analyse.module';
     AbsenceModule,
     PDFMailerModule,
     CompanyModule,
+    CompanyCommentModule,
     SemesterModule,
     YearModule,
     DynamicScheduleModule,

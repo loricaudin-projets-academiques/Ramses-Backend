@@ -336,6 +336,7 @@ export class InitService {
     try {
       await this.prisma.offer.deleteMany({});
       await this.prisma.schedule.deleteMany({});
+      await this.prisma.companyComment.deleteMany({});
       await this.prisma.user.deleteMany({});
       await this.prisma.group.deleteMany({});
       await this.prisma.room.deleteMany({});
