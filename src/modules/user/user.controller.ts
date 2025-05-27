@@ -28,8 +28,8 @@ export class UserController {
     }
 
     @Get('role/:roleId')
-    async getAllUsersByRoleId(@Param('roleId') roleId: number) {
-        return this.userService.getAllUsersByRoleId(roleId);
+    async getAllUsersByRoleId(@Param('roleId') roleId: string) {
+        return this.userService.getAllUsersByRoleId(parseInt(roleId, 10));
     }
 
     @Put(':id/add/relation/role/:roleId')
