@@ -38,29 +38,33 @@ export class ScheduleController {
     @Param('teacherId') teacherId: string,
     @Param('resourceId') resourceId: string,
   ) {
-    const hours = await this.scheduleService.getValidatedHoursForResource(teacherId, +resourceId);
+    const hours = await this.scheduleService.getValidatedHoursForResource(
+      teacherId,
+      +resourceId,
+    );
     return hours;
   }
-
 
   @Get('validated/professor/:teacherId/all')
   async getValidatedHoursForAllResources(
     @Param('teacherId') teacherId: string,
   ) {
-    return await this.scheduleService.getValidatedHoursForAllResources(teacherId);
+    return await this.scheduleService.getValidatedHoursForAllResources(
+      teacherId,
+    );
   }
 
   // Endpoint pour récupérer les sessions en attente de validation pour un professeur
   @Get('pending/:teacherId/:teacherId')
-async getPendingSessions(
-  @Param('teacherId') teacherId: string,
-) {
-  return await this.scheduleService.getPendingSessionsForProfessor(teacherId);
-}
+  async getPendingSessions(@Param('teacherId') teacherId: string) {
+    return await this.scheduleService.getPendingSessionsForProfessor(teacherId);
+  }
 
   // Endpoint pour valider une ou plusieurs sessions (accessible par l'admin)
   @Post('validate')
-  async validateSessions(@Body('sessionIds') sessionIds: number[]): Promise<{ validatedCount: number }> {
+  async validateSessions(
+    @Body('sessionIds') sessionIds: number[],
+  ): Promise<{ validatedCount: number }> {
     const count = await this.scheduleService.validateSessions(sessionIds);
     return { validatedCount: count };
   }

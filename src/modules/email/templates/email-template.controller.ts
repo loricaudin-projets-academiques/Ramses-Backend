@@ -1,12 +1,25 @@
-import { Controller, Post, Get, Put, Delete, Body, Param, UseGuards, BadRequestException } from '@nestjs/common';
+import {
+    Controller,
+    Post,
+    Get,
+    Put,
+    Delete,
+    Body,
+    Param,
+    UseGuards,
+    BadRequestException,
+} from '@nestjs/common';
 import { EmailTemplateService } from './email-template.service';
-import { CreateEmailTemplateDto, UpdateEmailTemplateDto } from './email-template.dto';
-import { AuthBlockGuard } from 'src/modules/common/guards/auth.block.guard';
+import {
+    CreateEmailTemplateDto,
+    UpdateEmailTemplateDto,
+} from './email-template.dto';
+import { AuthBlockGuard } from '../../../modules/common/guards/auth.block.guard';
 
 @Controller('email-templates')
 @UseGuards(AuthBlockGuard)
 export class EmailTemplateController {
-    constructor(private readonly emailTemplateService: EmailTemplateService) { }
+    constructor(private readonly emailTemplateService: EmailTemplateService) {}
 
     @Post()
     async create(@Body() createTemplateDto: CreateEmailTemplateDto) {
@@ -31,9 +44,12 @@ export class EmailTemplateController {
     @Put(':id')
     async update(
         @Param('id') id: string,
-        @Body() updateTemplateDto: UpdateEmailTemplateDto
+        @Body() updateTemplateDto: UpdateEmailTemplateDto,
     ) {
-        return this.emailTemplateService.update(parseInt(id), updateTemplateDto);
+        return this.emailTemplateService.update(
+            parseInt(id),
+            updateTemplateDto,
+        );
     }
 
     @Delete(':id')
@@ -54,7 +70,7 @@ export class EmailTemplateController {
             templateName,
             data.to,
             data.variables,
-            data.isNotification || false
+            data.isNotification || false,
         );
     }
 
@@ -81,7 +97,7 @@ export class EmailTemplateController {
             data.to,
             data.variables,
             scheduledTime,
-            data.isNotification || false
+            data.isNotification || false,
         );
     }
 
@@ -104,7 +120,7 @@ export class EmailTemplateController {
             data.to,
             data.variables,
             data.minutes,
-            data.isNotification || false
+            data.isNotification || false,
         );
     }
 }

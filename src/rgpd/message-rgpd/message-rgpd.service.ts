@@ -1,17 +1,17 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { UserService } from 'src/modules/user/user.service';
+import { PrismaService } from '../../prisma/prisma.service';
+import { UserService } from '../../modules/user/user.service';
 import { User, MessageRgpd } from '@prisma/client';
 import { RetourMessageModel } from './dto/retour-message.model';
 import { RoleMessageRgpd } from '@prisma/client';
-import { RoleService } from 'src/modules/role/role.service';
+import { RoleService } from '../../modules/role/role.service';
 
 @Injectable()
 export class MessageRgpdService {
     constructor(
         private prismaService: PrismaService,
         private userService: UserService,
-        private roleController: RoleService
+        private roleController: RoleService,
     ) {}
     private firstMessageWarning: { id: number; message: string }[] = [
         {
@@ -39,8 +39,8 @@ export class MessageRgpdService {
             value: undefined,
         };
         // TODO pour eliott: modifier pour ne plus passer par role
-        const role = await this.roleController.getRoleByName('ADMIN');
-        const userAdmin: User[] = await this.userService.getUsersByRole(role);
+        const role = await this.roleController.getRoleByName('Admin');
+        const userAdmin: User[] = await this.userService.getAllUsersByRoleId(role.id);
         if (userAdmin.length > 0) {
             const newMessage = await this.createMessage(
                 message,
@@ -124,8 +124,8 @@ export class MessageRgpdService {
     private async sendFirstMessageIntroductionToUser(
         userId: string,
     ): Promise<MessageRgpd[]> {
-        const role = await this.roleController.getRoleByName('ADMIN');
-        const userAdmin: User[] = await this.userService.getUsersByRole(role);
+        const role = await this.roleController.getRoleByName('Admin');
+        const userAdmin: User[] = await this.userService.getAllUsersByRoleId(role.id);
         const adminId = userAdmin[0].id;
         let messageTab: MessageRgpd[] = [];
         for (const message of this.firstMessageWarning) {

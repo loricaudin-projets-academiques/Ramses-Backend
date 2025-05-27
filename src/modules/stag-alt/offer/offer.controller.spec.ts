@@ -3,18 +3,18 @@ import { OfferController } from './offer.controller';
 import { OfferService } from './offer.service';
 
 describe('OfferController', () => {
-  let controller: OfferController;
+    let controller: OfferController;
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      controllers: [OfferController],
-      providers: [OfferService],
-    }).compile();
+    beforeEach(async () => {
+        const module: TestingModule = await Test.createTestingModule({
+            controllers: [OfferController],
+            providers: [OfferService],
+        }).compile();
 
-    controller = module.get<OfferController>(OfferController);
-  });
+        controller = module.get<OfferController>(OfferController);
+    });
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
-  });
+    it('should be defined', () => {
+        expect(controller).toBeDefined();
+    });
 });

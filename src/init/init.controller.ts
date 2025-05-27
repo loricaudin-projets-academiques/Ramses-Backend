@@ -3,7 +3,7 @@ import { InitService } from './init.service';
 
 @Controller('init')
 export class InitController {
-  constructor(private readonly initService: InitService) { }
+  constructor(private readonly initService: InitService) {}
 
   @Post()
   async init() {
@@ -16,12 +16,12 @@ export class InitController {
   }
 
   @Delete()
-  async delete() {
+  async clear() {
     try {
       this.initService.delete();
       return { message: 'Données supprimées avec succès' };
     } catch (error: any) {
-      throw new Error
+      throw new Error(error);
     }
   }
 }

@@ -1,6 +1,12 @@
-import { Controller, Post, Body, UseGuards, BadRequestException } from '@nestjs/common';
-import { MailService } from 'src/utils/mail.service';
-import { AuthBlockGuard } from 'src/modules/common/guards/auth.block.guard';
+import {
+    Controller,
+    Post,
+    Body,
+    UseGuards,
+    BadRequestException,
+} from '@nestjs/common';
+import { MailService } from '../../../utils/mail.service';
+import { AuthBlockGuard } from '../../../modules/common/guards/auth.block.guard';
 
 class SendEmailDto {
   to: string | string[]; // Un ID utilisateur ou une liste d'IDs
@@ -11,17 +17,17 @@ class SendEmailDto {
 }
 
 class ScheduleEmailDto extends SendEmailDto {
-  scheduledTime: string | number;
+    scheduledTime: string | number;
 }
 
 class ScheduleEmailMinutesDto extends SendEmailDto {
-  minutes: number;
+    minutes: number;
 }
 
 @Controller('emails')
 @UseGuards(AuthBlockGuard)
 export class EmailController {
-  constructor(private readonly mailService: MailService) {}
+  constructor(private readonly mailService: MailService) { }
 
   /**
    * Envoie un email simple immédiatement
@@ -31,7 +37,7 @@ export class EmailController {
     if (!emailData.to) {
       throw new BadRequestException('Au moins un ID utilisateur doit être fourni');
     }
-    
+
     return this.mailService.sendSimpleEmail(
       emailData.to,
       emailData.subject,
@@ -49,11 +55,11 @@ export class EmailController {
     if (!emailData.to) {
       throw new BadRequestException('Au moins un ID utilisateur doit être fourni');
     }
-    
-    const scheduledTime = typeof emailData.scheduledTime === 'string' 
+
+    const scheduledTime = typeof emailData.scheduledTime === 'string'
       ? new Date(emailData.scheduledTime)
       : emailData.scheduledTime;
-      
+
     return this.mailService.scheduleEmail(
       emailData.to,
       emailData.subject,
@@ -72,7 +78,7 @@ export class EmailController {
     if (!emailData.to) {
       throw new BadRequestException('Au moins un ID utilisateur doit être fourni');
     }
-    
+
     return this.mailService.scheduleEmailMinutes(
       emailData.to,
       emailData.subject,

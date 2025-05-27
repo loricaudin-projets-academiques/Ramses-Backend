@@ -61,3 +61,4 @@ package-lock.json
 #Temp dir
 tmp/*.csv
 /tmp/*
+.vercel

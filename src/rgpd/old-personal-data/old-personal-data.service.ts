@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaService } from '../../prisma/prisma.service';
 import { OldPersonalDataModel } from './dto/old-personal-data.model';
 import { RgpdLog, TypeData } from '@prisma/client';
 import { CreateRgpdLogModel } from '../rgpd-log/dto/createRgpdLog.model';

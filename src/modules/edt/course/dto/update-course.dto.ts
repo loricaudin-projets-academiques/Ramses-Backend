@@ -4,4 +4,3 @@ export class UpdateCourseDto {
     credits?: number;
     status?: string;
 }
-  

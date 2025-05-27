@@ -3,4 +3,4 @@ export interface AbsenceStats {
     justifiedAbsences: number;
     unjustifiedAbsences: number;
     pendingAbsences: number;
-  }
+}

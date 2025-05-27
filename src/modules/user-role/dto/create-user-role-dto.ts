@@ -1,4 +1,4 @@
-export class CreateUserRoleDTO{
+export class CreateUserRoleDTO {
     userId: string;
     roleId: number;
 }

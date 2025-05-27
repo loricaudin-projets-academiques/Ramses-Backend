@@ -3,7 +3,7 @@ import { DynamicScheduleController } from './dynamic-schedule.controller';
 import { DynamicScheduleService } from './dynamic-schedule.service';
 
 @Module({
-  controllers: [DynamicScheduleController],
-  providers: [DynamicScheduleService]
+    controllers: [DynamicScheduleController],
+    providers: [DynamicScheduleService],
 })
 export class DynamicScheduleModule {}
