@@ -78,6 +78,11 @@ export class AccessService {
     ): Promise<boolean> {
         const accessUser: Access[] = await this.getAllAccessByUserId(userId);
         const access: Access = await this.getAccessByName(accessName);
-        return accessUser.includes(access);
+        const isPresent = accessUser.some(item => 
+            item.id === access.id && 
+            item.name === access.name && 
+            item.description === access.description
+        );
+        return accessUser.includes(isPresent);
     }
 }
