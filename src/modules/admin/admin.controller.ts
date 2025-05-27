@@ -148,7 +148,7 @@ export class AdminController {
         const user = await this.userService.getUserWithSession(session);
         // await this.checkPermission(user);
         // TODO : eliott
-        if (!Number(id)) {
+        if (!id) {
             throw new BadRequestException(`Invalid User ID: ${id}`);
         }
         return this.userService.getUserById(id);
