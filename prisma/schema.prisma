@@ -50,16 +50,16 @@ enum StateNotif {
 }
 
 model Access {
-  id       Int    @id @default(autoincrement())
-  name     String @unique()
+  id          Int     @id @default(autoincrement())
+  name        String  @unique()
   description String?
-  role        Role[] @relation("RoleAccess")
+  role        Role[]  @relation("RoleAccess")
 }
 
 model Role {
-  id       Int    @id @default(autoincrement())
-  name     String @unique
-  user User[]     @relation("UserRole")
+  id     Int      @id @default(autoincrement())
+  name   String   @unique
+  user   User[]   @relation("UserRole")
   access Access[] @relation("RoleAccess")
 }
 
@@ -240,7 +240,7 @@ model Group {
 
 model ResourceApogee {
   id         Int     @id @default(autoincrement())
-  codeApogee String @unique
+  codeApogee String  @unique
   label      String
   groups     Group[]
   notes      Note[]
@@ -494,22 +494,23 @@ model Maquette {
 }
 
 model Ressource {
-  id             Int             @id @default(autoincrement())
-  code           String // Ex: R3.01
-  nom            String
-  description    String?         @db.Text
-  heuresCM       Int // Volume horaire total CM
-  heuresTD       Int // Volume horaire total TD
-  heuresTP       Int // Volume horaire total TP
-  maquette       Maquette        @relation(fields: [maquetteId], references: [id])
-  maquetteId     Int
-  teacher        User?           @relation(fields: [teacherId], references: [id])
-  teacherId      String?
-  affectations   Affectation[]
-  planifications Planification[]
-  schedule       Schedule[]
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
+  id                Int                 @id @default(autoincrement())
+  code              String // Ex: R3.01
+  nom               String
+  description       String?             @db.Text
+  heuresCM          Int // Volume horaire total CM
+  heuresTD          Int // Volume horaire total TD
+  heuresTP          Int // Volume horaire total TP
+  maquette          Maquette            @relation(fields: [maquetteId], references: [id])
+  maquetteId        Int
+  teacher           User?               @relation(fields: [teacherId], references: [id])
+  teacherId         String?
+  affectations      Affectation[]
+  planifications    Planification[]
+  schedule          Schedule[]
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  LogicielRessource LogicielRessource[]
 
   @@unique([code, maquetteId])
 }
@@ -598,4 +599,41 @@ model SemesterNumber {
   updatedAt      DateTime @updatedAt
 
   Maquette Maquette[]
+}
+
+// Ajoutez ces modèles à votre schema.prisma existant
+
+model Logiciel {
+  id          Int      @id @default(autoincrement())
+  nom         String
+  version     String?
+  editeur     String?
+  description String?  @db.Text
+  type        String // Ex: "IDE", "Base de données", "Framework", "Bibliothèque"
+  license     String // Ex: "Open Source", "Propriétaire", "Freemium"
+  url         String? // URL de téléchargement ou site officiel
+  prerequis   String[] // Prérequis système ou autres logiciels
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  ressources LogicielRessource[]
+
+  @@unique([nom, version])
+}
+
+model LogicielRessource {
+  id               Int      @id @default(autoincrement())
+  logicielId       Int
+  ressourceId      Int
+  obligatoire      Boolean  @default(false) // Si le logiciel est obligatoire pour la ressource
+  version_minimale String? // Version minimale requise
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  // Relations
+  logiciel  Logiciel  @relation(fields: [logicielId], references: [id], onDelete: Cascade)
+  ressource Ressource @relation(fields: [ressourceId], references: [id], onDelete: Cascade)
+
+  @@unique([logicielId, ressourceId])
 }
