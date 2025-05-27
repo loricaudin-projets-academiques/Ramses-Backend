@@ -139,6 +139,7 @@ export class InitService {
       await this.insertAccess();
       await this.insertRelationUserRole();
       await this.insertRelationRolesAccess();
+      await this.insertAbsence();
 
       console.log('Initialisation terminée avec succès !');
     } catch (error) {
@@ -383,6 +384,7 @@ export class InitService {
               dateBorn: user.dateBorn || new Date(),
               resourceCode: user.resourceCode || null,
               profileDescription: user.profileDescription || null,
+              groupId: user.groupId || null,
             },
           });
         }

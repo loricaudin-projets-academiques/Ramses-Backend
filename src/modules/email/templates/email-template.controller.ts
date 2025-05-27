@@ -73,6 +73,22 @@ export class EmailTemplateController {
             data.isNotification || false,
         );
     }
+    @Post('send-not-id/:name')
+    async sendEmailWithTemplateNotId(
+        @Param('name') templateName: string,
+        @Body() data: { to: string | string[], variables: Record<string, string>, isNotification?: boolean }
+    ) {
+        if (!data.to) {
+            throw new BadRequestException('Au moins un email utilisateur doit être fourni');
+        }
+
+        return this.emailTemplateService.sendEmailWithTemplateNotId(
+            templateName,
+            data.to,
+            data.variables,
+            data.isNotification || false,
+        );
+    }
 
     @Post('schedule/:name')
     async scheduleEmailWithTemplate(

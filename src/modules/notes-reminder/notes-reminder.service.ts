@@ -145,7 +145,7 @@ Cordialement,
 L'équipe pédagogique`;
 
     try {
-      await this.mailService.sendSimpleEmail(teacher.email, subject, text);
+      await this.mailService.sendSimpleEmail(teacher.id, subject, text);
       this.logger.log(`Reminder email sent to ${teacher.email}`);
     } catch (error) {
       this.logger.error(`Failed to send reminder email to ${teacher.email}: ${error.message}`);
@@ -202,7 +202,7 @@ Cordialement,
 L'équipe pédagogique`;
 
     try {
-      await this.mailService.sendSimpleEmail(note.assignedTeacher.email, subject, text);
+      await this.mailService.sendSimpleEmail(note.assignedTeacher.id, subject, text);
       this.logger.log(`Reminder email sent to ${note.assignedTeacher.email} for note ID ${noteId}`);
       return {
         success: true,
