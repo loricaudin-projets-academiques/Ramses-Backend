@@ -16,7 +16,7 @@ type AbsenceWithRelations = Prisma.AbsenceGetPayload<{
 
 @Injectable()
 export class AbsenceService {
-    private MAX_ABSENCES = 5;
+    private MAX_ABSENCES = 4;
     constructor(private prisma: PrismaService) {}
 
     async createAbsence(absence: Omit<Absence, 'id'>): Promise<Absence> {
@@ -138,8 +138,8 @@ export class AbsenceService {
     async checkAbsences(userId: string) {
         const nbAbsences = await this.countAbsencesUnjustifiedByUserId(userId);
         if (nbAbsences >= this.MAX_ABSENCES ) {
-            const content = nbAbsences === this.MAX_ABSENCES ? `<p>Bonjour,<br/>Vous êtes à ${nbAbsences} absences injustifées, c'est à dire à la limite autorisée pour un semestre</p>` :
-            `<p>Bonjour,<br/>Vous êtes à ${nbAbsences} absences injustifées, c'est à dire au dessus de la limite autorisée pour un semestre</p>`
+            const content = nbAbsences === this.MAX_ABSENCES ? `<p>Bonjour,<br/>Vous êtes à ${nbAbsences + 1} absences injustifées, c'est à dire à la limite autorisée pour un semestre</p>` :
+            `<p>Bonjour,<br/>Vous êtes à ${nbAbsences +1} absences injustifées, c'est à dire au dessus de la limite autorisée pour un semestre</p>`
             try {
                 const emailData = {
                     to: [userId],
