@@ -30,13 +30,13 @@ export class AccessService {
                 },
             },
         });
-        roles.forEach(async (role) => {
-            const accessRole: Access[] = await this.getAllAccessByRoleId(
-                role.id,
-            );
-            access.push(...accessRole);
-        });
-        return access;
+        const accessPromises = roles.map(role => 
+            this.getAllAccessByRoleId(role.id)
+        );
+        
+        const accessArrays = await Promise.all(accessPromises);
+        
+        return accessArrays.flat();
     }
     async getAccessByName(name: string): Promise<Access | null> {
         return this.prisma.access.findUnique({
