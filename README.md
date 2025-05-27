@@ -1,39 +1,29 @@
-# Backend
+# RAMSES 12
 
-## Branches
+## Équipe projet
 
-- Main : Branche principale du projet.
-- Develop : Branche du projet mis en communs.
-- SA/dev : Branch du module Stages et Alternances.
-- Notes/dev : Branches du Module de notes.
-- EDT/dev : Branche du module des Emplois Du Temps.
-- Mails/dev : Branche du module de Mails.
-- Users/dev : Nranche du module de gestion des utilisateurs.
-- Absences/dev : Branche du module d'Absences.
-- RE/dev : Branche du module Ressources Enseignants.
-## Fichiers de RA2
-- [Suivi des tâches](https://univlyon1fr-my.sharepoint.com/:x:/g/personal/samba-ndojh_ndiaye_365_univ-lyon1_fr/Ed8weQhiR7NGtUJUkjnjxGMB7MNOf1HtiTb2LI-uczBS7Q?rtime=0QfeCjJR3Ug)
-- [Présentation](readmefiles/Diapo%20Oral.pptx)
-- [Rapport](readmefiles/Dossier%20technique%20RAMSES%202%20(BUT3-RA2).pdf)
+| Étudiant               | Module / Poste                 | Éventuel pseudo        |
+| :---------------------:|:------------------------------:|:----------------------:|
+| Corentin ALBERT        | EDT                            |                        |
+| Loric AUDIN            | Users                          |                        |
+| Gatta BA               | Stages & Alternances           | byodd                  |
+| Thomas BIABIANY        | Stages & Alternances - Mailing | claquetteuuuh          |
+| Christopher BONDIER    | Notes                          | Nuggets                |
+| Lomé BORDES            | Absences                       |                        |
+| Yacine BOUANANI        | Notes                          |                        |
+| Mehdi BOURBON          | EDT - Mailing - Chef de projet |                        |
+| Astrid DÉLÉPINE        | EDT                            |                        |
+| David DOUANGMARATH     | Absences                       |                        |
+| Abd-El-Rahmen GHERIBI  | Mailing - Ressources           |                        |
+| Hugo MAYRAND           | Absences                       |                        |
+| Camille MORFIN         | Ressources                     |                        |
+| Baptiste ROUSSELOT     | RGPD                           | photo de profil tortue |
+| Eliott SAUVAGET        | Users                          | p2203596               |
+| Valentin SONNEY        | EDT                            |                        |
+| Rayan TAIL             | Stages & Alternances           | Nid77                  |
+| TEWELDE HABTAY Felmon  | Notes                          |                        |
+| Baptiste TRICOT        | Absences                       |                        |
 
-### Groupes projet
-- Cyril D. (Chef Global et Mails)
-- Jason G. (Chef Global et SA)
-- Axel R. et Erwan C. (Chefs EDT)
-- Lucas, Mathis et Nahil (Membres EDT et RGPD)
-- Sami A. et Anis O. (Chef RE)
-- Enzo et Touhami (Membres RE)
-- Benjamin D. (Chef Mails)
-- Djibril F. (Membre Mails)
-- Emmanuel A. et Thimothée A. (Chefs Notes)
-- Emmanuel A. (Chef Users et Admin)
-- Clément C. et Victor V. (Membres Notes)
-- Evan B. (Chef SA)
-- Lina L. et Khanison (Membres SA)
-
-
-### Lead développeur global
-- Emmanuel ARDOIN
 ## Sommaire
 1. [Applications conseillées](#applications-conseillées)
 2. [Prérequis](#prérequis)
@@ -43,15 +33,15 @@
 6. [Commandes](#commandes)
 
 ## Applications conseillées
-<a name="app-cons"></a>
-- **IDE** : JetBrain (Intellij IDEA, WebStorm, ...) avec la licence étudiante (gratuite).
+
+- **IDE** : JetBrains (Intellij IDEA, WebStorm, ...) avec la licence étudiante (gratuite).
 - **Git** : Git Fork pour une visualisation graphique.
 - **Postman** : Pour faire des requêtes HTTP (GET, POST, ...)
 
 ## Prérequis
-<a name="prerequis"></a>
+
 - Git
-- Node version >= 18
+- Node.js version >= 18
 - Docker (optionnel mais recommandé)
 
 ## Clonage
@@ -64,27 +54,37 @@ git clone https://forge.univ-lyon1.fr/ramses2/backend.git
 ## Installation
 <a name="installation"></a>
 
-Créer la base de donnée
+### Créer la base de données 
+
+Pour lancer le back :
 
 ```
 docker compose up -d
 ```
 
 Dans ce docker compose, il y a:
-- MySQL
-- Un support de base de donnée ([PhpMyAdmin](http://localhost:8080))
+- PostgreSQL
+- Un support de base de données ([Prisma](http://localhost:5555)) à lancer avec la commande suivante (avec le back lancé):
 
-Créer un fichier .env à la racine du projet avec dedans
 ```
-DATABASE_URL=mysql://root:root@localhost:3306/ramses
+docker compose exec api npx prisma studio
+```
+
+Créer un fichier .env à la racine du projet avec dedans : 
+
+```
+DATABASE_URL=postgresql://root:root@localhost:3306/ramses
 SESSION_SECRET="un truc secret"
 CAS_URL="https://cas.univ-lyon1.fr/cas"
 ```
-Puis faites les commandes suivantes.
+
+Puis faire les commandes suivantes.
 - `npm install`
 - `npm install -g @nestjs/cli` (La cli nest.js)
-- `npx prisma migrate dev` (Met les models prisma dans bd)n
+- `docker compose exec api npm install` (avec le back lancé dans un autre terminal)
+- `npx prisma migrate dev` (Met les models prisma dans la base de données)
 - `npx prisma generate` (Synchronise les models au code)
+
 ## Démarrage du projet
 
 <a name="demarrage-du-projet"></a>
