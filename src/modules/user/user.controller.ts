@@ -17,10 +17,14 @@ import { AuthBlockGuard } from '../common/guards/auth.block.guard';
 import { EditUserDTO } from './dto/update-user-dto';
 import { UserService } from './user.service';
 import { GetUserDTO } from './dto/get-user-dto';
+import { RoleService } from '../role/role.service';
 
 @Controller('user')
 export class UserController {
-  constructor(private readonly userService: UserService) {}
+  constructor(
+    private readonly userService: UserService,
+    private readonly roleService: RoleService
+  ) {}
 
     @Get('')
     async getAllUsers(): Promise<User[]> {
@@ -56,12 +60,13 @@ export class UserController {
     }
 
     const result = await this.userService.getUserById(id);
+    const role = await this.roleService.getAllRolesByUserId(id)
 
     if (!result) {
       throw new NotFoundException(`User not found. ID: ${id}`);
     }
 
-    return result;
+    return {...result, role : role[0]?.name};
   }
 
   @Post('user/:id/edit')

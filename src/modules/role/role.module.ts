@@ -7,5 +7,6 @@ import { RoleController } from './role.controller';
     imports: [PrismaModule],
     providers: [RoleService],
     controllers: [RoleController],
+    exports: [RoleService]
 })
 export class RoleModule {}

@@ -18,7 +18,7 @@ export class MessageRgpdController {
     async getMessageForNormalUser(
         @Param('userId') userId: string,
     ): Promise<RetourMessageModel> {
-        const role:Role = await this.roleService.getRoleByName('ADMIN');
+        const role = await this.roleService.getRoleByName('Admin');
         const admin = await this.userService.getAllUsersByRoleId(role.id);
         if (admin.length > 0) {
             return await this.messageRgpdService.getAllMessageByUserId(userId);
