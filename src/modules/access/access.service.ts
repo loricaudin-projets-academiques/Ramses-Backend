@@ -30,13 +30,13 @@ export class AccessService {
                 },
             },
         });
-        roles.forEach(async (role) => {
-            const accessRole: Access[] = await this.getAllAccessByRoleId(
-                role.id,
-            );
-            access.push(...accessRole);
-        });
-        return access;
+        const accessPromises = roles.map(role => 
+            this.getAllAccessByRoleId(role.id)
+        );
+        
+        const accessArrays = await Promise.all(accessPromises);
+        
+        return accessArrays.flat();
     }
     async getAccessByName(name: string): Promise<Access | null> {
         return this.prisma.access.findUnique({
@@ -78,6 +78,11 @@ export class AccessService {
     ): Promise<boolean> {
         const accessUser: Access[] = await this.getAllAccessByUserId(userId);
         const access: Access = await this.getAccessByName(accessName);
-        return accessUser.includes(access);
+        const isPresent = accessUser.some(item => 
+            item.id === access.id && 
+            item.name === access.name && 
+            item.description === access.description
+        );
+        return isPresent;
     }
 }

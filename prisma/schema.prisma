@@ -50,16 +50,16 @@ enum StateNotif {
 }
 
 model Access {
-  id       Int    @id @default(autoincrement())
-  name     String @unique()
+  id          Int     @id @default(autoincrement())
+  name        String  @unique()
   description String?
-  role        Role[] @relation("RoleAccess")
+  role        Role[]  @relation("RoleAccess")
 }
 
 model Role {
-  id       Int    @id @default(autoincrement())
-  name     String @unique
-  user User[]     @relation("UserRole")
+  id     Int      @id @default(autoincrement())
+  name   String   @unique
+  user   User[]   @relation("UserRole")
   access Access[] @relation("RoleAccess")
 }
 
@@ -109,7 +109,14 @@ model User {
   jobs             Job[]
 
   ScheduleModificationRequest ScheduleModificationRequest[]
+  teacherExtensionRequests    GradeSubmissionExtensionRequest[] @relation("TeacherExtensionRequests")
+  adminExtensionRequests      GradeSubmissionExtensionRequest[] @relation("AdminExtensionRequests")
   profileDescription          String?
+
+  created_ticket_modifications       Ticket[]       @relation("TicketModificationCreatedBy")
+  updated_ticket_modifications       Ticket[]       @relation("TicketModificationUpdatedBy")
+
+  Ticket Ticket[]
 }
 
 model Course {
@@ -187,7 +194,12 @@ model Schedule {
   ressourceId                 Int?
   course                      Course?                       @relation(fields: [courseId], references: [id])
   validate                    Boolean                       @default(false)
+  isActual                    Boolean                       @default(true)
   ScheduleModificationRequest ScheduleModificationRequest[]
+
+  TicketNewLesson Ticket[] @relation("NewLesson")
+
+  TicketOldLesson Ticket[] @relation("OldLesson")
 }
 
 model ScheduleModificationRequest {
@@ -204,6 +216,33 @@ model ScheduleModificationRequest {
   endTime    DateTime?
 
   createdAt DateTime @default(now())
+}
+
+model Ticket {
+  id                     Int @id @default(autoincrement())
+  type                   String
+  old_lesson_id          Int
+  new_lesson_id          Int?
+  user_id                String
+  status                 TicketStatus @default(pending)
+  description            String @default("")
+
+  created_date           DateTime @default(now())
+  updated_date           DateTime @default(now())
+  created_by_user_id     String
+  updated_by_user_id     String?
+
+  old_lesson Schedule @relation("OldLesson", fields: [old_lesson_id], references: [id])
+  new_lesson Schedule? @relation("NewLesson", fields: [new_lesson_id], references: [id])
+  user       User   @relation(fields: [user_id], references: [id])
+  created_by User  @relation("TicketModificationCreatedBy", fields: [created_by_user_id], references: [id])
+  updated_by User? @relation("TicketModificationUpdatedBy", fields: [updated_by_user_id], references: [id])
+}
+
+enum TicketStatus {
+  refused
+  validated
+  pending
 }
 
 enum ScheduleModificationRequestType {
@@ -236,11 +275,13 @@ model Group {
   notes           Note[]           @relation("GroupNotes")
   resourceModules ResourceApogee[]
   User            User[]           @relation("DemiGroupStudents")
+  notesDeadline   DateTime?
+  extensionRequests GradeSubmissionExtensionRequest[]
 }
 
 model ResourceApogee {
   id         Int     @id @default(autoincrement())
-  codeApogee String @unique
+  codeApogee String  @unique
   label      String
   groups     Group[]
   notes      Note[]
@@ -494,22 +535,23 @@ model Maquette {
 }
 
 model Ressource {
-  id             Int             @id @default(autoincrement())
-  code           String // Ex: R3.01
-  nom            String
-  description    String?         @db.Text
-  heuresCM       Int // Volume horaire total CM
-  heuresTD       Int // Volume horaire total TD
-  heuresTP       Int // Volume horaire total TP
-  maquette       Maquette        @relation(fields: [maquetteId], references: [id])
-  maquetteId     Int
-  teacher        User?           @relation(fields: [teacherId], references: [id])
-  teacherId      String?
-  affectations   Affectation[]
-  planifications Planification[]
-  schedule       Schedule[]
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
+  id                Int                 @id @default(autoincrement())
+  code              String // Ex: R3.01
+  nom               String
+  description       String?             @db.Text
+  heuresCM          Int // Volume horaire total CM
+  heuresTD          Int // Volume horaire total TD
+  heuresTP          Int // Volume horaire total TP
+  maquette          Maquette            @relation(fields: [maquetteId], references: [id])
+  maquetteId        Int
+  teacher           User?               @relation(fields: [teacherId], references: [id])
+  teacherId         String?
+  affectations      Affectation[]
+  planifications    Planification[]
+  schedule          Schedule[]
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  LogicielRessource LogicielRessource[]
 
   @@unique([code, maquetteId])
 }
@@ -569,6 +611,28 @@ enum StatusCompany {
   CTO
 }
 
+enum ExtensionRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model GradeSubmissionExtensionRequest {
+  id                Int                   @id @default(autoincrement())
+  teacher           User                  @relation("TeacherExtensionRequests", fields: [teacherId], references: [id])
+  teacherId         String
+  group             Group                 @relation(fields: [groupId], references: [id])
+  groupId           Int
+  currentDeadline   DateTime
+  requestedDeadline DateTime
+  comment           String                @db.Text
+  status            ExtensionRequestStatus @default(PENDING)
+  admin             User?                 @relation("AdminExtensionRequests", fields: [adminId], references: [id])
+  adminId           String?
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+}
+
 model Years {
   id        Int      @id @default(autoincrement())
   startYear DateTime
@@ -598,4 +662,41 @@ model SemesterNumber {
   updatedAt      DateTime @updatedAt
 
   Maquette Maquette[]
+}
+
+// Ajoutez ces modèles à votre schema.prisma existant
+
+model Logiciel {
+  id          Int      @id @default(autoincrement())
+  nom         String
+  version     String?
+  editeur     String?
+  description String?  @db.Text
+  type        String // Ex: "IDE", "Base de données", "Framework", "Bibliothèque"
+  license     String // Ex: "Open Source", "Propriétaire", "Freemium"
+  url         String? // URL de téléchargement ou site officiel
+  prerequis   String[] // Prérequis système ou autres logiciels
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  ressources LogicielRessource[]
+
+  @@unique([nom, version])
+}
+
+model LogicielRessource {
+  id               Int      @id @default(autoincrement())
+  logicielId       Int
+  ressourceId      Int
+  obligatoire      Boolean  @default(false) // Si le logiciel est obligatoire pour la ressource
+  version_minimale String? // Version minimale requise
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  // Relations
+  logiciel  Logiciel  @relation(fields: [logicielId], references: [id], onDelete: Cascade)
+  ressource Ressource @relation(fields: [ressourceId], references: [id], onDelete: Cascade)
+
+  @@unique([logicielId, ressourceId])
 }

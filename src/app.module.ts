@@ -29,6 +29,12 @@ import { EmailTemplateModule } from './modules/email/templates/email-template.mo
 import { EmailModule } from './modules/email/email/email.module';
 import { RoleModule } from './modules/role/role.module';
 import { AccessModule } from './modules/access/access.module';
+import { TicketModule } from './modules/edt/ticket/ticket.module';
+import { StatistiquesModule } from './statistiques/statistiques.module';
+
+import { NotesReminderModule } from './modules/notes-reminder/notes-reminder.module';
+import { LogicielModule } from './modules/logiciel/logiciel.module';
+import { AnalyseModule } from './modules/analyse/analyse.module';
 @Module({
   imports: [
     RessourceModule,
@@ -57,8 +63,13 @@ import { AccessModule } from './modules/access/access.module';
     MailModule,
     EmailTemplateModule,
     EmailModule,
+    NotesReminderModule,
+    StatistiquesModule,
+    LogicielModule,
+    AnalyseModule,
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService, DynamicScheduleService],
 })
-export class AppModule {}
+
+export class AppModule { }

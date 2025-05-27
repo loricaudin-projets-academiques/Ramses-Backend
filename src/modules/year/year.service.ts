@@ -43,7 +43,13 @@ export class YearService {
         });
     }
 
-    remove(id: number) {
+    async remove(id: number) {
+        await this.prisma.maquette.deleteMany({
+            where: {
+                annee_id: id,
+            },
+        });
+
         return this.prisma.years.delete({
             where: { id },
         });
