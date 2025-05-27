@@ -155,6 +155,29 @@ export class EmailTemplateService {
         // Envoyer l'email
         return this.mailService.sendSimpleEmail(to, subject, text, isNotification, html);
     }
+    async sendEmailWithTemplateNotId(
+        templateName: string,
+        to: string | string[],
+        variables: Record<string, string>,
+        isNotification: boolean = false,
+    ): Promise<any> {
+        // Récupérer le template
+        const template = await this.findByName(templateName);
+
+        // Remplacer les variables dans le sujet, le texte et le HTML
+        const subject = this.replaceVariables(
+            template.subject,
+            template,
+            variables,
+        );
+        const text = this.replaceVariables(template.text, template, variables);
+        const html = template.html
+            ? this.replaceVariables(template.html, template, variables)
+            : undefined;
+
+        // Envoyer l'email
+        return this.mailService.sendSimpleEmailNotId(to, subject, text, isNotification, html);
+    }
 
     /**
      * Programme l'envoi d'un email avec template pour une date future
