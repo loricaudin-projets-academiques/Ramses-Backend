@@ -114,6 +114,48 @@ export class MailService {
             };
         }
     }
+  async sendSimpleEmailNotId(
+    to: string | string[],
+    subject: string,
+    text: string,
+    isNotification: boolean = false,
+    html?: string,
+  ): Promise<any> {
+
+    const recipients = to;
+    if (recipients.length === 0) {
+      return { success: false, message: 'Aucun destinataire autorisé à recevoir ce message' };
+    }
+
+        // Préparation du message
+        const messageData = {
+            from: `${this.fromName} <${this.fromEmail}>`,
+            to: recipients,
+            subject,
+            text,
+            ...(html && { html }),
+        };
+
+        // Envoi de l'email
+        try {
+            const response = await this.mailgun.messages.create(
+                this.domain,
+                messageData,
+            );
+            return {
+                success: true,
+                message: 'Email envoyé avec succès',
+                response,
+            };
+        } catch (error) {
+            console.error("Erreur lors de l'envoi de l'email:", error);
+            return {
+                success: false,
+                message: "Erreur lors de l'envoi de l'email",
+                error,
+            };
+        }
+    }
 
   /**
    * Programme l'envoi d'un email à une date/heure spécifique
