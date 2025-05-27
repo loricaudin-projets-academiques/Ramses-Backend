@@ -6,7 +6,7 @@ import { addDays } from 'date-fns';
 
 @Injectable()
 export class CalendarService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   async fetchICSFile(url: string): Promise<any[]> {
     const { data } = await axios.get(url); // Récupère le fichier ICS
@@ -288,7 +288,7 @@ export class CalendarService {
     return modif;
   }
 
-  //#region New
+
 
   async getDisponibility(
     scheduleId: number,
@@ -368,8 +368,8 @@ export class CalendarService {
         const eDate = new Date(baseDate);
 
         // Appliquez les heures initiales
-        sDate.setHours(8 + 2 * y, 0, 0);
-        eDate.setHours(10 + 2 * y, 0, 0);
+        sDate.setHours(6 + 2 * y, 0, 0);
+        eDate.setHours(8 + 2 * y, 0, 0);
 
         if (y >= 2) {
           //ajout du cours de 13h30 ou 15h30
@@ -430,8 +430,6 @@ export class CalendarService {
     list.splice(index, 1);
     return list;
   }
-
-  //#endregion
 }
 export interface disponibility {
   startTime: Date;
