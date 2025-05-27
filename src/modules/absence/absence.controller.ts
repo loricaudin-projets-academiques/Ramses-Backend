@@ -24,7 +24,9 @@ export class AbsenceController {
     async createAbsence(
         @Body() absence: Omit<Absence, 'id'>,
     ): Promise<Absence> {
-        return this.absenceService.createAbsence(absence);
+        const result = this.absenceService.createAbsence(absence);
+        this.absenceService.checkAbsences(absence.userId.toString());
+        return result;
     }
 
     @Get()

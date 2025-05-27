@@ -12,6 +12,9 @@ services:
       SESSION_SECRET: "un truc secret"
       CAS_URL: "https://cas.univ-lyon1.fr/cas"
 
+      API_URL: "http://localhost:3000"
+      INTERNAL_API_TOKEN: "internalKey"
+
       MAILGUN_API_KEY: "09384ba0764c46de7915a2fb9ec5d667-e71583bb-c1ff2b42"
       MAILGUN_DOMAIN: "mg.ramses12.site"
       MAILGUN_FROM_EMAIL: "no-reply@ramses12.site"
