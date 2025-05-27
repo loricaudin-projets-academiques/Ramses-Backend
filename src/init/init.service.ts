@@ -133,7 +133,7 @@ export class InitService {
       await this.insertCompanies();
       await this.insertContactEmployee();
       await this.insertUsers();
-      //await this.insertSchedule();
+      await this.insertSchedule();
       await this.insertOffers();
       await this.insertRole();
       await this.insertAccess();
@@ -162,7 +162,7 @@ export class InitService {
     const groups = await this.prisma.group.findMany();
 
     for (const group of groups) {
-      const scheduleLinkApi = `https://adelb.univ-lyon1.fr/jsp/custom/modules/plannings/anonymous_cal.jsp?resources=${group.resourceCode}&projectId=0&calType=ical&firstDate=2025-03-01&lastDate=2025-03-12`;
+      const scheduleLinkApi = `https://adelb.univ-lyon1.fr/jsp/custom/modules/plannings/anonymous_cal.jsp?resources=${group.resourceCode}&projectId=0&calType=ical&firstDate=2025-03-01&lastDate=2025-04-01`;
       // Vérifier si parseICS nécessite une requête HTTP
       const icsData = await fetch(scheduleLinkApi).then((res) => res.text());
       const tabSchedule = this.calendar.parseICS(icsData);
