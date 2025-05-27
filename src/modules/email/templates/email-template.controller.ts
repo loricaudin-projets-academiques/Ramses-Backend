@@ -82,7 +82,7 @@ export class EmailTemplateController {
             throw new BadRequestException('Au moins un email utilisateur doit être fourni');
         }
 
-        return this.emailTemplateService.sendEmailWithTemplate(
+        return this.emailTemplateService.sendEmailWithTemplateNotId(
             templateName,
             data.to,
             data.variables,
