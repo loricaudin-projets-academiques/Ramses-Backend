@@ -8,6 +8,7 @@
         {"name": "Responsable RGPD"},
         {"name": "Délégué"},
         {"name": "Chef"},
-        {"name": "Gestionnaire absence"}
+        {"name": "Gestionnaire absence"},
+        {"name": "Gestionnaire edt"}
     ]
 }
