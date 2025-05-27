@@ -13,8 +13,8 @@ export class RoleController {
         return this.roleService.getAllRolesByUserId(userId);
     }
     @Get('id/:id')
-    async getRoleById(@Param('id') id: number) {
-        return this.roleService.getRoleById(id);
+    async getRoleById(@Param('id') id: string) {
+        return this.roleService.getRoleById(parseInt(id, 10));
     }
     @Get('name/:name')
     async getRoleByName(@Param('name') name: string) {
@@ -25,39 +25,39 @@ export class RoleController {
         this.roleService.createRole(name);
     }
     @Put(':id/update/:name')
-    async updateRole(@Param('id') id: number, @Param('name') name: string) {
-        this.roleService.updateRole(id, name);
+    async updateRole(@Param('id') id: string, @Param('name') name: string) {
+        this.roleService.updateRole(parseInt(id, 10), name);
     }
     @Delete(':id/delete')
-    async deleteRole(@Param('id') id: number) {
-        this.roleService.deleteRole(id);
+    async deleteRole(@Param('id') id: string) {
+        this.roleService.deleteRole(parseInt(id, 10));
     }
     @Put(':id/add/relation/access/:accessId')
     async addAccessAtRole(
-        @Param(':accessId') accessId: number,
-        @Param(':id') roleId: number,
+        @Param(':accessId') accessId: string,
+        @Param(':id') roleId: string,
     ) {
-        this.roleService.addAccessAtRole(accessId, roleId);
+        this.roleService.addAccessAtRole(parseInt(accessId, 10), parseInt(roleId, 10));
     }
     @Put(':id/delete/relation/access/:accessId')
     async deleteAccessAtRole(
-        @Param(':accessId') accessId: number,
-        @Param(':id') roleId: number,
+        @Param(':accessId') accessId: string,
+        @Param(':id') roleId: string,
     ) {
-        this.roleService.deleteAccessAtRole(accessId, roleId);
+        this.roleService.deleteAccessAtRole(parseInt(accessId, 10), parseInt(roleId, 10));
     }
     @Put(':id/add/relation/user/:userId')
     async addUserAtRole(
         @Param(':userId') userId: string,
-        @Param(':id') roleId: number,
+        @Param(':id') roleId: string,
     ) {
-        this.roleService.addUserAtRole(userId, roleId);
+        this.roleService.addUserAtRole(userId, parseInt(roleId, 10));
     }
     @Put(':id/delete/relation/user/:userId')
     async deleteUserAtRole(
         @Param(':userId') userId: string,
-        @Param(':id') roleId: number,
+        @Param(':id') roleId: string,
     ) {
-        this.roleService.deleteUserAtRole(userId, roleId);
+        this.roleService.deleteUserAtRole(userId, parseInt(roleId, 10));
     }
 }

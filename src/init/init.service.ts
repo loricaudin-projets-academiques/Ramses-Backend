@@ -130,11 +130,11 @@ export class InitService {
         });
       }
 
-      // await this.insertCompanies();
-      // await this.insertContactEmployee();
+      await this.insertCompanies();
+      await this.insertContactEmployee();
       await this.insertUsers();
-      await this.insertSchedule();
-      // await this.insertOffers();
+      //await this.insertSchedule();
+      await this.insertOffers();
       await this.insertRole();
       await this.insertAccess();
       await this.insertRelationUserRole();
@@ -162,7 +162,7 @@ export class InitService {
     const groups = await this.prisma.group.findMany();
 
     for (const group of groups) {
-      const scheduleLinkApi = `https://adelb.univ-lyon1.fr/jsp/custom/modules/plannings/anonymous_cal.jsp?resources=${group.resourceCode}&projectId=0&calType=ical&firstDate=2025-03-01&lastDate=2025-06-01`;
+      const scheduleLinkApi = `https://adelb.univ-lyon1.fr/jsp/custom/modules/plannings/anonymous_cal.jsp?resources=${group.resourceCode}&projectId=0&calType=ical&firstDate=2025-03-01&lastDate=2025-03-12`;
       // Vérifier si parseICS nécessite une requête HTTP
       const icsData = await fetch(scheduleLinkApi).then((res) => res.text());
       const tabSchedule = this.calendar.parseICS(icsData);
@@ -304,32 +304,32 @@ export class InitService {
     console.log('Données des emplois du temps insérées avec succès !');
   }
 
-  // async insertOffers() {
-  //   try {
-  //     const offersData = JSON.parse(await fs.readFile('./src/init/offers.json', 'utf-8'));
+  async insertOffers() {
+    try {
+      const offersData = JSON.parse(await fs.readFile('./src/init/offers.json', 'utf-8'));
 
-  //     for (const offer of offersData) {
-  //       await this.prisma.offer.create({
-  //         data: {
-  //           title: offer.title,
-  //           description: offer.description,
-  //           location: offer.location,
-  //           contractType: offer.contractType,
-  //           startDate: new Date(offer.startDate),
-  //           duration: offer.duration,
-  //           status: offer.status,
-  //           student: offer.studentId ? { connect: { id: offer.studentId } } : undefined,
-  //           company: offer.company_id ? { connect: { id_company: offer.company_id } } : undefined,
-  //         }
-  //       });
-  //     }
+      for (const offer of offersData) {
+        await this.prisma.offer.create({
+          data: {
+            title: offer.title,
+            description: offer.description,
+            location: offer.location,
+            contractType: offer.contractType,
+            startDate: new Date(offer.startDate),
+            duration: offer.duration,
+            status: offer.status,
+            student: offer.studentId ? { connect: { id: offer.studentId } } : undefined,
+            company: offer.company_id ? { connect: { id_company: offer.company_id } } : undefined,
+          }
+        });
+      }
 
-  //     console.log(`${offersData.length} offres insérées avec succès`);
-  //   } catch (error) {
-  //     console.error('Erreur lors de l\'insertion des offres :', error);
-  //     throw new Error('Échec de l\'insertion des offres');
-  //   }
-  // }
+      console.log(`${offersData.length} offres insérées avec succès`);
+    } catch (error) {
+      console.error('Erreur lors de l\'insertion des offres :', error);
+      throw new Error('Échec de l\'insertion des offres');
+    }
+  }
 
   async delete() {
     try {
@@ -338,9 +338,11 @@ export class InitService {
       await this.prisma.user.deleteMany({});
       await this.prisma.group.deleteMany({});
       await this.prisma.room.deleteMany({});
-      await this.prisma.company.deleteMany({});
       await this.prisma.resourceApogee.deleteMany({});
       await this.prisma.contactEmployee.deleteMany({});
+      await this.prisma.company.deleteMany({});
+      await this.prisma.role.deleteMany({});
+      await this.prisma.access.deleteMany({});
       console.log('Données supprimées avec succès !');
     } catch (error) {
       console.error('Erreur lors de la suppression des données :', error);

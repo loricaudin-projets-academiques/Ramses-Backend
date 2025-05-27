@@ -34,17 +34,17 @@ export class UserController {
 
     @Put(':id/add/relation/role/:roleId')
     async addRoleAtUser(
-        @Param('roleId') roleId: number,
+        @Param('roleId') roleId: string,
         @Param('id') userId: string,
     ) {
-        this.addRoleAtUser(roleId, userId);
+        this.userService.addRoleAtUser(parseInt(roleId, 10), userId);
     }
     @Put(':id/delete/relation/role/:roleId')
     async deleteRoleAtUser(
-        @Param('roleId') roleId: number,
+        @Param('roleId') roleId: string,
         @Param('id') userId: string,
     ) {
-        this.deleteRoleAtUser(roleId, userId);
+        this.userService.deleteRoleAtUser(parseInt(roleId, 10), userId);
     }
 
   @Get(':id/show')
