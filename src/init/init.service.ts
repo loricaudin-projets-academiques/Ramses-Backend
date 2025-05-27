@@ -86,7 +86,7 @@ export class InitService {
       //   })
       // }
 
-      /* for (const teacher of teachersData) {
+            /* for (const teacher of teachersData) {
         const existingUser = await this.prisma.user.findUnique({
           where: { email: `${teacher.firstName.toLowerCase().replace(/ /g, '-').normalize("NFD").replace(/[\u0300-\u036f]/g, '')}.${teacher.lastName.toLowerCase().replace(/ /g, '-').normalize("NFD").replace(/[\u0300-\u036f]/g, '')}@univ-lyon1.fr` },
         });
@@ -184,13 +184,13 @@ export class InitService {
           groupName = fullName.toString();
         }
 
-        const group = await this.prisma.group.findMany({
-          where: { name: groupName },
-        });
+                const group = await this.prisma.group.findMany({
+                    where: { name: groupName },
+                });
 
-        const room = await this.prisma.room.findMany({
-          where: { name: primaryRoom },
-        });
+                const room = await this.prisma.room.findMany({
+                    where: { name: primaryRoom },
+                });
 
         const user = await this.prisma.user.findUnique({
           where: {

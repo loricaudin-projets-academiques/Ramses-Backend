@@ -38,7 +38,21 @@ export class SemesterService {
         });
     }
 
-    remove(id: number) {
+    async remove(id: number) {
+        const maquettes = await this.prisma.maquette.findMany({
+            where: { semestre_id: id },
+        });
+
+        for (const maquette of maquettes) {
+            await this.prisma.ressource.deleteMany({
+                where: { maquetteId: maquette.id },
+            });
+        }
+
+        await this.prisma.maquette.deleteMany({
+            where: { semestre_id: id },
+        });
+
         return this.prisma.semesterNumber.delete({
             where: { id },
         });
