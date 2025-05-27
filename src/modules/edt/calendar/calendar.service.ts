@@ -6,7 +6,7 @@ import { addDays } from 'date-fns';
 
 @Injectable()
 export class CalendarService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(private readonly prisma: PrismaService) {}
 
   async fetchICSFile(url: string): Promise<any[]> {
     const { data } = await axios.get(url); // Récupère le fichier ICS
@@ -21,7 +21,7 @@ export class CalendarService {
       const vevents = comp.getAllSubcomponents('vevent');
       const events: any[] = [];
 
-      vevents.forEach((vevent) => {
+      vevents.forEach(vevent => {
         const startProp = vevent.getFirstPropertyValue('dtstart');
         const endProp = vevent.getFirstPropertyValue('dtend');
 
@@ -33,10 +33,8 @@ export class CalendarService {
         const end = endProp.toString();
 
         const summary = vevent.getFirstPropertyValue('summary') || 'No title';
-        const location =
-          vevent.getFirstPropertyValue('location') || 'No location';
-        const description =
-          vevent.getFirstPropertyValue('description') || 'No description';
+        const location = vevent.getFirstPropertyValue('location') || 'No location';
+        const description = vevent.getFirstPropertyValue('description') || 'No description';
         const cleanDescription = this.extractDescription(description);
 
         events.push({
@@ -74,7 +72,7 @@ export class CalendarService {
   assignEventColors(events: any[]): any[] {
     const colorCache: { [title: string]: string } = {};
 
-    return events.map((event) => {
+    return events.map(event => {
       if (!colorCache[event.title]) {
         colorCache[event.title] = this.generateRandomColor();
       }
@@ -92,7 +90,7 @@ export class CalendarService {
     let events = [];
     if (role === 'TEACHER') {
       events = await this.prisma.schedule.findMany({
-        where: { teacherId: userId },
+        where: { teacherId: userId, isActual: true },
         select: {
           id: true,
           courseName: true,
@@ -128,10 +126,11 @@ export class CalendarService {
       events = await this.prisma.schedule.findMany({
         where: {
           groupId: {
-            in: group.map((item) => {
+            in: group.map(item => {
               return item.id;
             }),
           },
+          isActual: true,
         },
         select: {
           id: true,
@@ -173,34 +172,22 @@ export class CalendarService {
 
     let freeRoomsWithTime = [];
 
-    freeRoomsWithTime = allRooms.map((room) => {
-      const roomSchedules = schedules.filter(
-        (schedule) => schedule.room && schedule.room.name === room.name,
-      );
+    freeRoomsWithTime = allRooms.map(room => {
+      const roomSchedules = schedules.filter(schedule => schedule.room && schedule.room.name === room.name);
       const freeTimeSlots = [];
 
-      let referenceDate =
-        roomSchedules.length > 0 ? roomSchedules[0].startTime : time;
-      referenceDate = new Date(referenceDate)
-        .toISOString()
-        .replace('T', ' ')
-        .replace('Z', '');
+      let referenceDate = roomSchedules.length > 0 ? roomSchedules[0].startTime : time;
+      referenceDate = new Date(referenceDate).toISOString().replace('T', ' ').replace('Z', '');
 
       const dateStr = referenceDate.substring(0, 10);
 
       let lastEndTime = new Date(`${dateStr} 08:00:00.000`); // Début de la journée
 
-      roomSchedules.forEach((schedule) => {
+      roomSchedules.forEach(schedule => {
         if (lastEndTime < schedule.startTime) {
           freeTimeSlots.push({
-            start: new Date(lastEndTime)
-              .toISOString()
-              .replace('T', ' ')
-              .replace('Z', ''),
-            end: new Date(schedule.startTime)
-              .toISOString()
-              .replace('T', ' ')
-              .replace('Z', ''),
+            start: new Date(lastEndTime).toISOString().replace('T', ' ').replace('Z', ''),
+            end: new Date(schedule.startTime).toISOString().replace('T', ' ').replace('Z', ''),
           });
         }
         lastEndTime = schedule.endTime;
@@ -210,14 +197,8 @@ export class CalendarService {
       const endOfDay = new Date(`${dateStr} 18:00:00.000`);
       if (lastEndTime < endOfDay) {
         freeTimeSlots.push({
-          start: new Date(lastEndTime)
-            .toISOString()
-            .replace('T', ' ')
-            .replace('Z', ''),
-          end: new Date(endOfDay)
-            .toISOString()
-            .replace('T', ' ')
-            .replace('Z', ''),
+          start: new Date(lastEndTime).toISOString().replace('T', ' ').replace('Z', ''),
+          end: new Date(endOfDay).toISOString().replace('T', ' ').replace('Z', ''),
         });
       }
 
@@ -230,14 +211,7 @@ export class CalendarService {
     return freeRoomsWithTime;
   }
 
-  async createScheduleModificationRequest(
-    scheduleName,
-    userId,
-    roomName,
-    startTime,
-    endTime,
-    type,
-  ): Promise<any> {
+  async createScheduleModificationRequest(scheduleName, userId, roomName, startTime, endTime, type): Promise<any> {
     let modif: any;
     const room = await this.prisma.room.findMany({
       where: { name: roomName },
@@ -288,13 +262,7 @@ export class CalendarService {
     return modif;
   }
 
-
-
-  async getDisponibility(
-    scheduleId: number,
-    startDate: Date,
-    endDate: Date,
-  ): Promise<disponibility[]> {
+  async getDisponibility(scheduleId: number, startDate: Date, endDate: Date): Promise<disponibility[]> {
     const start = new Date(startDate);
     start.setUTCHours(0, 0, 1, 0);
     const end = new Date(endDate);
@@ -334,16 +302,12 @@ export class CalendarService {
     });
 
     //initialisation des disponibility à une liste pleine
-    let listdisponibility: disponibility[] =
-      this.initialiseDisponibility(startDate);
+    let listdisponibility: disponibility[] = this.initialiseDisponibility(startDate);
 
-    listSchedule.forEach((element) => {
+    listSchedule.forEach(element => {
       listdisponibility.some((dispo, index) => {
         if (element.startTime.toString() === dispo.startTime.toString()) {
-          listdisponibility = this.DeleteCrossinSchedule(
-            index,
-            listdisponibility,
-          );
+          listdisponibility = this.DeleteCrossinSchedule(index, listdisponibility);
           return true;
         }
 
@@ -401,30 +365,19 @@ export class CalendarService {
     return listdisponibility;
   }
 
-  private DeleteCrossinSchedule(
-    index: number,
-    list: disponibility[],
-  ): disponibility[] {
+  private DeleteCrossinSchedule(index: number, list: disponibility[]): disponibility[] {
     const start: Date = list[index].startTime;
     const end: Date = list[index].endTime;
 
     //si pas le 1er element et croisement avec l'horraire précedent
-    if (
-      index > 0 &&
-      start > list[index - 1].startTime &&
-      start < list[index - 1].endTime
-    ) {
+    if (index > 0 && start > list[index - 1].startTime && start < list[index - 1].endTime) {
       //suppression
       list.splice(index - 1, 1);
       index -= 1;
     }
 
     //tester le suivant
-    if (
-      index < list.length - 1 &&
-      end > list[index + 1].startTime &&
-      end < list[index + 1].endTime
-    ) {
+    if (index < list.length - 1 && end > list[index + 1].startTime && end < list[index + 1].endTime) {
       list.splice(index + 1, 1);
     }
     list.splice(index, 1);
