@@ -1,4 +1,8 @@
-# RAMSES 12
+# RAMSES 12 - Back-End
+
+Projet réalisé dans le cadre de la SAÉ S6.A.01 - Évolution d'une application
+
+Projet initial réalisé par le BUT3 RA2, avancé par le BUT3 RA1 (2024-2025)
 
 ## Équipe projet
 
@@ -31,10 +35,11 @@
 4. [Installation](#installation)
 5. [Démarrage du projet](#démarrage-du-projet)
 6. [Commandes](#commandes)
+7. [Documentation des modules](#documentation-des-modules)
 
 ## Applications conseillées
 
-- **IDE** : JetBrains (Intellij IDEA, WebStorm, ...) avec la licence étudiante (gratuite).
+- **IDE** : JetBrains (IntelliJ IDEA, WebStorm, ...) avec la licence étudiante (gratuite).
 - **Git** : Git Fork pour une visualisation graphique.
 - **Postman** : Pour faire des requêtes HTTP (GET, POST, ...)
 
@@ -80,10 +85,10 @@ CAS_URL="https://cas.univ-lyon1.fr/cas"
 
 Puis faire les commandes suivantes.
 - `npm install`
-- `npm install -g @nestjs/cli` (La cli nest.js)
+- `npm install -g @nestjs/cli` (la CLI nest.js)
 - `docker compose exec api npm install` (avec le back lancé dans un autre terminal)
-- `npx prisma migrate dev` (Met les models prisma dans la base de données)
-- `npx prisma generate` (Synchronise les models au code)
+- `npx prisma migrate dev` (met les models prisma dans la base de données)
+- `npx prisma generate` (synchronise les models au code)
 
 ## Démarrage du projet
 
