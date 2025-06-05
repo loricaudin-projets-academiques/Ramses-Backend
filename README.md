@@ -21,7 +21,7 @@ Projet initial réalisé par le BUT3 RA2, avancé par le BUT3 RA1 (2024-2025)
 | Abd-El-Rahmen GHERIBI  | Mailing - Ressources           |                        |
 | Hugo MAYRAND           | Absences                       |                        |
 | Camille MORFIN         | Ressources                     |                        |
-| Baptiste ROUSSELOT     | RGPD                           | photo de profil tortue |
+| Baptiste ROUSSELOT     | RGPD, Menu, User               | photo de profil tortue |
 | Eliott SAUVAGET        | Users                          | p2203596               |
 | Valentin SONNEY        | EDT                            |                        |
 | Rayan TAIL             | Stages & Alternances           | Nid77                  |
