@@ -1,5 +1,5 @@
 export class UpdateNoteDTO {
-    readonly assignedTeacherId: number;
+    readonly assignedTeacherId: string;
     readonly groupId: number;
     readonly isDeposited: boolean;
     readonly subjectId: number;

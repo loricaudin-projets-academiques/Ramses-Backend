@@ -3,7 +3,6 @@ export class UpdateScheduleDto {
     startTime?: Date;
     endTime?: Date;
     roomId?: number;
-    teacherId?: number;
+    teacherId?: string;
     groupId?: number;
 }
-  

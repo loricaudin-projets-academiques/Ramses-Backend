@@ -1,0 +1,44 @@
+[
+  {
+    "id": 1,
+    "title": "Stage en développement web",
+    "description": "Développement d'une application web en React et Node.js",
+    "location": "Paris, France",
+    "contractType": "INTERNSHIP",
+    "startDate": "2025-06-01T00:00:00Z",
+    "duration": 12,
+    "status": "OPEN",
+    "tutorId": "550e8400-e29b-41d4-a716-446655440001",
+    "studentId": "48bc991a-3bf8-4492-beec-dc837f169be4",
+    "createdAt": "2025-03-19T12:00:00Z",
+    "company_id": "b5a429d2-9e33-4b2b-826f-cf62d8b1e0a2"
+  },
+  {
+    "id": 2,
+    "title": "Alternance en data science",
+    "description": "Analyse et modélisation de données avec Python et TensorFlow",
+    "location": "Lyon, France",
+    "contractType": "APPRENTICESHIP",
+    "startDate": "2025-09-01T00:00:00Z",
+    "duration": 24,
+    "status": "OPEN",
+    "tutorId": "550e8400-e29b-41d4-a716-446655440001",
+    "studentId": "48bc991a-3bf8-4492-beec-dc837f169be4",
+    "createdAt": "2025-03-19T12:05:00Z",
+    "company_id": "6a84b52c-15bc-4f8d-9834-b9c8bcab0b9f"
+  },
+  {
+    "id": 3,
+    "title": "Alternance en cybersécurité",
+    "description": "Mise en place de politiques de sécurité informatique",
+    "location": "Marseille, France",
+    "contractType": "APPRENTICESHIP",
+    "startDate": "2025-07-01T00:00:00Z",
+    "duration": 6,
+    "status": "CLOSED",
+    "tutorId": "550e8400-e29b-41d4-a716-446655440001",
+    "studentId": "48bc991a-3bf8-4492-beec-dc837f169be4",
+    "createdAt": "2025-03-19T12:10:00Z",
+    "company_id": "d2f8f91c-78b3-4d56-92b5-e1f9b0e8c8a9"
+  }
+]

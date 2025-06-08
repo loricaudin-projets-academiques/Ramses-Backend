@@ -1,0 +1,19 @@
+{
+    "access": 
+    [
+        {"name": "création absence", "description": "créer absences"},
+        {"name": "acceptation absence", "description": "actpter les absence"},
+        {"name": "rejet absence", "description": "rejeter les absence"},
+        {"name": "ressource", "description": "accède à la page ressource"},
+        {"name": "stage alternance", "description": "accède à la page stage alternance"},
+        {"name": "planning", "description": "accède à la page planing"},
+        {"name": "notes", "description": "accède à la page notes"},
+        {"name": "RGPD", "description": "accède à la page RGPD"},
+        {"name": "edt", "description": "accède à la page edt"},
+        {"name": "validate", "description": "accède à la page validate"},
+        {"name": "validate admin", "description": "accède à la page validate admin"},
+        {"name": "absence", "description": "accède à la page absence"},
+        {"name": "admin", "description": "accède à la page admin"},
+        {"name": "liste enseignants", "description": "affiche la liste des enseignants"}
+    ]
+}

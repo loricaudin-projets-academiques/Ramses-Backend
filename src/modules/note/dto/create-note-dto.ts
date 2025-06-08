@@ -1,12 +1,10 @@
 export class CreateNoteDto {
-    assignedTeacherId: number;
+    assignedTeacherId: string;
     groupId: number;
-    isDeposited?:boolean
+    isDeposited?: boolean;
     subjectId: number;
     testDateTime: Date;
     depositDateTime: Date;
     linkTomuss?: string;
     readonly description?: string;
 }
-
-

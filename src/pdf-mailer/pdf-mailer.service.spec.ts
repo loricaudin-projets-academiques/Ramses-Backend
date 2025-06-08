@@ -1,18 +1,18 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { PdfMailerService } from './pdf-mailer.service';
+import { PDFMailerService } from './pdf-mailer.service';
 
 describe('PdfMailerService', () => {
-  let service: PdfMailerService;
+    let service: PDFMailerService;
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      providers: [PdfMailerService],
-    }).compile();
+    beforeEach(async () => {
+        const module: TestingModule = await Test.createTestingModule({
+            providers: [PDFMailerService],
+        }).compile();
 
-    service = module.get<PdfMailerService>(PdfMailerService);
-  });
+        service = module.get<PDFMailerService>(PDFMailerService);
+    });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
+    it('should be defined', () => {
+        expect(service).toBeDefined();
+    });
 });

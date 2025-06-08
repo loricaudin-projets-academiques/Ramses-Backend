@@ -1,5 +1,5 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../../../prisma/prisma.service';
 import { CreateScheduleDto } from './dto/create-schedule.dto';
 import { UpdateScheduleDto } from './dto/update-schedule.dto';
 
@@ -16,11 +16,27 @@ export class ScheduleService {
       where: includeArchived ? {} : { course: { status: { not: 'archived' } } },
       include: { teacher: true, group: true },
     });
-  }  
+  }
 
   async getScheduleById(id: number) {
     return this.prisma.schedule.findUnique({
-      where: { id }, 
+      where: { id },
+    });
+  }
+
+  async updateSchedule(id: number, data: UpdateScheduleDto) {
+    return this.prisma.schedule.update({
+      where: { id },
+      data: {
+        courseName: data.courseName,
+        startTime: data.startTime,
+        endTime: data.endTime,
+        ...(data.roomId ? { room: { connect: { id: data.roomId } } } : {}),
+        ...(data.teacherId
+          ? { teacher: { connect: { id: data.teacherId } } }
+          : {}),
+        ...(data.groupId ? { group: { connect: { id: data.groupId } } } : {}),
+      },
     });
   }
 
@@ -33,38 +49,26 @@ export class ScheduleService {
 
     return schedules;
   }
-  
-  async updateSchedule(id: number, data: UpdateScheduleDto) {
-    return this.prisma.schedule.update({
-      where: { id },
-      data: {
-        courseName: data.courseName,
-        startTime: data.startTime,
-        endTime: data.endTime,
-        ...(data.roomId ? { room: { connect: { id: data.roomId } } } : {}),
-        ...(data.teacherId ? { teacher: { connect: { id: data.teacherId } } } : {}),
-        ...(data.groupId ? { group: { connect: { id: data.groupId } } } : {}),
-      },
-    });
-  }  
 
   async archiveSchedule(id: number) {
     const schedule = await this.prisma.schedule.findUnique({
-        where: { id },
-        select: { roomId: true }
+      where: { id },
+      select: { roomId: true },
     });
 
     if (!schedule?.roomId) {
-        throw new Error("Schedule has no associated room.");
+      throw new Error('Schedule has no associated room.');
     }
 
     return this.prisma.room.update({
-        where: { id: schedule.roomId },
-        data: { type: 'CLASSROOM' }
+      where: { id: schedule.roomId },
+      data: { type: 'CLASSROOM' },
     });
   }
 
-  async getValidatedHoursByProfessor(teacherId: number): Promise<
+  async getValidatedHoursByProfessor(
+    teacherId: string,
+  ): Promise<
     { resourceId: number; hours: { CM: number; TD: number; TP: number } }[]
   > {
     // Récupérer toutes les sessions validées pour ce professeur
@@ -99,30 +103,38 @@ export class ScheduleService {
   }
 
   // Nouvelle fonction : récupère pour un professeur, pour chaque ressource, les détails de la ressource et les heures validées
-  async getValidatedHoursForAllResources(teacherId: number): Promise<
-    { resource: any; validatedHours: { CM: number; TD: number; TP: number } }[]
+  async getValidatedHoursForAllResources(teacherId: string): Promise<
+    {
+      resource: any;
+      validatedHours: { CM: number; TD: number; TP: number };
+    }[]
   > {
     const validated = await this.getValidatedHoursByProfessor(teacherId);
     // Pour chaque resourceId, récupérez les détails de la ressource
-    const results = await Promise.all(validated.map(async (entry) => {
-      const resource = await this.prisma.ressource.findUnique({
-        where: { id: entry.resourceId },
-        select: {
-          id: true,
-          code: true,
-          nom: true,
-          description: true,
-          heuresCM: true,
-          heuresTD: true,
-          heuresTP: true,
-        },
-      });
-      return { resource, validatedHours: entry.hours };
-    }));
+    const results = await Promise.all(
+      validated.map(async (entry) => {
+        const resource = await this.prisma.ressource.findUnique({
+          where: { id: entry.resourceId },
+          select: {
+            id: true,
+            code: true,
+            nom: true,
+            description: true,
+            heuresCM: true,
+            heuresTD: true,
+            heuresTP: true,
+          },
+        });
+        return { resource, validatedHours: entry.hours };
+      }),
+    );
     return results;
   }
 
-  async getValidatedHoursForResource(teacherId: number, ressourceId: number): Promise<{ CM: number; TD: number; TP: number }> {
+  async getValidatedHoursForResource(
+    teacherId: string,
+    ressourceId: number,
+  ): Promise<{ CM: number; TD: number; TP: number }> {
     // Récupérer toutes les sessions validées pour ce professeur et cette ressource
     const sessions = await this.prisma.schedule.findMany({
       where: {
@@ -136,7 +148,7 @@ export class ScheduleService {
     let countCM = 0;
     let countTD = 0;
     let countTP = 0;
-    sessions.forEach(session => {
+    sessions.forEach((session) => {
       if (session.courseName.includes('CM')) {
         countCM++;
       } else if (session.courseName.includes('TD')) {
@@ -153,13 +165,13 @@ export class ScheduleService {
       TP: countTP * 2,
     };
   }
-    
-  async getPendingSessionsForProfessor(teacherId: number): Promise<any[]> {
+
+  async getPendingSessionsForProfessor(teacherId: string): Promise<any[]> {
     return await this.prisma.schedule.findMany({
       where: {
         teacherId,
         validate: false,
-      },    
+      },
     });
   }
 

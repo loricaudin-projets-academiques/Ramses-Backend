@@ -8,4 +8,4 @@ import { RgpdLogService } from '../rgpd-log/rgpd-log.service';
     controllers: [ConsentController],
     providers: [ConsentService, PrismaService, RgpdLogService],
 })
-export class ConsentModule { }
+export class ConsentModule {}

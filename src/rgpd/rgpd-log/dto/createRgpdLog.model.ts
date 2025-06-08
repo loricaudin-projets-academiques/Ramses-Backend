@@ -1,5 +1,5 @@
 export interface CreateRgpdLogModel {
-    userId: number;
+    userId: string;
     action: string;
     typeAction: number;
     details: string;

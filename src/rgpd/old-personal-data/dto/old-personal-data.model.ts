@@ -1,7 +1,7 @@
 export interface OldPersonalDataModel {
-    userId: number,
-    firstName?: string,
-    lastName?: string,
-    email?: string,
-    dateBorn?: Date
+    userId: string;
+    firstName?: string;
+    lastName?: string;
+    email?: string;
+    dateBorn?: Date;
 }
